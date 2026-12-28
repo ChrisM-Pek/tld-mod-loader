@@ -22,12 +22,24 @@ extends Node
 ##    (assigné après ModLoader._init()), mais pas dans son _init() ni dans le crochet
 ##    mod_loaded() (appelés pendant ModLoader._init()).
 ##
+## Chargement en deux phases (_load_all) pour que les entrées voient l'état final des scripts :
+##  - phase 1 : montage de TOUS les PCK des mods, dans l'ordre résolu, sans charger aucune
+##    entrée. La précédence des surcharges est inchangée (un mod plus tardif écrase un mod
+##    plus tôt) ;
+##  - phase 2 : chargement/instanciation des scripts d'entrée, dans l'ordre résolu.
+## Pourquoi : compiler le script d'entrée d'un mod GDScript pur peut résoudre des types du jeu
+## (ex. usure_pneus, load_order 0, référence Vehicle/VehicleWheel) et mettre en cache les
+## scripts d'origine (vehicle.gd, vehicle_surfaces.gd...) AVANT qu'un mod PCK ultérieur
+## (ex. grip_menu, load_order 15) ne les surcharge ; monter son PCK ensuite ne remplace plus
+## les scripts déjà en cache. En phase 2, tous les PCK sont montés : chaque entrée compile
+## contre l'état final, quel que soit son load_order.
+##
 ## Ce fichier est autonome : aucune dépendance à d'autres scripts, aucune référence au jeu.
 
 signal mods_loaded(mods: Array)
 signal mod_pages_changed()
 
-const LOADER_VERSION := "0.2.0"
+const LOADER_VERSION := "0.2.1"
 const MODS_DIR := "user://mods"
 const LOG_PATH := "user://logs/mod_loader.log"
 
@@ -296,7 +308,7 @@ func _log_banner() -> void:
 
 
 # ---------------------------------------------------------------------------
-# Chargement : scan -> résolution de l'ordre -> montage PCK + entrées
+# Chargement : scan -> résolution de l'ordre -> montage de tous les PCK -> entrées
 # ---------------------------------------------------------------------------
 
 func _load_all() -> void:
@@ -311,15 +323,27 @@ func _load_all() -> void:
 		for cand in ordered:
 			ids.append(str(cand["id"]))
 		self.log("Ordre de chargement résolu : " + ", ".join(ids))
+	# Phase 1 : montage de tous les PCK, dans l'ordre résolu, sans charger aucune entrée.
+	# Un mod dont le montage échoue (ou dont une dépendance n'est pas chargée) n'entre pas
+	# dans loaded_ids : ses dépendants seront sautés en phase 1 comme avant.
 	var loaded_ids: Dictionary = {}
+	var mounted: Array = []
 	for cand in ordered:
-		if _load_mod(cand, loaded_ids):
-			var info: Dictionary = cand["info"]
-			info["order"] = _mods.size()
-			_mods.append(info)
-			_mods_by_id[info["id"]] = info
-			loaded_ids[info["id"]] = true
-			self.log("Mod '%s' (%s v%s) chargé [%d/%d]" % [info["id"], info["name"], info["version"], _mods.size(), ordered.size()])
+		if _mount_mod_pcks(cand, loaded_ids):
+			loaded_ids[str(cand["info"]["id"])] = true
+			mounted.append(cand)
+
+	# Phase 2 : toutes les surcharges PCK sont en place ; on charge maintenant les scripts
+	# d'entrée, dans l'ordre résolu. Un échec d'entrée n'empêche pas le mod d'être compté
+	# chargé (l'entrée est ignorée, comportement inchangé).
+	for cand in mounted:
+		_load_mod_entry(cand)
+		var info: Dictionary = cand["info"]
+		# order reste -1 pendant _load_entry / mod_loaded ; il n'est fixé qu'ici.
+		info["order"] = _mods.size()
+		_mods.append(info)
+		_mods_by_id[info["id"]] = info
+		self.log("Mod '%s' (%s v%s) chargé [%d/%d]" % [info["id"], info["name"], info["version"], _mods.size(), ordered.size()])
 
 
 func _ensure_mods_dir() -> void:
@@ -672,7 +696,10 @@ func _resolve_mod_relative(mod_dir: String, rel: String) -> String:
 	return mod_dir + "/" + r
 
 
-func _load_mod(cand: Dictionary, loaded_ids: Dictionary) -> bool:
+func _mount_mod_pcks(cand: Dictionary, loaded_ids: Dictionary) -> bool:
+	# Phase 1 d'un mod : contrôle des dépendances puis montage de tous ses PCK, dans l'ordre,
+	# avec remplacement des fichiers existants. Aucun script d'entrée n'est chargé ici : les
+	# entrées sont compilées en phase 2, une fois tous les PCK de tous les mods montés.
 	var info: Dictionary = cand["info"]
 	var id := str(info["id"])
 
@@ -707,12 +734,17 @@ func _load_mod(cand: Dictionary, loaded_ids: Dictionary) -> bool:
 		pck_rels.append(rel_s)
 		self.log("Mod '%s' : PCK monté '%s' (%s)" % [id, rel_s, abs_path])
 	info["pck"] = pck_rels
+	return true
 
-	# Script d'entrée.
+
+func _load_mod_entry(cand: Dictionary) -> void:
+	# Phase 2 d'un mod : chargement de son script d'entrée (s'il y en a un), après que tous
+	# les PCK sont montés. Un échec d'entrée est journalisé par _load_entry et le mod reste
+	# compté chargé (mêmes logs/conditions qu'avant).
+	var info: Dictionary = cand["info"]
 	var entry_rel := str(info["entry"])
 	if entry_rel != "":
 		_load_entry(info, entry_rel)
-	return true
 
 
 func _load_entry(info: Dictionary, entry_rel: String) -> void:

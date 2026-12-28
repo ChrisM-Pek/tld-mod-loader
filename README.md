@@ -1,8 +1,8 @@
 # TLD Vibe-Loader — mod loader for The Long Drive (Godot 4.8)
 
-**TLD Vibe-Loader** is a startup mod loader for *The Long Drive* (Godot 4.8.stable, PCK embedded in the executable). It installs **entirely on the user side**, in `%APPDATA%\TLD` (`user://`): the Steam game folder is **never modified**, nor are the game's saves or settings. The install is one config file (`override.cfg`) and one `mod_loader\` folder, removed cleanly by one script. Version **0.2.0**.
+**TLD Vibe-Loader** is a startup mod loader for *The Long Drive* (Godot 4.8.stable, PCK embedded in the executable). It installs **entirely on the user side**, in `%APPDATA%\TLD` (`user://`): the Steam game folder is **never modified**, nor are the game's saves or settings. The install is one config file (`override.cfg`) and one `mod_loader\` folder, removed cleanly by one script. Version **0.2.1**.
 
-> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.0](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.0): archive `TLD-Vibe-Loader-v0.2.0.zip`, `TLD-Vibe-Loader-Manager.exe` and `SHA256SUMS.txt`.
+> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.1](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.1): archive `TLD-Vibe-Loader-v0.2.1.zip`, `TLD-Vibe-Loader-Manager.exe` and `SHA256SUMS.txt`.
 
 ## Features
 - **Pure GDScript mods**: a folder with `mod.json` + `main.gd`, no PCK.
@@ -19,7 +19,7 @@
    ModLoader="*user://mod_loader/mod_loader.gd"
    ```
    `[autoload_prepend]` registers the `ModLoader` singleton **before every autoload of the game** — a standard engine mechanism; no game file is touched.
-2. **Loading in `_init()`.** `mod_loader.gd` is a plain `extends Node` script whose `_init()` runs before the game's autoload scripts load. It scans `user://mods` (one folder per mod with a `mod.json`), resolves the load order, mounts each mod's PCKs in order with `ProjectSettings.load_resource_pack(path, true)` (`true` replaces files already loaded: later PCKs override earlier ones) and adds each entry script as a `Mod_<id>` child of `ModLoader`.
+2. **Loading in `_init()` (two phases).** `mod_loader.gd` is a plain `extends Node` script whose `_init()` runs before the game's autoload scripts load. It scans `user://mods` (one folder per mod with a `mod.json`) and resolves the load order, then: **phase 1** mounts **all** mod PCKs in resolved load order with `ProjectSettings.load_resource_pack(path, true)` (`true` replaces files already loaded: later PCKs override earlier ones); **phase 2** loads the entry scripts and adds each as a `Mod_<id>` child of `ModLoader`. Entry scripts therefore always compile against the final overridden game scripts, whatever their `load_order`.
 3. **Tree entry and `_ready()`.** Godot instantiates all autoloads, adds them to `/root`, then propagates `_ready()`:
 
    ```
@@ -151,7 +151,7 @@ The loader instantiates the script as node `Mod_<id>` under the `ModLoader` auto
 ### ModLoader API
 | Member | Role |
 |---|---|
-| `ModLoader.LOADER_VERSION` | Loader version (`"0.2.0"`). |
+| `ModLoader.LOADER_VERSION` | Loader version (`"0.2.1"`). |
 | `ModLoader.MODS_MENU_ID`, `MODS_MENU_TITLE`, `MODS_MENU_ORDER` | Id (`"mods"`), title (`"Mods"`), order (`20`) of the native game-menu page. |
 | `ModLoader.log(message: String, level: String = "INFO")` | Writes `[HH:MM:SS] [LEVEL] message` to `user://logs/mod_loader.log` and prints `[TLD Vibe-Loader] ...`; levels `"INFO"`, `"WARN"`, `"ERROR"`. |
 | `ModLoader.get_mods() -> Array` | Copy of the loaded mods' info dictionaries, in load order. |
@@ -225,13 +225,13 @@ Two full mods ship with the repository; three small example mods are installed b
 | `demo_override` | PCK | Overrides the `Humans` autoload (`res://addons/alapok_human/humans.gd`) to add one log line; `load_order: 10`, no entry script; source: `examples\demo_override\`. |
 
 ## TLD Vibe-Loader Manager
-**TLD Vibe-Loader Manager** (`dist\TLD-Vibe-Loader-Manager.exe`, version **0.2.0**) is a native Windows companion app written in Rust (sources in `manager\`). The standalone executable embeds loader 0.2.0 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on `%APPDATA%\TLD` (or `--root <dir>`):
+**TLD Vibe-Loader Manager** (`dist\TLD-Vibe-Loader-Manager.exe`, version **0.2.1**) is a native Windows companion app written in Rust (sources in `manager\`). The standalone executable embeds loader 0.2.1 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on `%APPDATA%\TLD` (or `--root <dir>`):
 
 - **Mods**: enables/disables (`enabled`), reorders with `[−]` / `[+]` (`load_order`), shows effective order, dependency warnings and status (`Chargé #N`, `Désactivé`, `Ignoré : raison`).
-- **Loader**: badge `Actif v0.2.0` or orange « Loader inactif » banner, buttons **« Installer le loader »**, **« Réinstaller le loader »**, **« Désinstaller le loader »** (= `install.ps1 -Uninstall`) and **« Installer les mods d'exemple »** (when no mod is installed); reports in « Sortie de la dernière installation ».
+- **Loader**: badge `Actif v0.2.1` or orange « Loader inactif » banner, buttons **« Installer le loader »**, **« Réinstaller le loader »**, **« Désinstaller le loader »** (= `install.ps1 -Uninstall`) and **« Installer les mods d'exemple »** (when no mod is installed); reports in « Sortie de la dernière installation ».
 - **Logs, folders, launch**: tail of `logs\mod_loader.log`, open `mods\` / `logs\`, **« Lancer The Long Drive »** and **« Via Steam »** (`steam://rungameid/1017180`).
 
-CLI options: `--root <dir>`, `--install-loader [--with-examples]`, `--uninstall-loader [--purge]`, `--selftest` (draft copies only: rewrites one `mod.json`), `--launch-game`, `--version` (`tld-vibe-loader-manager 0.2.0`), `--out <file>`. `--selftest`, `--launch-game`, `--install-loader` and `--uninstall-loader` are mutually exclusive; `--with-examples` requires `--install-loader`, `--purge` requires `--uninstall-loader` (invalid combination → exit code 2).
+CLI options: `--root <dir>`, `--install-loader [--with-examples]`, `--uninstall-loader [--purge]`, `--selftest` (draft copies only: rewrites one `mod.json`), `--launch-game`, `--version` (`tld-vibe-loader-manager 0.2.1`), `--out <file>`. `--selftest`, `--launch-game`, `--install-loader` and `--uninstall-loader` are mutually exclusive; `--with-examples` requires `--install-loader`, `--purge` requires `--uninstall-loader` (invalid combination → exit code 2).
 
 Build (Rust stable, `Cargo.lock` provided; `eframe 0.38`, `serde`, `serde_json`):
 
@@ -289,7 +289,7 @@ ModLoader="*user://mod_loader/mod_loader.gd"
 
 - **Mod not loaded** — folder directly under `%APPDATA%\TLD\mods\`, valid `mod.json`, `enabled` not `false`, `dependencies` loaded, `entry` (or `main.gd`) present; the exact reason is in `mod_loader.log`.
 - **No Mods button / mod not listed** — needs loader 0.2.0+ (check `LOADER_VERSION` in the log banner); without `/root/Menu` no page is installed; a mod is listed only after a successful `register_mod_page()`.
-- **A bundled mod disables itself** (`ERROR` in the log, no page) — its `mod.pck` is missing or overridden by another mod: restore it and check the load order.
+- **A bundled mod disables itself** (`ERROR` in the log, no page) — its `mod.pck` is missing or overridden by another mod: restore it and check the load order; with loader 0.2.0 or older, an early pure-GDScript mod referencing game classes could leave a later mod's PCK override inactive — update to loader **0.2.1+** (all PCKs are mounted before any entry script loads).
 - **PCK override not applied or broken after a game update** — PCKs mount at startup only: restart the game and look for `PCK monté`. Overrides target the game build they were compiled against; rebuild or disable the mod.
 - **Disable mods** — `"enabled": false` in `mod.json` (or the Manager) or remove the folder; dependent mods are skipped too. To disable everything without uninstalling, rename or remove `override.cfg` (re-run `install.ps1` to restore it).
 - **Loader script missing or broken** — the game still starts, **without mods** (error in `godot.log`): reinstall the loader. `Aucun mod à charger` is normal when `mods\` has no valid mod folder.
@@ -317,8 +317,8 @@ Detailed documentation is in **French** (`docs\`):
 - [docs/game-architecture.md](docs/game-architecture.md) — game architecture, autoloads, embedded PCK, `override.cfg`.
 - [docs/reverse-engineering.md](docs/reverse-engineering.md) — binary and script reverse engineering.
 - [docs/test-report.md](docs/test-report.md) — overall integration test report.
-- [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md) — release notes (previous: [v0.1.0](docs/releases/v0.1.0.md)).
-- [docs/evidence/](docs/evidence/) — test evidence (integration logs/captures, `manager-*.png`, `attach_ev/`, `grip_ev/`, `mods_ev/`).
+- [docs/releases/v0.2.1.md](docs/releases/v0.2.1.md) — release notes (previous: [v0.2.0](docs/releases/v0.2.0.md), [v0.1.0](docs/releases/v0.1.0.md)).
+- [docs/evidence/](docs/evidence/) — test evidence (integration logs/captures, `manager-*.png`, `attach_ev/`, `grip_ev/`, `grip_order_ev/` (0.2.1 in-game PCK order test), `mods_ev/`).
 
 ## Credits and license
 - **GodotModLoader** ([GodotModding/godot-mod-loader](https://github.com/GodotModding/godot-mod-loader), CC0 1.0) — conceptual inspiration (JSON manifest per mod folder, dependencies, load order, entry script); **no source code was copied**.

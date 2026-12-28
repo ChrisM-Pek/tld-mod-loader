@@ -1,11 +1,11 @@
 # TLD Vibe-Loader — Rapport de tests du loader
 
 Date : 2026-12-28
-Version testée : **TLD Vibe-Loader 0.2.0** (`loader/mod_loader.gd`, 1002 lignes, autoload `ModLoader`)
+Version testée : **TLD Vibe-Loader 0.2.1** (`loader/mod_loader.gd`, 1034 lignes, autoload `ModLoader`)
 Moteur : Godot 4.8.stable.official.6b1d9928 (binaire console `E:\godot\godotengine\Godot_v4.8-stable_win64_console.exe`, mode `--headless`)
-Résultat global : **218 vérifications PASS, 0 FAIL** (5 scénarios, ~2.6 s)
+Résultat global : **245 vérifications PASS, 0 FAIL** (6 scénarios A–F, ~3.1 s)
 
-> Historique : la suite a d'abord été écrite pour le loader **0.1.0** (143 vérifications, 4 scénarios A–D). Elle a été étendue pour le loader **0.2.0** (+75 vérifications : scénario E « pages de réglages / API du menu Mods » et mises à jour des attentes de version et de la ligne INFO d'absence de menu). Les scénarios A–D testent toujours les mêmes comportements.
+> Historique : la suite a d'abord été écrite pour le loader **0.1.0** (143 vérifications, 4 scénarios A–D). Elle a été étendue pour le loader **0.2.0** (+75 vérifications : scénario E « pages de réglages / API du menu Mods » et mises à jour des attentes de version et de la ligne INFO d'absence de menu), puis pour le loader **0.2.1** (+27 vérifications : 2 contrôles d'ordre en scénario A et scénario F « montage PCK en deux phases », 25 vérifications). Les scénarios A–E testent toujours les mêmes comportements.
 
 ---
 
@@ -13,11 +13,11 @@ Résultat global : **218 vérifications PASS, 0 FAIL** (5 scénarios, ~2.6 s)
 
 | Élément | Chemin |
 |---|---|
-| Loader testé | `E:\godot\tld-mod-loader\loader\mod_loader.gd` (**0.2.0**, 1002 lignes, autoload `ModLoader`) |
-| Projet Godot mock | `E:\godot\work\loader_unit\` (`project.godot`, `main.tscn`, `main.gd`, `autoload/game_first.gd`, `autoload/game_second.gd`, `mock_override.txt`) — inchangé pour 0.2.0 |
+| Loader testé | `E:\godot\tld-mod-loader\loader\mod_loader.gd` (**0.2.1**, 1034 lignes, autoload `ModLoader`) |
+| Projet Godot mock | `E:\godot\work\loader_unit\` (`project.godot`, `main.tscn`, `main.gd`, `autoload/game_first.gd`, `autoload/game_second.gd`, `mock_override.txt`, `mock_lib.gd`) — en 0.2.1 : ajout de `mock_lib.gd` (`const WHO := "BASE"`) pour le scénario F |
 | Générateur de PCK de test | `E:\godot\work\pckgen\` (`project.godot`, `make_pck.gd`, script `SceneTree` + `PCKPacker`) |
-| Harnais de test | `E:\godot\work\loader_unit\run_tests.js` (Node.js ; régénère tous les fixtures et lance les 5 scénarios A–E) |
-| Sorties archivées | `E:\godot\work\loader_unit\out\{A,B,C,D,E}.{stdout,stderr,mod_loader}.txt` (écrasées à chaque exécution) |
+| Harnais de test | `E:\godot\work\loader_unit\run_tests.js` (Node.js ; régénère tous les fixtures et lance les 6 scénarios A–F) |
+| Sorties archivées | `E:\godot\work\loader_unit\out\{A,B,C,D,E,F}.{stdout,stderr,mod_loader}.txt` (écrasées à chaque exécution) |
 | Dossier utilisateur de test | `%APPDATA%\TLDLoaderUnit\` (dédié, nettoyé avant chaque scénario) |
 
 Le projet mock déclare :
@@ -56,7 +56,7 @@ Fabrication d'un PCK de test (un ou plusieurs couples `res://chemin=fichier_sour
 & "E:\godot\godotengine\Godot_v4.8-stable_win64_console.exe" --headless --path E:\godot\work\pckgen --script res://make_pck.gd -- <sortie.pck> "res://modtest/added.txt=<source>"
 ```
 
-Suite complète (fixtures + 5 scénarios + assertions) :
+Suite complète (fixtures + 6 scénarios A–F + assertions) :
 
 ```powershell
 node E:\godot\work\loader_unit\run_tests.js
@@ -96,6 +96,8 @@ Clés de chaque dictionnaire de `get_mods()` vérifiées exactement : `abs_dir, 
 Valeurs vérifiées : `dir="user://mods/<id>"`, `abs_dir="C:/Users/.../TLDLoaderUnit/mods/<id>"` (slashes), `load_order` entier quand la valeur JSON est entière, `entry` = `""` sans entrée, `order` = index final, `pck` = chemins relatifs effectivement montés.
 API : `get_mod_count()=8`, `is_mod_loaded("__unknown__")=false`, `get_mod("__unknown__")={}`, mutations sur la copie retournée par `get_mods()` (y compris `pck`) sans effet sur `get_mod()` (copies profondes).
 
+**Chargement en deux phases (0.2.1)** : les PCK sont tous montés (phase 1) avant le chargement de la moindre entrée (phase 2). Les scripts d'entrée s'exécutent donc avec l'état final des surcharges : `pckmod._init` observe `added=ADDED_BY_PCKMOD override=OVERRIDE2` (en 0.2.0 : `override=BASE_CONTENT`) et `pckoverride1._init` observe `override=OVERRIDE2 extra=EXTRA_OV1` (en 0.2.0 : `override=OVERRIDE1`). Deux nouvelles vérifications, en stdout et dans le journal : les 4 lignes `PCK monté` précèdent la première des 5 lignes `entrée '...' chargée`. Tout le reste du scénario A est inchangé (8 mods chargés sur 16 dossiers, 6 ERROR, 9 WARN, ordre `zbase` … `pckoverride2`).
+
 ### Scénario B — cycles et auto-dépendance
 
 `cyc_a` ↔ `cyc_b`, `cyc_c` → `cyc_a`, `selfdep` → `selfdep`, `good` (entrée `main.gd`).
@@ -133,7 +135,7 @@ Ajouté pour le loader 0.2.0. Fixtures : `pageman` (`name="Page Man"`, `version=
 | # | Vérification | Attendu / observé |
 |---|---|---|
 | 1 | Avant tout enregistrement | `get_mod_pages()` vide, `has_mod_page("pageman")` faux, `unregister_mod_page("pageman")` faux ; les mods sans page sont chargés normalement : `get_mod_count()=2`, `get_mods()` = `pageman, zpage`, aucune entrée d'id `mods` (`is_mod_loaded("mods")` faux) — la page native n'est pas un mod |
-| 2 | Surface publique | `has_method("register_mod_page"/"unregister_mod_page"/"has_mod_page"/"get_mod_pages")` vrais, signal `mod_pages_changed` présent ; constantes `MODS_MENU_ID="mods"`, `MODS_MENU_TITLE="Mods"`, `MODS_MENU_ORDER=20`, `LOADER_VERSION="0.2.0"` |
+| 2 | Surface publique | `has_method("register_mod_page"/"unregister_mod_page"/"has_mod_page"/"get_mod_pages")` vrais, signal `mod_pages_changed` présent ; constantes `MODS_MENU_ID="mods"`, `MODS_MENU_TITLE="Mods"`, `MODS_MENU_ORDER=20`, `LOADER_VERSION="0.2.1"` |
 | 3 | Enregistrement valide, titre vide | `register_mod_page("pageman", "", Callable(self, "_build_plain"))` → `true` ; titre replié sur le nom du manifeste « Page Man » ; `has_mod_page` vrai (y compris id entouré d'espaces, `strip_edges`) |
 | 4 | Forme de la page | 1 seule entrée ; clés exactes `description, mod_id, mod_name, mod_version, order, title` ; valeurs `title="Page Man"`, `order=50` (int), `description="Description du manifeste"`, `mod_name="Page Man"`, `mod_version="2.1.0"`, `mod_id="pageman"` |
 | 5 | Copies | muter le dictionnaire/tableau renvoyé par `get_mod_pages()` (titre, ordre, clé ajoutée, entrée ajoutée) ne change pas l'état interne ; `_get_mod_page("inconnu")` → `{}` |
@@ -157,15 +159,49 @@ Mises à jour des attentes existantes pour 0.2.0 (scénarios A–D) :
 - **Scénario A** : nouvelle vérification de la ligne INFO `Autoload Menu introuvable : bouton Mods natif non installé` (une seule occurrence, avant le résumé) — le journal et stdout la contiennent désormais dans tous les scénarios.
 - **Scénarios A–D** : tout le reste est inchangé et passe (parité stdout/journal, format du journal, dernier message loader = résumé, comptes ERROR/WARN du scénario A : 6 ERROR / 9 WARN) ; aucune assertion n'a été relâchée.
 
+### Scénario F — montage PCK en deux phases (25 vérifications)
+
+Ajouté pour le loader 0.2.1. Fixtures : `mock_lib.gd` à la racine du projet mock (`extends RefCounted`, `const WHO := "BASE"`) ; mod `early_user` (`name="Early User"`, `load_order: 0`, `main.gd` auto-détecté commençant par `const Lib = preload("res://mock_lib.gd")` et traçant `MOCK MOD early_user._init who=…` / `_ready who=…`) et mod `late_override` (`name="Late Override"`, `load_order: 10`, `entry: ""` sans entrée, `mod.pck` auto-découvert généré par `makePck` fournissant `res://mock_lib.gd` avec `const WHO := "OVERRIDE"`).
+
+Pourquoi : avec l'ancien chargement en une passe (monter le PCK du mod puis charger son entrée, mod par mod), le script d'entrée de `early_user` (`load_order: 0`, chargé en premier) était compilé **avant** le montage du PCK de `late_override` : son `preload("res://mock_lib.gd")` résolvait `BASE` et la surcharge arrivait trop tard. En deux phases, tous les PCK sont montés avant la compilation des entrées : `early_user` voit `OVERRIDE` dès son `_init()`. C'est la même classe de bug qu'en jeu réel avec `usure_pneus` (`load_order: 0`, références typées à `Vehicle` / `VehicleWheel`) qui figeait `vehicle.gd` / `vehicle_surfaces.gd` avant la surcharge PCK de `grip_menu` (`load_order: 15`). Le projet mock n'a pas d'autoload `/root/Menu` : la page native `ModsPage` reste couverte par les rapports de test en jeu.
+
+| # | Vérification(s) | Attendu / observé |
+|---|---|---|
+| 1–2 | Génération du PCK (`pckgen mod.pck`, `F: PCK late_override genere`) | `late_override/mod.pck` créé, contenant `res://mock_lib.gd` (`WHO="OVERRIDE"`) |
+| 3–6 | Boot : code de sortie 0, aucune erreur de parsing GDScript (`Parse Error` absent de stdout, aucun `mod_loader.gd` sur stderr), journal présent, format de toutes les lignes du journal (`[HH:MM:SS] [INFO\|WARN\|ERROR] message`) | OK |
+| 7 | Ordre des mods chargés (`get_mods()`) | `early_user,late_override` |
+| 8 | `get_mod_count()` (scène principale) | `2` |
+| 9–11 | `late_override` : `pck` auto-découvert `["mod.pck"]`, `entry=""`, `order=1` | OK |
+| 12–13 | `early_user` : `entry="main.gd"`, `order=0` | OK |
+| 14 | `early_user._init` | `MOCK MOD early_user._init who=OVERRIDE` |
+| 15 | `early_user._ready` | `MOCK MOD early_user._ready who=OVERRIDE` |
+| 16 | `FileAccess.get_file_as_string("res://mock_lib.gd")` dans `_ready()` | contient `OVERRIDE` (`contains_override=true`) |
+| 17 | Séquence stdout complète | bannière `TLD Vibe-Loader 0.2.1` → `Mod 'late_override' : PCK découverts automatiquement : mod.pck` → `PCK monté 'mod.pck'` → `MOCK MOD early_user._init who=OVERRIDE` → `Mod 'early_user' : entrée 'main.gd' chargée (nœud 'Mod_early_user')` → `chargé [1/2]` → `chargé [2/2]` → `early_user._ready who=OVERRIDE` → `2 mod(s) chargé(s) sur 2 dossier(s)` → `MOCK Main._ready count=2` → `MOCK Main.quit` |
+| 18 | stdout : montage du PCK avant la première entrée | index de `Mod 'late_override' : PCK monté 'mod.pck'` < index de la première ligne `chargée (nœud` |
+| 19 | Journal : entrée de `early_user` après le montage du PCK de `late_override` | OK |
+| 20 | Journal : `Mod 'late_override' : PCK découverts automatiquement : mod.pck` | présente |
+| 21 | Journal : résumé `2 mod(s) chargé(s) sur 2 dossier(s)` | présent |
+| 22–23 | Journal : nombre de lignes `ERROR` / `WARN` | 0 / 0 |
+| 24 | Nombre de messages `[TLD Vibe-Loader]` sur stdout = nombre de lignes INFO/WARN du journal | égalité vérifiée |
+| 25 | Parité stdout / journal (INFO/WARN) | suites identiques |
+
+Total du scénario F : **25 vérifications**. Avec les 2 contrôles d'ordre ajoutés en scénario A, la suite passe de 218 (0.2.0) à **245 vérifications** (0.2.1).
+
+Mises à jour des attentes existantes pour 0.2.1 (scénarios A–E) :
+
+- **Version** : bannière du journal et marqueur de séquence `TLD Vibe-Loader 0.2.0` → `TLD Vibe-Loader 0.2.1` (scénario A) ; `LOADER_VERSION="0.2.1"` (scénario E).
+- **Scénario A — deux phases** : `pckmod._init` observe `added=ADDED_BY_PCKMOD override=OVERRIDE2` (au lieu de `override=BASE_CONTENT`) et `pckoverride1._init` observe `override=OVERRIDE2 extra=EXTRA_OV1` (au lieu de `override=OVERRIDE1`) ; 2 nouvelles vérifications d'ordre (stdout et journal) : toutes les lignes `PCK monté` avant la première ligne `entrée '...' chargée`.
+- **Scénarios A–E** : tout le reste est inchangé et passe (A : 9 WARN / 6 ERROR ; B ; C ; D : 8 ERROR ; E : 7 WARN / 0 ERROR ; parité stdout/journal ; dernière ligne loader = résumé) ; aucune assertion n'a été relâchée.
+
 ## 4. Ordre d'exécution observé (précis)
 
 Trace stdout du scénario A, dans cet ordre exact :
 
-1. `ModLoader._init()` : journal (bannière → analyse → ordre résolu → pour chaque mod : montage PCK puis chargement de l'entrée). Les `_init()` des scripts d'entrée s'exécutent **pendant** `ModLoader._init()`, intercalés avec les logs du loader ; le crochet `mod_loaded(info)` est appelé juste après `add_child()`, donc aussi pendant `ModLoader._init()`.
+1. `ModLoader._init()` : journal (bannière → analyse → ordre résolu → **phase 1** : pour chaque mod dans l'ordre, montage de ses PCK → **phase 2** : pour chaque mod dans l'ordre, chargement de son entrée puis lignes de chargement). Les `_init()` des scripts d'entrée s'exécutent **pendant** `ModLoader._init()`, en phase 2 : toutes les lignes `PCK monté` précèdent le premier `_init()` d'entrée (vérifié en A et F) ; le crochet `mod_loaded(info)` est appelé juste après `add_child()`, donc aussi pendant `ModLoader._init()`.
 2. `GameFirst._init`, `GameSecond._init` (instanciation des autoloads du jeu, dans l'ordre).
 3. `GameFirst._enter_tree`, `GameSecond._enter_tree` (tous les `_enter_tree` des autoloads sont émis avant le moindre `_ready` d'autoload).
 4. `_ready()` des entrées des mods, dans l'ordre de chargement (`zbase`, `adep`, `pckmod`, `pckoverride1`, `pckoverride2`), chacun sous `/root/ModLoader/Mod_<id>`.
-5. `ModLoader._ready()` : tentative d'installation de la page native « Mods » dans `/root/Menu` (en 0.2.0 ; le projet mock n'a pas de Menu, donc ligne INFO `Autoload Menu introuvable : bouton Mods natif non installé`), ligne de résumé `8 mod(s) chargé(s) sur 16 dossier(s)`, fermeture du journal, émission de `mods_loaded` (le handler connecté dans `zbase._ready` s'exécute ici).
+5. `ModLoader._ready()` : tentative d'installation de la page native « Mods » dans `/root/Menu` (depuis la 0.2.0 ; le projet mock n'a pas de Menu, donc ligne INFO `Autoload Menu introuvable : bouton Mods natif non installé`), ligne de résumé `8 mod(s) chargé(s) sur 16 dossier(s)`, fermeture du journal, émission de `mods_loaded` (le handler connecté dans `zbase._ready` s'exécute ici).
 6. `GameFirst._ready`, `GameSecond._ready`.
 7. `_ready()` de la scène principale, puis `get_tree().quit(0)`.
 
@@ -175,13 +211,15 @@ Conséquences vérifiées :
 - Un script d'entrée peut utiliser le nom global `ModLoader` dans `_ready()` (connexion à `mods_loaded`, appels `get_mods()`, `log()`…). Dans `_init()` et dans `mod_loaded()` le nom global n'est pas encore assigné : utiliser `self`/l'argument `info` ou différer (`call_deferred`).
 - Dans `mod_loaded(info)`, `info["pck"]` est déjà rempli mais `info["order"]` vaut encore `-1` (il n'est fixé qu'après le chargement complet du mod).
 - Les autoloads du jeu voient déjà les fichiers des PCK dans leur `_init()` et leur `_ready()` (testé : `GameFirst._init` lit `OVERRIDE2`).
+- Tout script d'entrée compile et s'exécute après le montage de **tous** les PCK (0.2.1) : un `preload("res://…")` en tête d'entrée voit la surcharge d'un mod de `load_order` supérieur (scénario F).
 
 ## 5. Montage des PCK — constats
 
 - `ProjectSettings.load_resource_pack(ProjectSettings.globalize_path("user://mods/<id>/<fichier>.pck"), true)` fonctionne appelé depuis `_init()` de l'autoload (chemin absolu globalisé, ex. `C:/Users/.../TLDLoaderUnit/mods/pckmod/packs/new.pck`).
 - Un nouveau fichier (`res://modtest/added.txt`) est lisible immédiatement après le montage, depuis le script d'entrée comme depuis les autoloads du jeu et la scène principale.
 - La surcharge d'un fichier existant (`res://mock_override.txt`) gagne sur le contenu de base : `BASE_CONTENT` → `OVERRIDE1` → `OVERRIDE2`. Entre deux mods qui écrasent le même fichier, **le mod chargé le plus tard gagne**.
-- Montage mod par mod : dans le `_init()` de `pckmod`, seuls son propre PCK et les précédents sont visibles (`added=ADDED_BY_PCKMOD`, `override=BASE_CONTENT`) ; dans le `_init()` de `pckoverride1`, `override=OVERRIDE1` ; dans tous les `_ready()`, `override=OVERRIDE2`.
+- Montage en deux phases (0.2.1) : **tous** les PCK sont montés (phase 1) avant que le moindre script d'entrée ne soit chargé (phase 2). Dans le scénario A, le dernier PCK de l'ordre (`ov2.pck`) est donc déjà monté quand les entrées se compilent : `pckmod._init` observe `added=ADDED_BY_PCKMOD override=OVERRIDE2` et `pckoverride1._init` observe `override=OVERRIDE2 extra=EXTRA_OV1` ; dans tous les `_ready()`, `override=OVERRIDE2`. En 0.2.0 (chargement mod par mod), `pckmod._init` voyait encore `override=BASE_CONTENT` et `pckoverride1._init` `override=OVERRIDE1` : c'est ce gel des scripts déjà compilés que corrige la 0.2.1 (scénario F).
+- Surcharge d'un script préchargé (`preload`) : scénario F — le script d'entrée d'un mod `load_order: 0` qui fait `preload("res://mock_lib.gd")` voit la version fournie par le PCK d'un mod `load_order: 10` (`WHO="OVERRIDE"` au lieu de `WHO="BASE"`), dans `_init()`, dans `_ready()` et via `FileAccess.get_file_as_string()`.
 - Auto-découverte : tous les `*.pck` à la racine du dossier du mod (pas les sous-dossiers), triés par nom (insensible à la casse uniquement pour l'extension), montés dans cet ordre. `pck` absent, vide ou de type invalide → auto-découverte ; `pck` en chaîne simple accepté.
 - Un PCK corrompu fait renvoyer `false` à `load_resource_pack` sans crash ; le mod est sauté.
 - Les chemins de PCK et d'entrée sont validés : pas de chemin absolu, pas de `res://`/`user://`, pas de segment `..` (les `\` sont normalisés en `/`).
@@ -194,15 +232,16 @@ Conséquences vérifiées :
 - Bannière observée :
 
 ```text
-[15:52:33] [INFO] ============================================================
-[15:52:33] [INFO] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
-[15:52:33] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLDLoaderUnit/mods
-[15:52:33] [INFO] Date : 2026-12-28 15:52:33
-[15:52:33] [INFO] ============================================================
+[23:07:51] [INFO] ============================================================
+[23:07:51] [INFO] TLD Vibe-Loader 0.2.1 — Godot 4.8-stable (official)
+[23:07:51] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLDLoaderUnit/mods
+[23:07:51] [INFO] Date : 2026-12-28 23:07:51
+[23:07:51] [INFO] ============================================================
 ```
 
 - Console : préfixe `[TLD Vibe-Loader] ` ; INFO/WARN sur stdout (`print`), ERROR sur stderr (`printerr`). Parité vérifiée : la suite exacte des messages INFO/WARN du journal est identique à celle de stdout, et le nombre de lignes ERROR du journal est égal au nombre de lignes `[TLD Vibe-Loader]` sur stderr (6 en scénario A).
-- En 0.2.0, dans le projet mock (pas de `/root/Menu`), chaque boot émet en INFO `Autoload Menu introuvable : bouton Mods natif non installé` juste avant la ligne de résumé ; elle est vérifiée présente exactement une fois, avant le résumé, dans stdout et dans le journal.
+- Depuis la 0.2.0 (y compris en 0.2.1), dans le projet mock (pas de `/root/Menu`), chaque boot émet en INFO `Autoload Menu introuvable : bouton Mods natif non installé` juste avant la ligne de résumé ; elle est vérifiée présente exactement une fois, avant le résumé, dans stdout et dans le journal.
+- Ordre des lignes en 0.2.1 : toutes les lignes `PCK monté` précèdent toutes les lignes `entrée '...' chargée`, dans stdout comme dans le journal (vérifié en scénarios A et F).
 - Un `log()` tardif (après `_ready()`, journal refermé) rouvre le fichier en ajout ; un `log()` émis depuis un `_ready()` d'entrée de mod (avant `ModLoader._ready()`) atterrit bien dans le journal.
 - Tout ce qui explique un échec est dans le journal seul : dossier analysé, mod trouvé (nom, version, load_order, dépendances, entrée), raison de chaque rejet (manifeste manquant/invalide/non-objet, désactivé, dépendance introuvable/désactivée/en échec/cycle, PCK introuvable/invalide/échec de montage, entrée introuvable/invalide/non-GDScript/non instanciable/non-Node), ordre résolu, chaque montage PCK avec son résultat, chaque entrée chargée, résumé final.
 
@@ -238,11 +277,11 @@ Autres points :
 
 1. Les tests tournent avec le binaire éditeur Godot 4.8 sur un projet dossier (pas le template d'export ni le vrai jeu) ; le boot réel via `%APPDATA%\TLD\override.cfg` reste à valider par le test d'intégration de l'orchestrateur. Le mécanisme d'autoload `prepend` et l'ordre observé ici viennent du même code moteur (`main.cpp`), mais le chargement de GDScript texte depuis `user://` et `load_resource_pack` en template exporté ne sont pas couverts ici.
 2. Pas de test de performance ni de gros PCK / nombreux mods (16 dossiers, 5 PCK).
-3. Le montage PCK se fait mod par mod, entrée comprise : si le script d'entrée d'un mod précharge une ressource `res://` que seul un mod **ultérieur** surcharge, il verra l'ancienne version. Utiliser `_ready()` (où tous les PCK sont montés) pour charger des ressources surchargeables.
+3. Le chargement en deux phases (0.2.1) monte tous les PCK avant de compiler les entrées : un script d'entrée qui précharge une ressource `res://` voit la surcharge d'un mod **ultérieur** (scénario F) — c'était la limite de la 0.2.0, corrigée. Limite restante : les ressources chargées par le moteur avant `ModLoader._init()`, ou par un mod dont un PCK a échoué après un premier montage réussi (§7), ne sont pas couvertes.
 4. Les dépendances ne sont pas versionnées (`dependencies` = ids uniquement, pas de contraintes de version).
 5. Un mod dont le manifeste est illisible n'a pas d'id exploitable au-delà de son nom de dossier ; ses dépendants sont diagnostiqués via ce nom de dossier.
 6. `get_mods()` / `get_mod()` ne reflètent que les mods chargés avec succès (pas de liste des mods découverts ou en échec dans l'API ; le journal contient ces informations).
-7. La page native « Mods » (`ModsPage`, installation dans `/root/Menu`, rendu et navigation) n'est **pas** couverte par cette suite : le projet mock n'a pas d'autoload Menu. Le harnais couvre uniquement l'API et le registre des pages de réglages (`register_mod_page`, `unregister_mod_page`, `has_mod_page`, `get_mod_pages`, `_get_mod_page`, signal `mod_pages_changed`, constantes). La page elle-même relève du rapport de test en jeu `docs/mods-menu-test.md`.
+7. La page native « Mods » (`ModsPage`, installation dans `/root/Menu`, rendu et navigation) n'est **pas** couverte par cette suite (scénarios A–F, y compris F en 0.2.1) : le projet mock n'a pas d'autoload Menu. Le harnais couvre uniquement l'API et le registre des pages de réglages (`register_mod_page`, `unregister_mod_page`, `has_mod_page`, `get_mod_pages`, `_get_mod_page`, signal `mod_pages_changed`, constantes). La page elle-même relève du rapport de test en jeu `docs/mods-menu-test.md`.
 
 ## 9. Nettoyage
 

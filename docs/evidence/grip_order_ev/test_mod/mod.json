@@ -1,0 +1,9 @@
+{
+  "name": "Order Grip Test",
+  "version": "1.0.0",
+  "author": "grip_order_ev",
+  "description": "Mod de test temporaire pour TLD Vibe-Loader (harnais grip_order_ev). Entree load_order 5, avant grip_menu (15) : utilise les types du jeu Vehicle/VehicleWheel a la compilation pour verifier que le chargement en deux phases (0.2.1) monte tous les PCK avant de compiler les entrees. A supprimer apres la passe.",
+  "enabled": true,
+  "load_order": 5,
+  "entry": "main.gd"
+}

@@ -1,0 +1,64 @@
+BOOT engine=4.8-stable (official) display=headless headless=true pid=34836
+INFO autoloads presents t=3.1s Settings=true Menu=true
+INFO setup attendu t=6.9s has_page_grip=true has_page_usure=true
+PASS loader_version_0.2.1
+INFO loader_version=0.2.1
+PASS mods_count_5
+INFO mods_ids=usure_pneus,zz_order_grip_test,grip_menu,attach_everything,rocket_uzi
+PASS mods_order_expected
+PASS mods_no_rocket_uzi_test
+PASS mods_order_index
+PASS mods_load_order_values
+INFO mod usure_pneus|Usure des pneus|v1.0.0|load_order=0|pck=[]|entry=main.gd
+INFO mod zz_order_grip_test|Order Grip Test|v1.0.0|load_order=5|pck=[]|entry=main.gd
+INFO mod grip_menu|Grip Menu|v1.1.0|load_order=15|pck=["mod.pck"]|entry=main.gd
+INFO mod attach_everything|Attach Everything|v1.3.4|load_order=20|pck=["mod.pck"]|entry=
+INFO mod rocket_uzi|Rocket Uzi|v1.0.0|load_order=30|pck=["mod.pck"]|entry=main.gd
+PASS mods_names_versions
+PASS mods_all_loaded_flag
+PASS mods_pck_manifest
+PASS mods_entry_manifest
+INFO VehicleSurfaces script=res://addons/alapok_vehicle/vehicle_surfaces.gd KINDS=Dictionary(12) VANILLA=Dictionary(12)
+PASS surfaces_kinds_mutable
+PASS surfaces_vanilla_readonly
+PASS surfaces_sand_grip_default
+INFO surfaces sand_grip=0.3600 kinds_count=12 vanilla_count=12
+INFO VehicleSurfaces load(vehicle_surfaces.gd) is_same=true
+PASS vehicle_consts_not_const
+INFO Vehicle script=res://addons/alapok_vehicle/vehicle.gd load(vehicle.gd) is_same=true consts_left=[]
+PASS vehicle_script_override_active
+INFO Vehicle statics STAND_GRIP=0.9000 FIRM_FROM=9.7222 FIRM_AT=27.7778 worn_loss=0.3000 bare_loss=0.6000
+PASS vehicle_stand_grip_0.9
+PASS vehicle_firm_from_default
+PASS vehicle_worn_loss_0.3
+PASS vehicle_bare_loss_0.6
+PASS vehicle_statics_dynamic_read
+PASS page_grip_present
+PASS page_usure_present
+INFO pages(2)=["grip_menu|Grip & surfaces|order=15|mod=Grip Menu v1.1.0", "usure_pneus|Usure des pneus|order=50|mod=Usure des pneus v1.0.0"]
+PASS pages_count_2
+PASS page_grip_details
+PASS page_usure_details
+PASS pages_sorted_grip_then_usure
+INFO mod_loader.log bytes=3197 lines=35 errors=0 warns=0
+PASS log_loader_banner_0.2.1
+PASS log_grip_page_registered
+PASS log_usure_page_registered
+PASS log_no_error_line
+PASS log_no_grip_pck_missing
+PASS log_no_grip_error_at_all
+PASS log_mod_count_line_5_of_5
+PASS log_order_resolved
+PASS log_no_entry_failure
+INFO log indices: pck_grip=1289 pck_attach=1490 pck_rocket=1700 entry_usure=1818 entry_test=1980 entry_grip=2163 entry_rocket=2395
+PASS log_pck_lines_present
+PASS log_entry_lines_present
+PASS log_grip_pck_before_usure_entry
+PASS log_grip_pck_before_test_entry
+PASS log_grip_pck_before_grip_entry
+PASS log_all_pck_before_any_entry
+INFO log last_pck=1700 first_entry=1818
+PASS log_loaded_sequence_1_to_5
+PASS usure_loaded_normally
+RESULT: 43/43 PASS, 0 FAIL
+DONE

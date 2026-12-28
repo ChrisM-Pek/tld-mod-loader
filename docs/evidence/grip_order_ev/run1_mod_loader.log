@@ -1,0 +1,35 @@
+[23:11:06] [INFO] ============================================================
+[23:11:06] [INFO] TLD Vibe-Loader 0.2.1 — Godot 4.8-stable (official)
+[23:11:06] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[23:11:06] [INFO] Date : 2026-12-28 23:11:06
+[23:11:06] [INFO] ============================================================
+[23:11:06] [INFO] Analyse de 5 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[23:11:06] [INFO] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[23:11:06] [INFO] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[23:11:06] [INFO] Mod 'rocket_uzi' trouvé : 'Rocket Uzi' v1.0.0 (load_order=30, dépendances : aucune, entrée : main.gd)
+[23:11:06] [INFO] Mod 'usure_pneus' trouvé : 'Usure des pneus' v1.0.0 (load_order=0, dépendances : aucune, entrée : main.gd)
+[23:11:06] [INFO] Mod 'zz_order_grip_test' trouvé : 'Order Grip Test' v1.0.0 (load_order=5, dépendances : aucune, entrée : main.gd)
+[23:11:06] [INFO] Ordre de chargement résolu : usure_pneus, zz_order_grip_test, grip_menu, attach_everything, rocket_uzi
+[23:11:06] [INFO] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[23:11:06] [INFO] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[23:11:06] [INFO] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[23:11:06] [INFO] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[23:11:06] [INFO] Mod 'rocket_uzi' : PCK découverts automatiquement : mod.pck
+[23:11:06] [INFO] Mod 'rocket_uzi' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/rocket_uzi/mod.pck)
+[23:11:06] [INFO] Mod 'usure_pneus' : entrée 'main.gd' chargée (nœud 'Mod_usure_pneus')
+[23:11:06] [INFO] Mod 'usure_pneus' (Usure des pneus v1.0.0) chargé [1/5]
+[23:11:06] [INFO] Mod 'zz_order_grip_test' : entrée 'main.gd' chargée (nœud 'Mod_zz_order_grip_test')
+[23:11:06] [INFO] Mod 'zz_order_grip_test' (Order Grip Test v1.0.0) chargé [2/5]
+[23:11:06] [INFO] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[23:11:06] [INFO] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [3/5]
+[23:11:06] [INFO] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [4/5]
+[23:11:06] [INFO] Mod 'rocket_uzi' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi')
+[23:11:06] [INFO] Mod 'rocket_uzi' (Rocket Uzi v1.0.0) chargé [5/5]
+[23:11:07] [INFO] Mod 'usure_pneus' : page de réglages 'Usure des pneus' enregistrée pour le menu Mods
+[23:11:07] [INFO] [usure_pneus] page de reglages « Usure des pneus » enregistree pour le menu Mods.
+[23:11:07] [INFO] [usure_pneus] pret : l'usure s'affiche sur le pneu vise, monte ou detache (jusqu'a 10 m) ; affichage active.
+[23:11:07] [INFO] Rocket Uzi: mod charge, attente de la maison de depart.
+[23:11:07] [INFO] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[23:11:07] [INFO] 5 mod(s) chargé(s) sur 5 dossier(s)
+[23:11:11] [INFO] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods
+[23:11:15] [INFO] Rocket Uzi: arme + chargeurs ajoutes dans la maison de depart (3 objets, StartItems frame (0.0, 10.9327, 0.0)).

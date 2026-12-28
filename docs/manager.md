@@ -4,7 +4,7 @@ Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD 
 
 ![Fenêtre du gestionnaire](evidence/manager-windowed.png)
 
-*Capture réelle (build 0.1.0, 28/12/2026) sur une racine brouillon (`root2`, `--root`) : loader actif (embarqué), `demo_override` (Chargé #2, PCK auto), `hello_menu` (Désactivé) et `hello_world` (Chargé #1, entrée `main.gd`) ; ligne « Loader actif (embarqué v0.1.0). » et boutons Réinstaller / Désinstaller. Le gestionnaire 0.2.0 affiche « Loader actif (embarqué v0.2.0). ».*
+*Capture réelle (build 0.1.0, 28/12/2026) sur une racine brouillon (`root2`, `--root`) : loader actif (embarqué), `demo_override` (Chargé #2, PCK auto), `hello_menu` (Désactivé) et `hello_world` (Chargé #1, entrée `main.gd`) ; ligne « Loader actif (embarqué v0.1.0). » et boutons Réinstaller / Désinstaller. Le gestionnaire 0.2.1 affiche « Loader actif (embarqué v0.2.1). ».*
 
 ## Lancement
 
@@ -26,7 +26,7 @@ Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD 
 | Haut | **Rafraîchir** | Relit mods, loader, jeu et journal depuis le disque. |
 | Haut | **Ouvrir le dossier des mods** / **Ouvrir les logs** | Ouvre `<racine>\mods` ou `<racine>\logs` dans l'Explorateur. |
 | Haut | **Installer le loader** | Bandeau orange, affiché tant que le loader est inactif : le loader étant embarqué, le bouton est toujours disponible. Écrit `<racine>\mod_loader\mod_loader.gd`, crée `mods\` et `logs\`, met à jour `override.cfg` ; rapport dans « Sortie de la dernière installation ». |
-| Haut | **Réinstaller le loader** | Affiché quand le loader est actif (à côté de la ligne discrète « Loader actif (embarqué v0.2.0). ») : réécrit le loader embarqué et met à jour `override.cfg` (idempotent). |
+| Haut | **Réinstaller le loader** | Affiché quand le loader est actif (à côté de la ligne discrète « Loader actif (embarqué v0.2.1). ») : réécrit le loader embarqué et met à jour `override.cfg` (idempotent). |
 | Haut | **Désinstaller le loader** | Affiché quand le loader est actif : retire la ligne `ModLoader` de `override.cfg` et supprime `mod_loader\` ; conserve `mods\` et `logs\`. |
 | Haut | **Installer les mods d'exemple** | Affiché dans l'état « Aucun mod installé » : installe (ou remplace) `mods\hello_world`, `mods\hello_menu` et `mods\demo_override` depuis les copies embarquées. |
 | Haut | **Sortie de la dernière installation** | Panneau de rapport texte (masquable) de la dernière opération : installation ou réinstallation du loader, désinstallation, installation des mods d'exemple. |
@@ -58,7 +58,7 @@ TLD-Vibe-Loader-Manager.exe --version [--out <fichier>]
 - `--uninstall-loader [--purge] [--out <fichier>]` : même action que le bouton « Désinstaller le loader » (retire la ligne `ModLoader` de `override.cfg`, supprime `mod_loader\`, conserve `mods\` et `logs\`) ; `--purge` supprime en plus `mods\` et `logs\mod_loader.log`. Rapport texte, code 0/1.
 - `--with-examples` n'est accepté qu'avec `--install-loader`, et `--purge` qu'avec `--uninstall-loader`.
 - Les modes principaux `--selftest`, `--launch-game`, `--install-loader` et `--uninstall-loader` sont exclusifs entre eux.
-- `--version` : `tld-vibe-loader-manager 0.2.0`. `--out <fichier>` écrit aussi la sortie dans un fichier pour tous les modes CLI (utile sans console) ; la sortie standard reste utilisée.
+- `--version` : `tld-vibe-loader-manager 0.2.1`. `--out <fichier>` écrit aussi la sortie dans un fichier pour tous les modes CLI (utile sans console) ; la sortie standard reste utilisée.
 - Argument inconnu, valeur manquante, option mal placée ou modes principaux combinés → message clair + code 2.
 
 Exemples :
@@ -78,7 +78,7 @@ Ordre de détection de `TheLongDrive.exe` : (1) `game_exe` de `<racine>\vibe_man
 
 ## Statut du loader et installation
 
-Loader **actif** si `<racine>\override.cfg` contient une ligne `ModLoader = "...user://mod_loader/mod_loader.gd..."` (tolérante aux espaces, guillemets, commentaires et sections supplémentaires) **et** si `<racine>\mod_loader\mod_loader.gd` existe ; la version vient de `const LOADER_VERSION` (« Actif v0.2.0 » ; le gestionnaire 0.2.0 embarque le loader 0.2.0). Sinon un bandeau orange explique ce qui manque et propose **Installer le loader**.
+Loader **actif** si `<racine>\override.cfg` contient une ligne `ModLoader = "...user://mod_loader/mod_loader.gd..."` (tolérante aux espaces, guillemets, commentaires et sections supplémentaires) **et** si `<racine>\mod_loader\mod_loader.gd` existe ; la version vient de `const LOADER_VERSION` (« Actif v0.2.1 » ; le gestionnaire 0.2.1 embarque le loader 0.2.1). Sinon un bandeau orange explique ce qui manque et propose **Installer le loader**.
 
 L'installateur est **intégré au gestionnaire** : le script `loader\mod_loader.gd` et les mods d'exemple `hello_world`, `hello_menu` et `demo_override` sont embarqués dans l'exécutable (`include_bytes!`). Le gestionnaire ne lit ni n'exécute `installer\install.ps1` et n'appelle **jamais PowerShell** (aucune dépendance à un script ou à un interpréteur externe, où que soit l'exécutable).
 

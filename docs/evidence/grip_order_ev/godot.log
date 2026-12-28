@@ -1,0 +1,107 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.2.1 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 23:11:52
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 5 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'rocket_uzi' trouvé : 'Rocket Uzi' v1.0.0 (load_order=30, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'usure_pneus' trouvé : 'Usure des pneus' v1.0.0 (load_order=0, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'zz_order_grip_test' trouvé : 'Order Grip Test' v1.0.0 (load_order=5, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : usure_pneus, zz_order_grip_test, grip_menu, attach_everything, rocket_uzi
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'rocket_uzi' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'rocket_uzi' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/rocket_uzi/mod.pck)
+[TLD Vibe-Loader] Mod 'usure_pneus' : entrée 'main.gd' chargée (nœud 'Mod_usure_pneus')
+[TLD Vibe-Loader] Mod 'usure_pneus' (Usure des pneus v1.0.0) chargé [1/5]
+[TLD Vibe-Loader] Mod 'zz_order_grip_test' : entrée 'main.gd' chargée (nœud 'Mod_zz_order_grip_test')
+[TLD Vibe-Loader] Mod 'zz_order_grip_test' (Order Grip Test v1.0.0) chargé [2/5]
+[TLD Vibe-Loader] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[TLD Vibe-Loader] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [3/5]
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [4/5]
+[TLD Vibe-Loader] Mod 'rocket_uzi' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi')
+[TLD Vibe-Loader] Mod 'rocket_uzi' (Rocket Uzi v1.0.0) chargé [5/5]
+[TLD Vibe-Loader] Mod 'usure_pneus' : page de réglages 'Usure des pneus' enregistrée pour le menu Mods
+[TLD Vibe-Loader] [usure_pneus] page de reglages « Usure des pneus » enregistree pour le menu Mods.
+[TLD Vibe-Loader] [usure_pneus] pret : l'usure s'affiche sur le pneu vise, monte ou detache (jusqu'a 10 m) ; affichage active.
+[grip_order_test] BOOT engine=4.8-stable (official) display=headless headless=true pid=34836
+[TLD Vibe-Loader] Rocket Uzi: mod charge, attente de la maison de depart.
+[TLD Vibe-Loader] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[TLD Vibe-Loader] 5 mod(s) chargé(s) sur 5 dossier(s)
+[grip_order_test] INFO autoloads presents t=3.1s Settings=true Menu=true
+[TLD Vibe-Loader] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods
+[grip_order_test] INFO setup attendu t=6.9s has_page_grip=true has_page_usure=true
+[grip_order_test] PASS loader_version_0.2.1
+[grip_order_test] INFO loader_version=0.2.1
+[grip_order_test] PASS mods_count_5
+[grip_order_test] INFO mods_ids=usure_pneus,zz_order_grip_test,grip_menu,attach_everything,rocket_uzi
+[grip_order_test] PASS mods_order_expected
+[grip_order_test] PASS mods_no_rocket_uzi_test
+[grip_order_test] PASS mods_order_index
+[grip_order_test] PASS mods_load_order_values
+[grip_order_test] INFO mod usure_pneus|Usure des pneus|v1.0.0|load_order=0|pck=[]|entry=main.gd
+[grip_order_test] INFO mod zz_order_grip_test|Order Grip Test|v1.0.0|load_order=5|pck=[]|entry=main.gd
+[grip_order_test] INFO mod grip_menu|Grip Menu|v1.1.0|load_order=15|pck=["mod.pck"]|entry=main.gd
+[grip_order_test] INFO mod attach_everything|Attach Everything|v1.3.4|load_order=20|pck=["mod.pck"]|entry=
+[grip_order_test] INFO mod rocket_uzi|Rocket Uzi|v1.0.0|load_order=30|pck=["mod.pck"]|entry=main.gd
+[grip_order_test] PASS mods_names_versions
+[grip_order_test] PASS mods_all_loaded_flag
+[grip_order_test] PASS mods_pck_manifest
+[grip_order_test] PASS mods_entry_manifest
+[grip_order_test] INFO VehicleSurfaces script=res://addons/alapok_vehicle/vehicle_surfaces.gd KINDS=Dictionary(12) VANILLA=Dictionary(12)
+[grip_order_test] PASS surfaces_kinds_mutable
+[grip_order_test] PASS surfaces_vanilla_readonly
+[grip_order_test] PASS surfaces_sand_grip_default
+[grip_order_test] INFO surfaces sand_grip=0.3600 kinds_count=12 vanilla_count=12
+[grip_order_test] INFO VehicleSurfaces load(vehicle_surfaces.gd) is_same=true
+[grip_order_test] PASS vehicle_consts_not_const
+[grip_order_test] INFO Vehicle script=res://addons/alapok_vehicle/vehicle.gd load(vehicle.gd) is_same=true consts_left=[]
+[grip_order_test] PASS vehicle_script_override_active
+[grip_order_test] INFO Vehicle statics STAND_GRIP=0.9000 FIRM_FROM=9.7222 FIRM_AT=27.7778 worn_loss=0.3000 bare_loss=0.6000
+[grip_order_test] PASS vehicle_stand_grip_0.9
+[grip_order_test] PASS vehicle_firm_from_default
+[grip_order_test] PASS vehicle_worn_loss_0.3
+[grip_order_test] PASS vehicle_bare_loss_0.6
+[grip_order_test] PASS vehicle_statics_dynamic_read
+[grip_order_test] PASS page_grip_present
+[grip_order_test] PASS page_usure_present
+[grip_order_test] INFO pages(2)=["grip_menu|Grip & surfaces|order=15|mod=Grip Menu v1.1.0", "usure_pneus|Usure des pneus|order=50|mod=Usure des pneus v1.0.0"]
+[grip_order_test] PASS pages_count_2
+[grip_order_test] PASS page_grip_details
+[grip_order_test] PASS page_usure_details
+[grip_order_test] PASS pages_sorted_grip_then_usure
+[grip_order_test] INFO mod_loader.log bytes=3197 lines=35 errors=0 warns=0
+[grip_order_test] PASS log_loader_banner_0.2.1
+[grip_order_test] PASS log_grip_page_registered
+[grip_order_test] PASS log_usure_page_registered
+[grip_order_test] PASS log_no_error_line
+[grip_order_test] PASS log_no_grip_pck_missing
+[grip_order_test] PASS log_no_grip_error_at_all
+[grip_order_test] PASS log_mod_count_line_5_of_5
+[grip_order_test] PASS log_order_resolved
+[grip_order_test] PASS log_no_entry_failure
+[grip_order_test] INFO log indices: pck_grip=1289 pck_attach=1490 pck_rocket=1700 entry_usure=1818 entry_test=1980 entry_grip=2163 entry_rocket=2395
+[grip_order_test] PASS log_pck_lines_present
+[grip_order_test] PASS log_entry_lines_present
+[grip_order_test] PASS log_grip_pck_before_usure_entry
+[grip_order_test] PASS log_grip_pck_before_test_entry
+[grip_order_test] PASS log_grip_pck_before_grip_entry
+[grip_order_test] PASS log_all_pck_before_any_entry
+[grip_order_test] INFO log last_pck=1700 first_entry=1818
+[grip_order_test] PASS log_loaded_sequence_1_to_5
+[grip_order_test] PASS usure_loaded_normally
+[grip_order_test] RESULT: 43/43 PASS, 0 FAIL
+[grip_order_test] DONE
+[TLD Vibe-Loader] Rocket Uzi: arme + chargeurs ajoutes dans la maison de depart (3 objets, StartItems frame (0.0, 10.97658, 0.0)).
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_bal/car04_bal.tscn': In external resource #0, invalid UID: 'uid://b2i6oh5junp88' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_jobb/car04_jobb.tscn': In external resource #0, invalid UID: 'uid://bl1o6jd6qldmx' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo_001.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_kmh/car04_kmh.tscn': In external resource #0, invalid UID: 'uid://ba2imautb8jec' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/kmhkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
