@@ -103,10 +103,12 @@ crates, en particulier à l'équipe **egui / eframe**.
 (`raklap`) en leur donnant le composant d'attache du jeu, pour pouvoir les fixer à peu près
 n'importe où (véhicules, murs, sol, autres objets), avec sauvegarde de l'attache.
 
-**Ce qui a été réécrit** : toute la mise en œuvre, en GDScript pour Godot 4.8 — des patchs de deux
+**Ce qui a été réécrit** : toute la mise en œuvre, en GDScript pour Godot 4.8 — des patchs de trois
 scripts du jeu : `addons/tld_items/tld_start_items.gd` (fonction `make_prop` : ajout d'un nœud
 `Attachable` `rigid = true`, `sits = true`, `flat = false` à chaque corps d'objet qui n'en a pas
-déjà) et `addons/tld_items/tld_attach.gd` (cycle du point d'accroche passant toujours par `Flat`),
+déjà), `addons/tld_items/tld_attach.gd` (cycle du point d'accroche passant toujours par `Flat`) et
+`addons/tld_items/tld_attachable.gd` (correctif de collision : un objet attaché à une voiture
+n'entre plus en collision avec le véhicule porteur et n'est plus vu par les rayons des roues),
 compilés en `.gdc` + `.gd.remap` dans `mod.pck`. **Aucun code Unity n'est embarqué ni distribué** ;
 l'analyse du mod d'origine est documentée dans [docs/attach-everything.md](docs/attach-everything.md).
 

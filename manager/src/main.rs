@@ -86,6 +86,8 @@ UTILISATION :
   tld-vibe-loader-manager [--root <dossier>]
   tld-vibe-loader-manager --root <dossier> --selftest [--out <fichier>]
   tld-vibe-loader-manager --root <dossier> --launch-game [--out <fichier>]
+  tld-vibe-loader-manager --root <dossier> --install-loader [--with-examples] [--out <fichier>]
+  tld-vibe-loader-manager --root <dossier> --uninstall-loader [--purge] [--out <fichier>]
   tld-vibe-loader-manager --version [--out <fichier>]
 
 OPTIONS :
@@ -99,7 +101,16 @@ OPTIONS :
                      Code de sortie 0 si tous les controles passent, 1 sinon.
   --launch-game      Lance The Long Drive comme le bouton du gestionnaire (detection de
                      l'exe, lancement detache) sans attendre le jeu. Code 0/1.
-  --out <fichier>    Ecrit la sortie de --selftest / --launch-game / --version dans un fichier.
+  --install-loader   Installe le loader embarqué (mod_loader\mod_loader.gd), crée mods\ et logs\,
+                     met à jour override.cfg ; aucune dépendance à install.ps1 ou PowerShell.
+                     Code de sortie 0/1.
+  --with-examples    Avec --install-loader : installe aussi les mods d'exemple hello_world,
+                     hello_menu et demo_override.
+  --uninstall-loader Désinstalle le loader (retire la ligne ModLoader de override.cfg, supprime
+                     mod_loader\). Code de sortie 0/1.
+  --purge            Avec --uninstall-loader : supprime aussi mods\ et logs\mod_loader.log.
+  --out <fichier>    Ecrit la sortie de --selftest / --launch-game / --install-loader /
+                     --uninstall-loader / --version dans un fichier.
   --version          Affiche la version et quitte.
   --help             Affiche cette aide.
 
@@ -114,6 +125,10 @@ struct Cli {
 	out: Option<PathBuf>,
 	selftest: bool,
 	launch_game: bool,
+	install_loader: bool,
+	uninstall_loader: bool,
+	with_examples: bool,
+	purge: bool,
 	version: bool,
 	help: bool,
 }
@@ -124,6 +139,10 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
 		out: None,
 		selftest: false,
 		launch_game: false,
+		install_loader: false,
+		uninstall_loader: false,
+		with_examples: false,
+		purge: false,
 		version: false,
 		help: false,
 	};
@@ -153,6 +172,14 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
 			cli.selftest = true;
 		} else if a == "--launch-game" {
 			cli.launch_game = true;
+		} else if a == "--install-loader" {
+			cli.install_loader = true;
+		} else if a == "--uninstall-loader" {
+			cli.uninstall_loader = true;
+		} else if a == "--with-examples" {
+			cli.with_examples = true;
+		} else if a == "--purge" {
+			cli.purge = true;
 		} else if a == "--version" {
 			cli.version = true;
 		} else if a == "--help" || a == "-h" {
@@ -241,8 +268,33 @@ fn main() {
 		emit_and_exit(&version_line(), cli.out.as_deref(), true);
 	}
 
-	if cli.selftest && cli.launch_game {
-		eprintln!("Erreur : --selftest et --launch-game ne peuvent pas être combinés.");
+	if cli.with_examples && !cli.install_loader {
+		eprintln!("Erreur : --with-examples s'utilise uniquement avec --install-loader.");
+		exit(2);
+	}
+	if cli.purge && !cli.uninstall_loader {
+		eprintln!("Erreur : --purge s'utilise uniquement avec --uninstall-loader.");
+		exit(2);
+	}
+
+	let mut modes: Vec<&str> = Vec::new();
+	if cli.selftest {
+		modes.push("--selftest");
+	}
+	if cli.launch_game {
+		modes.push("--launch-game");
+	}
+	if cli.install_loader {
+		modes.push("--install-loader");
+	}
+	if cli.uninstall_loader {
+		modes.push("--uninstall-loader");
+	}
+	if modes.len() > 1 {
+		eprintln!(
+			"Erreur : les modes {} ne peuvent pas être combinés.",
+			modes.join(" et ")
+		);
 		exit(2);
 	}
 
@@ -256,6 +308,16 @@ fn main() {
 		emit_and_exit(&report, cli.out.as_deref(), ok);
 	}
 
+	if cli.install_loader {
+		let (report, ok) = run_install(&root, cli.with_examples);
+		emit_and_exit(&report, cli.out.as_deref(), ok);
+	}
+
+	if cli.uninstall_loader {
+		let (report, ok) = run_uninstall(&root, cli.purge);
+		emit_and_exit(&report, cli.out.as_deref(), ok);
+	}
+
 	// Mode fenêtre.
 	if let Err(e) = ui::run(root) {
 		let msg = format!("{} : erreur d'interface : {}", APP_NAME, e);
@@ -265,6 +327,41 @@ fn main() {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// --install-loader / --uninstall-loader : installation sans PowerShell
+// ---------------------------------------------------------------------------
+
+fn run_install(root: &Path, with_examples: bool) -> (String, bool) {
+	let mut lines: Vec<String> = Vec::new();
+	lines.push(format!("=== {} - installation (--install-loader) ===", APP_NAME));
+	lines.push(format!("Version : {}", game::APP_VERSION));
+	lines.push(format!("Racine  : {}", root.display()));
+	lines.push(format!("Date    : {}", local_timestamp()));
+	lines.push(String::new());
+
+	let rep = game::install_loader(root);
+	lines.extend(rep.lines.iter().cloned());
+	let mut ok = rep.ok;
+	if ok && with_examples {
+		let rep_ex = game::install_example_mods(root);
+		lines.extend(rep_ex.lines.iter().cloned());
+		ok = rep_ex.ok;
+	}
+	(lines.join("\n"), ok)
+}
+
+fn run_uninstall(root: &Path, purge: bool) -> (String, bool) {
+	let mut lines: Vec<String> = Vec::new();
+	lines.push(format!("=== {} - desinstallation (--uninstall-loader) ===", APP_NAME));
+	lines.push(format!("Version : {}", game::APP_VERSION));
+	lines.push(format!("Racine  : {}", root.display()));
+	lines.push(format!("Date    : {}", local_timestamp()));
+	lines.push(String::new());
+
+	let rep = game::uninstall_loader(root, purge);
+	lines.extend(rep.lines.iter().cloned());
+	(lines.join("\n"), rep.ok)
+}
 // ---------------------------------------------------------------------------
 // --launch-game : même routine que le bouton « Lancer The Long Drive »
 // ---------------------------------------------------------------------------

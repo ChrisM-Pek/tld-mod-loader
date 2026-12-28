@@ -149,6 +149,15 @@ changer à la configuration du système.
 
 Code de sortie : `0` en cas de succès, `1` en cas d'erreur (message `ERREUR : ...`).
 
+### Alternative : via le gestionnaire graphique
+
+Sans zip ni script : téléchargez l'asset autonome `TLD-Vibe-Loader-Manager.exe`, lancez-le, puis
+cliquez sur **« Installer le loader »** (bouton du bandeau orange quand le loader est inactif) et,
+s'il n'y a encore aucun mod, sur **« Installer les mods d'exemple »**. Le loader et les mods d'exemple
+sont embarqués dans l'exécutable : rien d'autre à télécharger ni à gérer. `install.ps1` reste
+disponible pour l'installation scriptée et la désinstallation en ligne de commande (ci-dessus et
+[Gestionnaire graphique — TLD Vibe-Loader Manager](#gestionnaire-graphique--tld-vibe-loader-manager)).
+
 ### Après l'installation
 
 Lancez le jeu **normalement depuis Steam**. Rien d'autre à faire : TLD Vibe-Loader démarre avec le
@@ -189,6 +198,11 @@ exécutable fourni dans l'archive de la release `v0.1.0` et son asset :
 `dist\TLD-Vibe-Loader-Manager.exe`). C'est le compagnon graphique de TLD Vibe-Loader : il travaille
 sur le dossier utilisateur `%APPDATA%\TLD` (ou sur celui passé en `--root`).
 
+L'exécutable est **autonome** : le loader (`mod_loader.gd`) et les trois mods d'exemple
+(`hello_world`, `hello_menu`, `demo_override`) sont embarqués dans l'exe. Aucun `install.ps1` ni
+PowerShell n'est requis pour installer, réinstaller ou désinstaller le loader, ni pour installer les
+mods d'exemple ; l'exécutable peut être placé n'importe où.
+
 ```powershell
 .\dist\TLD-Vibe-Loader-Manager.exe
 ```
@@ -205,7 +219,15 @@ Ce qu'il permet :
 - **Régler l'ordre de chargement** avec les boutons `[−]` / `[+]` (clé `load_order` du `mod.json`),
   et afficher l'**ordre effectif calculé** avec les **avertissements de dépendances** et le **statut**
   de chaque mod : `Chargé #N`, `Désactivé`, `Ignoré : raison`.
-- **État du loader** : `Actif v0.1.0` ou absent, avec un bouton **« Installer le loader »**.
+- **État et installation du loader** : badge `Actif v0.1.0` ou bandeau orange « Loader inactif ».
+  - Loader inactif : bouton **« Installer le loader »** toujours disponible (loader embarqué) ;
+  - loader actif : ligne « Loader actif (embarqué v0.1.0). » avec les boutons **« Réinstaller le
+    loader »** et **« Désinstaller le loader »** (retire la ligne `ModLoader` de `override.cfg`,
+    supprime `mod_loader\`, conserve `mods\` et `logs\`) ;
+  - rapport texte de l'opération dans le panneau « Sortie de la dernière installation ».
+- **Mods d'exemple** : quand aucun mod n'est installé, bouton **« Installer les mods d'exemple »**
+  (installe/remplace `mods\hello_world`, `mods\hello_menu`, `mods\demo_override` depuis les
+  copies embarquées).
 - **Journal** : affiche la fin de `logs\mod_loader.log` ; ouvre les dossiers `mods\` et `logs\`.
 - **Lancer le jeu** : bouton principal **« Lancer The Long Drive »** (lancement direct de
   l'exécutable du jeu, détecté via la config `%APPDATA%\TLD\vibe_manager.json`, le chemin Steam par
@@ -213,7 +235,11 @@ Ce qu'il permet :
   (`steam://rungameid/1017180`).
 
 Options en ligne de commande (utiles pour les tests) : `--root <dir>` (utilise un autre dossier que
-`%APPDATA%\TLD`), `--selftest [--out <fichier>]`, `--launch-game`, `--version`.
+`%APPDATA%\TLD`), `--install-loader [--with-examples]`, `--uninstall-loader [--purge]`,
+`--selftest`, `--launch-game`, `--version`, `--out <fichier>` (écrit aussi la sortie dans un
+fichier). Les modes `--selftest`, `--launch-game`, `--install-loader` et `--uninstall-loader` sont
+exclusifs entre eux ; `--with-examples` ne s'utilise qu'avec `--install-loader` et `--purge`
+qu'avec `--uninstall-loader` (combinaison invalide → code 2).
 
 Reconstruction depuis les sources (Rust stable, toolchain Windows, GNU ou MSVC ;
 `cargo build --release --locked` avec le `Cargo.lock` fourni ; dépendances `eframe`, `serde`,
@@ -246,7 +272,8 @@ tld-mod-loader\
 │  │  ├─ mod.pck
 │  │  ├─ README.md
 │  │  ├─ src\addons\tld_items\tld_start_items.gd
-│  │  └─ src\addons\tld_items\tld_attach.gd
+│  │  ├─ src\addons\tld_items\tld_attach.gd
+│  │  └─ src\addons\tld_items\tld_attachable.gd
 │  ├─ hello_world\             # mod d'exemple en GDScript pur
 │  │  ├─ mod.json
 │  │  └─ main.gd
@@ -455,8 +482,10 @@ Détails complets (compilation GDRE, bytecode 4.8, remaps, limites) : `docs\pack
 
 ## Les mods d'exemple
 
-Installés par `-WithExamples` (ou copiez leur dossier à la main dans `%APPDATA%\TLD\mods\`). Le mod
-fourni `attach_everything` n'est **pas** copié par `-WithExamples` : voir
+Installés par `-WithExamples`, via le bouton « Installer les mods d'exemple » du gestionnaire
+(`--install-loader --with-examples` en ligne de commande), ou copiez leur dossier à la main dans
+`%APPDATA%\TLD\mods\`. Le mod fourni `attach_everything` n'est **pas** copié par `-WithExamples`
+ni par le bouton « Installer les mods d'exemple » : voir
 [Mod fourni — attach_everything](#mod-fourni--attach_everything).
 
 ### `hello_world` — mod GDScript pur
@@ -504,18 +533,21 @@ qui a servi à construire le PCK). `load_order: 10`, pas de clé `entry`.
 
 ## Mod fourni — attach_everything
 
-**Attach Everything** (`mods\attach_everything\`, version 1.1.0, `load_order: 20`) est un **mod PCK**
+**Attach Everything** (`mods\attach_everything\`, version 1.2.0, `load_order: 20`) est un **mod PCK**
 fourni avec le dépôt, mais **non installé par `-WithExamples`** : pour l'utiliser, copiez le dossier
 `mods\attach_everything\` à la main dans `%APPDATA%\TLD\mods\` (ou activez-le depuis le gestionnaire
 s'il est déjà copié). C'est le portage Godot, réécrit en GDScript, du mod Unity *Mount Anything
 Everywhere* de Kuri (aucun code Unity embarqué).
 
 - **Ce qu'il fait** : rendre **n'importe quel objet** attachable comme la palette (raklap). Son PCK
-  surcharge **deux** scripts du jeu (`.gdc` + `.gd.remap`) :
+  surcharge **trois** scripts du jeu (`.gdc` + `.gd.remap`) :
   - `res://addons/tld_items/tld_start_items.gd` : dans `make_prop`, ajoute un nœud `Attachable`
     (`rigid = true`, `sits = true`, `flat = false`) à tout corps d'objet qui n'en a pas déjà un ;
   - `res://addons/tld_items/tld_attach.gd` : une ligne dans `_switch` pour que **RShift+R** propose
-    toujours **Flat** en plus de Closest point et Origin, même avec `flat = false`.
+    toujours **Flat** en plus de Closest point et Origin, même avec `flat = false` ;
+  - `res://addons/tld_items/tld_attachable.gd` : copie du script vanilla avec un seul correctif
+    (v1.2.0), qui empêche un objet attaché à une voiture d'entrer en collision avec le véhicule
+    porteur et d'être vu par ses rayons de roues (voir ci-dessous).
 
   Les objets déjà attachables (raklap, szelveny, ornements `attachable0x`, tournevis `Stuck`,
   objets de `ATTACH_AT_START`) sont laissés tels quels ; les véhicules et remorques ne passent pas
@@ -526,19 +558,30 @@ Everywhere* de Kuri (aucun code Unity embarqué).
   **Closest point → Origin → Flat** (Flat = réaligné sur la surface) pour les objets du mod ; les
   objets natifs à `flat = true` (raklap, szelveny) gardent leur cycle d'origine
   Flat → Closest point → Origin.
+- **Correctif v1.2.0 (collision avec le véhicule porteur)** : un objet attaché à une voiture
+  **n'entre plus en collision avec ce véhicule** et **n'est plus vu par les rayons des roues**
+  (raycasts de suspension et de pose), même attaché près d'une roue ou sur une pièce (portière,
+  capot, roue…) — avant, la roue prenait l'objet pour le sol et la voiture s'envolait. L'objet
+  **conserve ses collisions avec tous les autres objets et le monde** (couche `PROPS` inchangée) :
+  seul le véhicule porteur l'ignore. Dans `tld_attachable.gd` : le helper `_carrier_vehicle` remonte
+  la cible jusqu'au `Vehicle` ancêtre, `_keep_off` ajoute le RID du corps attaché au tableau
+  `_ray_exclude` du véhicule et une exception de collision avec la pièce / le véhicule porteur, et
+  `_touch_again` retire les deux au détachement ou au changement de lien ; cela s'applique à tous
+  les `Attachable` `sits` (palettes, étagères, objets génériques du mod).
 - **Utilisation en jeu** : ramassez un objet, visez la cible, puis :
   - **G** : attache l'objet à l'endroit visé (véhicule, mur, sol, autre objet) ;
   - **RShift+R** : change le point d'accroche (`Closest point` → `Origin` → `Flat` par défaut) ;
   - **R** : active ou coupe la collision de l'objet tenu.
 - **Sauvegarde** : l'attache est **sauvegardée et restaurée** avec la partie (le nœud `Attachable`
   appartient au groupe `saveable` de `tld_attachable.gd`), comme pour la palette.
-- **Conflit** : tout autre mod qui surcharge `addons/tld_items/tld_start_items.gd` ou
-  `addons/tld_items/tld_attach.gd` entre en conflit (selon l'ordre de chargement, une seule version
-  du script s'applique).
-- **Documentation et tests** : `docs\attach-everything.md` et le `README.md` du mod ; preuves du
-  test en jeu du 28/12/2026 dans `docs\evidence\attach_ev\` (chargement et inventaire : 142 corps,
-  0 objet sans `Attachable` ; attache véhicule / objet→objet / monde statique et
-  `save_data`/`load_data` : 18/18 vérifications PASS).
+- **Conflit** : tout autre mod qui surcharge `addons/tld_items/tld_start_items.gd`,
+  `addons/tld_items/tld_attach.gd` ou `addons/tld_items/tld_attachable.gd` entre en conflit (selon
+  l'ordre de chargement, une seule version du script s'applique).
+- **Documentation et tests** : `docs\attach-everything.md`, `docs\attach-everything-test.md` et le
+  `README.md` du mod ; preuves en jeu dans `docs\evidence\attach_ev\` (passe v1.0.0 : chargement et
+  inventaire — 142 corps, 0 objet sans `Attachable` —, attache véhicule / objet→objet / monde
+  statique et `save_data`/`load_data` : 18/18 vérifications PASS) et `docs\evidence\attach_ev\v11\`
+  (passe v1.1.0).
 
 ---
 
@@ -668,12 +711,15 @@ Crédits détaillés (versions, licences et rôle exact de chaque composant) :
 - [docs/test-report.md](docs/test-report.md) — rapport de test global du projet.
 - [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager : interface, configuration, tests.
 - [docs/attach-everything.md](docs/attach-everything.md) — mod fourni `attach_everything` : analyse
-  du mod Unity d'origine (Kuri), système d'attache natif, patchs de `tld_start_items.gd` et
-  `tld_attach.gd`, preuves.
+  du mod Unity d'origine (Kuri), système d'attache natif, patchs de `tld_start_items.gd`,
+  `tld_attach.gd` et `tld_attachable.gd` (correctif de collision avec le véhicule porteur), preuves.
+- [docs/attach-everything-test.md](docs/attach-everything-test.md) — rapport de test en jeu du mod
+  `attach_everything` (passes v1.0.0 et v1.1.0).
 - [docs/evidence/](docs/evidence/) — captures et journaux du test d'intégration réel (capture du menu principal : [integration-windowed.png](docs/evidence/integration-windowed.png)).
 - [docs/evidence/manager-windowed.png](docs/evidence/manager-windowed.png) — capture du gestionnaire graphique TLD Vibe-Loader Manager.
 - [docs/evidence/attach_ev/](docs/evidence/attach_ev/) — preuves du test en jeu du mod
-  `attach_everything` (chargement, inventaire, attache, sauvegarde/restauration, nettoyage).
+  `attach_everything` (chargement, inventaire, attache, sauvegarde/restauration, nettoyage) :
+  passe v1.0.0 à la racine, passe v1.1.0 dans `v11/`.
 
 ---
 

@@ -2,7 +2,7 @@
 
 use serde_json::{Map, Value};
 use std::fs;
-use std::path::{Component, Path, PathBuf};
+use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -82,20 +82,6 @@ pub struct GameDetection {
 	pub method: String,
 	/// Chemins essayés (pour le message d'erreur).
 	pub tried: Vec<String>,
-}
-
-fn clean_path(p: &Path) -> PathBuf {
-	let mut out = PathBuf::new();
-	for comp in p.components() {
-		match comp {
-			Component::CurDir => {}
-			Component::ParentDir => {
-				out.pop();
-			}
-			other => out.push(other.as_os_str()),
-		}
-	}
-	out
 }
 
 fn normalize_win_path(p: &str) -> PathBuf {
@@ -428,61 +414,632 @@ pub fn loader_status(root: &Path) -> LoaderStatus {
 	}
 }
 
-/// Cherche installer\install.ps1 à côté du gestionnaire :
-/// <dossier exe>\..\installer\install.ps1 puis <dossier exe>\installer\install.ps1.
-pub fn find_installer() -> Option<PathBuf> {
-	let exe = std::env::current_exe().ok()?;
-	let dir = exe.parent()?.to_path_buf();
-	let candidates = [
-		clean_path(&dir.join("..").join("installer").join("install.ps1")),
-		clean_path(&dir.join("installer").join("install.ps1")),
-	];
-	candidates.into_iter().find(|p| p.is_file())
+// ---------------------------------------------------------------------------
+// Données embarquées (loader + mods d'exemple)
+// ---------------------------------------------------------------------------
+
+/// Script du loader (loader\mod_loader.gd) embarqué dans l'exécutable.
+pub const EMBEDDED_LOADER_GD: &[u8] = include_bytes!("../../loader/mod_loader.gd");
+
+/// Version du loader embarqué (constante LOADER_VERSION de mod_loader.gd).
+pub fn embedded_loader_version() -> Option<String> {
+	parse_loader_version(&String::from_utf8_lossy(EMBEDDED_LOADER_GD))
 }
 
-#[derive(Debug, Clone)]
-pub struct InstallResult {
-	pub exit_code: Option<i32>,
-	pub output: String,
-	pub error: Option<String>,
+/// Fichier embarqué d'un mod d'exemple : chemin relatif au dossier du mod (séparateur '/').
+pub struct EmbeddedFile {
+	pub rel: &'static str,
+	pub bytes: &'static [u8],
 }
 
-/// Exécute powershell -NoProfile -ExecutionPolicy Bypass -File <install.ps1> -Root <root>.
-pub fn install_loader(installer: &Path, root: &Path) -> InstallResult {
-	let mut cmd = Command::new("powershell.exe");
-	cmd.arg("-NoProfile")
-		.arg("-ExecutionPolicy")
-		.arg("Bypass")
-		.arg("-File")
-		.arg(installer)
-		.arg("-Root")
-		.arg(root);
-	hide_console(&mut cmd);
-	cmd.stdin(Stdio::null());
-	match cmd.output() {
-		Ok(out) => {
-			let mut text = String::from_utf8_lossy(&out.stdout).into_owned();
-			let err = String::from_utf8_lossy(&out.stderr);
-			if !err.trim().is_empty() {
-				if !text.is_empty() && !text.ends_with('\n') {
-					text.push('\n');
+/// Mod d'exemple embarqué dans le gestionnaire.
+pub struct EmbeddedMod {
+	pub id: &'static str,
+	pub files: &'static [EmbeddedFile],
+}
+
+/// Mods d'exemple embarqués (ordre : hello_world, hello_menu, demo_override).
+pub const EMBEDDED_EXAMPLE_MODS: &[EmbeddedMod] = &[
+	EmbeddedMod {
+		id: "hello_world",
+		files: &[
+			EmbeddedFile {
+				rel: "mod.json",
+				bytes: include_bytes!("../../mods/hello_world/mod.json"),
+			},
+			EmbeddedFile {
+				rel: "main.gd",
+				bytes: include_bytes!("../../mods/hello_world/main.gd"),
+			},
+		],
+	},
+	EmbeddedMod {
+		id: "hello_menu",
+		files: &[
+			EmbeddedFile {
+				rel: "mod.json",
+				bytes: include_bytes!("../../mods/hello_menu/mod.json"),
+			},
+			EmbeddedFile {
+				rel: "main.gd",
+				bytes: include_bytes!("../../mods/hello_menu/main.gd"),
+			},
+			EmbeddedFile {
+				rel: "README.md",
+				bytes: include_bytes!("../../mods/hello_menu/README.md"),
+			},
+		],
+	},
+	EmbeddedMod {
+		id: "demo_override",
+		files: &[
+			EmbeddedFile {
+				rel: "mod.json",
+				bytes: include_bytes!("../../examples/demo_override/mod.json"),
+			},
+			EmbeddedFile {
+				rel: "mod.pck",
+				bytes: include_bytes!("../../examples/demo_override/mod.pck"),
+			},
+			EmbeddedFile {
+				rel: "src/addons/alapok_human/humans.gd",
+				bytes: include_bytes!("../../examples/demo_override/src/addons/alapok_human/humans.gd"),
+			},
+		],
+	},
+];
+
+// ---------------------------------------------------------------------------
+// override.cfg : ajout / retrait de la ligne ModLoader (port de installer\install.ps1)
+// ---------------------------------------------------------------------------
+
+pub const MODLOADER_LINE: &str = "ModLoader=\"*user://mod_loader/mod_loader.gd\"";
+const SECTION_NAME: &str = "autoload_prepend";
+
+/// Style de fin de ligne du texte : "\r\n" par défaut (texte vide ou sans \n),
+/// "\n" si le texte contient des fins de ligne LF seules, "\r\n" s'il contient au moins un CRLF.
+pub fn newline_style(text: &str) -> &'static str {
+	if text.is_empty() {
+		return "\r\n";
+	}
+	if text.contains('\n') {
+		if text.contains("\r\n") {
+			return "\r\n";
+		}
+		return "\n";
+	}
+	"\r\n"
+}
+
+/// Découpe le texte en lignes sans fins de ligne (équivalent de Get-LineList).
+fn split_lines(text: &str) -> Vec<String> {
+	if text.is_empty() {
+		return Vec::new();
+	}
+	let norm = text.replace("\r\n", "\n").replace('\r', "\n");
+	let norm = norm.strip_suffix('\n').unwrap_or(&norm);
+	norm.split('\n').map(|s| s.to_string()).collect()
+}
+
+/// Reconstruit le texte : lignes jointes par eol + eol final (équivalent de Join-RawLines).
+fn join_lines(lines: &[String], eol: &str) -> String {
+	if lines.is_empty() {
+		return String::new();
+	}
+	let mut out = lines.join(eol);
+	out.push_str(eol);
+	out
+}
+
+/// Vrai si la chaîne est vide ou composée uniquement d'espaces ([string]::IsNullOrWhiteSpace).
+fn is_blank(s: &str) -> bool {
+	s.chars().all(char::is_whitespace)
+}
+
+/// En-tête de section quelconque : ^\s*\[[^\[\]]+\]\s*(?:;.*)?$
+fn is_any_section_header(line: &str) -> bool {
+	let after = line.trim_start();
+	let Some(after) = after.strip_prefix('[') else {
+		return false;
+	};
+	let mut close: Option<(usize, usize)> = None;
+	let mut count = 0usize;
+	for (i, ch) in after.char_indices() {
+		if ch == ']' {
+			close = Some((i, count));
+			break;
+		}
+		if ch == '[' {
+			return false;
+		}
+		count += 1;
+	}
+	let Some((i, count)) = close else {
+		return false;
+	};
+	if count == 0 {
+		return false;
+	}
+	let tail = after[i + 1..].trim_start();
+	tail.is_empty() || tail.starts_with(';')
+}
+
+/// En-tête de section [name] : ^\s*\[name\]\s*(?:;.*)?$
+fn is_section_header(line: &str, name: &str) -> bool {
+	let after = line.trim_start();
+	let Some(after) = after.strip_prefix('[') else {
+		return false;
+	};
+	let Some(i) = after.find(']') else {
+		return false;
+	};
+	if &after[..i] != name {
+		return false;
+	}
+	let tail = after[i + 1..].trim_start();
+	tail.is_empty() || tail.starts_with(';')
+}
+
+/// Ligne ModLoader exacte : ^\s*ModLoader\s*=\s*"\*user://mod_loader/mod_loader\.gd"\s*$
+fn is_modloader_line(line: &str) -> bool {
+	let rest = line.trim_start();
+	let Some(after) = rest.strip_prefix("ModLoader") else {
+		return false;
+	};
+	let Some(after) = after.trim_start().strip_prefix('=') else {
+		return false;
+	};
+	let Some(after) = after.trim_start().strip_prefix("\"*user://mod_loader/mod_loader.gd\"") else {
+		return false;
+	};
+	after.trim_end().is_empty()
+}
+
+/// Bornes (index d'en-tête inclus, index de fin exclu) de la première section [autoload_prepend].
+fn section_range(lines: &[String]) -> Option<(usize, usize)> {
+	let start = lines.iter().position(|l| is_section_header(l, SECTION_NAME))?;
+	let mut end = lines.len();
+	for (j, line) in lines.iter().enumerate().skip(start + 1) {
+		if is_any_section_header(line) {
+			end = j;
+			break;
+		}
+	}
+	Some((start, end))
+}
+
+/// Ajoute la ligne ModLoader dans [autoload_prepend] (crée la section au besoin).
+/// Équivalent de Add-ModLoaderToOverrideText. Retourne (nouveau texte, modifié).
+pub fn add_modloader_to_override_text(text: &str) -> (String, bool) {
+	let eol = newline_style(text);
+	let mut lines = split_lines(text);
+	let mut changed = false;
+
+	if let Some((start, end)) = section_range(&lines) {
+		let hits: Vec<usize> = (start + 1..end).filter(|&i| is_modloader_line(&lines[i])).collect();
+		if hits.is_empty() {
+			// Insérer après la dernière ligne non vide de la section (ou juste après l'en-tête).
+			let mut insert_after = start;
+			for i in (start + 1..end).rev() {
+				if !is_blank(&lines[i]) {
+					insert_after = i;
+					break;
 				}
-				text.push_str(&err);
 			}
-			InstallResult {
-				exit_code: out.status.code(),
-				output: text,
-				error: None,
+			lines.insert(insert_after + 1, MODLOADER_LINE.to_string());
+			changed = true;
+		} else if hits.len() > 1 {
+			// Nettoyer d'éventuels doublons de notre propre ligne (garder la première).
+			for &k in hits.iter().skip(1).rev() {
+				lines.remove(k);
+			}
+			changed = true;
+		}
+	} else {
+		// Pas de section [autoload_prepend] : l'ajouter à la fin du fichier.
+		if !lines.is_empty() && !is_blank(lines.last().unwrap()) {
+			lines.push(String::new());
+		}
+		lines.push(format!("[{}]", SECTION_NAME));
+		lines.push(MODLOADER_LINE.to_string());
+		changed = true;
+	}
+
+	(join_lines(&lines, eol), changed)
+}
+
+/// Retire la ligne ModLoader de [autoload_prepend] ; si la section devient vide (lignes blanches
+/// uniquement), retire aussi son en-tête ; si elle était en fin de fichier, retire les lignes
+/// blanches finales orphelines. Équivalent de Remove-ModLoaderFromOverrideText.
+/// Retourne (nouveau texte, modifié, section supprimée).
+pub fn remove_modloader_from_override_text(text: &str) -> (String, bool, bool) {
+	let eol = newline_style(text);
+	let mut lines = split_lines(text);
+	let original_count = lines.len();
+	let mut changed = false;
+	let mut section_removed = false;
+
+	if let Some((start, end)) = section_range(&lines) {
+		let mut removed = 0usize;
+		for i in (start + 1..end).rev() {
+			if is_modloader_line(&lines[i]) {
+				lines.remove(i);
+				removed += 1;
 			}
 		}
-		Err(e) => InstallResult {
-			exit_code: None,
-			output: String::new(),
-			error: Some(format!("Impossible de lancer PowerShell : {}", e)),
-		},
+		if removed > 0 {
+			changed = true;
+			let end_after = end - removed;
+			let has_content = (start + 1..end_after).any(|i| !is_blank(&lines[i]));
+			if !has_content {
+				lines.drain(start..end_after);
+				section_removed = true;
+				// Si la section était en fin de fichier, retirer les lignes blanches finales orphelines.
+				if end == original_count {
+					while lines.last().map(|l| is_blank(l)).unwrap_or(false) {
+						lines.pop();
+					}
+				}
+			}
+		}
+	}
+
+	(join_lines(&lines, eol), changed, section_removed)
+}
+
+/// Décode des octets UTF-8 en retirant un éventuel BOM (EF BB BF) en tête.
+fn decode_text_no_bom(bytes: &[u8]) -> String {
+	let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
+	String::from_utf8_lossy(bytes).into_owned()
+}
+
+// ---------------------------------------------------------------------------
+// Installation / désinstallation du loader et des mods d'exemple (sans PowerShell)
+// ---------------------------------------------------------------------------
+
+/// Résultat d'une opération d'installation / désinstallation (lignes de sortie en français).
+#[derive(Debug, Clone)]
+pub struct OpReport {
+	pub ok: bool,
+	pub lines: Vec<String>,
+}
+
+fn ok_line(out: &mut Vec<String>, msg: impl AsRef<str>) {
+	out.push(format!("  [OK] {}", msg.as_ref()));
+}
+
+fn info_line(out: &mut Vec<String>, msg: impl AsRef<str>) {
+	out.push(format!("  [i]  {}", msg.as_ref()));
+}
+
+fn warn_line(out: &mut Vec<String>, msg: impl AsRef<str>) {
+	out.push(format!("  [!]  {}", msg.as_ref()));
+}
+
+fn finish_report(out: Vec<String>, res: Result<(), String>) -> OpReport {
+	match res {
+		Ok(()) => OpReport { ok: true, lines: out },
+		Err(e) => {
+			let mut lines = out;
+			lines.push(format!("ERREUR : {}", e));
+			OpReport { ok: false, lines }
+		}
 	}
 }
 
+/// Supprime un fichier ou un dossier (récursivement).
+fn remove_path(path: &Path) -> std::io::Result<()> {
+	if path.is_dir() {
+		fs::remove_dir_all(path)
+	} else {
+		fs::remove_file(path)
+	}
+}
+
+/// Identifiants des mods détectés : sous-dossiers de <mods> contenant mod.json, triés par nom.
+fn detect_mod_ids(mods_dir: &Path) -> Vec<String> {
+	let mut ids: Vec<String> = Vec::new();
+	let Ok(entries) = fs::read_dir(mods_dir) else {
+		return ids;
+	};
+	for entry in entries.flatten() {
+		let path = entry.path();
+		if path.is_dir() && path.join("mod.json").is_file() {
+			ids.push(entry.file_name().to_string_lossy().into_owned());
+		}
+	}
+	ids.sort();
+	ids
+}
+
+/// Installe le loader embarqué dans <root> (équivalent de Invoke-Install) :
+/// mod_loader\mod_loader.gd, dossier mods\, dossier logs\, ligne ModLoader dans override.cfg
+/// (sauvegarde override.cfg.bak avant modification). Aucune dépendance à PowerShell.
+pub fn install_loader(root: &Path) -> OpReport {
+	let mut out: Vec<String> = Vec::new();
+	let res = install_loader_inner(root, &mut out);
+	finish_report(out, res)
+}
+
+fn install_loader_inner(root: &Path, out: &mut Vec<String>) -> Result<(), String> {
+	if root.exists() && !root.is_dir() {
+		return Err(format!("{} existe mais n'est pas un dossier.", root.display()));
+	}
+	if !root.is_dir() {
+		fs::create_dir_all(root)
+			.map_err(|e| format!("Impossible de créer le dossier utilisateur {} : {}", root.display(), e))?;
+		ok_line(out, format!("Dossier utilisateur cree : {}", root.display()));
+	}
+
+	// 1. Loader embarqué
+	let mod_loader_dir = root.join("mod_loader");
+	if !mod_loader_dir.is_dir() {
+		fs::create_dir_all(&mod_loader_dir)
+			.map_err(|e| format!("Impossible de créer {} : {}", mod_loader_dir.display(), e))?;
+	}
+	let script_path = mod_loader_dir.join("mod_loader.gd");
+	fs::write(&script_path, EMBEDDED_LOADER_GD)
+		.map_err(|e| format!("Impossible d'écrire {} : {}", script_path.display(), e))?;
+	ok_line(
+		out,
+		format!(
+			"Loader copie (embarque) : {} ({} octets)",
+			script_path.display(),
+			EMBEDDED_LOADER_GD.len()
+		),
+	);
+
+	// 2. Dossiers mods et logs
+	let mods_dir = root.join("mods");
+	let logs_dir = root.join("logs");
+	for dir in [&mods_dir, &logs_dir] {
+		if !dir.is_dir() {
+			fs::create_dir_all(dir).map_err(|e| format!("Impossible de créer {} : {}", dir.display(), e))?;
+			ok_line(out, format!("Dossier cree : {}", dir.display()));
+		} else {
+			info_line(out, format!("Dossier deja present : {}", dir.display()));
+		}
+	}
+
+	// 3. override.cfg
+	let override_path = root.join("override.cfg");
+	let backup_path = root.join("override.cfg.bak");
+	if override_path.is_file() {
+		let old_bytes = fs::read(&override_path)
+			.map_err(|e| format!("Impossible de lire {} : {}", override_path.display(), e))?;
+		let text = decode_text_no_bom(&old_bytes);
+		let (new_text, changed) = add_modloader_to_override_text(&text);
+		if changed {
+			fs::copy(&override_path, &backup_path).map_err(|e| {
+				format!("Impossible de sauvegarder {} : {}", override_path.display(), e)
+			})?;
+			ok_line(out, format!("Sauvegarde de l'ancien override.cfg : {}", backup_path.display()));
+			fs::write(&override_path, new_text.as_bytes())
+				.map_err(|e| format!("Impossible d'écrire {} : {}", override_path.display(), e))?;
+			ok_line(
+				out,
+				format!(
+					"Ligne ModLoader ajoutee dans {} (section [autoload_prepend])",
+					override_path.display()
+				),
+			);
+		} else {
+			info_line(
+				out,
+				format!(
+					"override.cfg contient deja la ligne ModLoader : aucune modification ({})",
+					override_path.display()
+				),
+			);
+		}
+	} else if override_path.exists() {
+		return Err(format!(
+			"Impossible de modifier {} : ce chemin existe mais n'est pas un fichier.",
+			override_path.display()
+		));
+	} else {
+		let (new_text, _) = add_modloader_to_override_text("");
+		fs::write(&override_path, new_text.as_bytes())
+			.map_err(|e| format!("Impossible d'écrire {} : {}", override_path.display(), e))?;
+		ok_line(
+			out,
+			format!(
+				"override.cfg cree : {} (section [autoload_prepend])",
+				override_path.display()
+			),
+		);
+	}
+
+	// 4. Mods détectés et ligne finale
+	let mod_ids = detect_mod_ids(&mods_dir);
+	info_line(out, format!("Mods detectes : {}", mod_ids.len()));
+	for id in &mod_ids {
+		out.push(format!("    - {}", id));
+	}
+	let version = embedded_loader_version().unwrap_or_else(|| "?".to_string());
+	ok_line(
+		out,
+		format!("Loader installe : {} (v{})", script_path.display(), version),
+	);
+	Ok(())
+}
+
+/// Désinstalle le loader de <root> (équivalent de Invoke-Uninstall) : retire la ligne ModLoader
+/// de override.cfg et supprime mod_loader\. Avec purge : supprime aussi mods\ et
+/// logs\mod_loader.log (les autres journaux sont conservés).
+pub fn uninstall_loader(root: &Path, purge: bool) -> OpReport {
+	let mut out: Vec<String> = Vec::new();
+	let res = uninstall_loader_inner(root, purge, &mut out);
+	finish_report(out, res)
+}
+
+fn uninstall_loader_inner(root: &Path, purge: bool, out: &mut Vec<String>) -> Result<(), String> {
+	if !root.is_dir() {
+		info_line(
+			out,
+			format!("Le dossier {} n'existe pas : rien a desinstaller.", root.display()),
+		);
+		return Ok(());
+	}
+
+	// 1. override.cfg : retirer la ligne ModLoader
+	let override_path = root.join("override.cfg");
+	let backup_path = root.join("override.cfg.bak");
+	if override_path.is_file() {
+		let bytes = fs::read(&override_path)
+			.map_err(|e| format!("Impossible de lire {} : {}", override_path.display(), e))?;
+		let text = decode_text_no_bom(&bytes);
+		let (new_text, changed, section_removed) = remove_modloader_from_override_text(&text);
+		if !changed {
+			info_line(
+				out,
+				format!(
+					"Aucune ligne ModLoader dans {} : rien a retirer.",
+					override_path.display()
+				),
+			);
+		} else if is_blank(&new_text) {
+			fs::remove_file(&override_path)
+				.map_err(|e| format!("Impossible de supprimer {} : {}", override_path.display(), e))?;
+			ok_line(
+				out,
+				format!(
+					"Ligne ModLoader retiree et override.cfg supprime (plus aucun contenu) : {}",
+					override_path.display()
+				),
+			);
+		} else {
+			fs::write(&override_path, new_text.as_bytes())
+				.map_err(|e| format!("Impossible d'écrire {} : {}", override_path.display(), e))?;
+			if section_removed {
+				ok_line(
+					out,
+					format!(
+						"Ligne ModLoader retiree de {} (section [autoload_prepend] vide supprimee)",
+						override_path.display()
+					),
+				);
+			} else {
+				ok_line(
+					out,
+					format!("Ligne ModLoader retiree de {}", override_path.display()),
+				);
+			}
+		}
+		if backup_path.is_file() {
+			info_line(out, format!("Sauvegarde conservee : {}", backup_path.display()));
+		}
+	} else if override_path.exists() {
+		warn_line(
+			out,
+			format!("{} existe mais n'est pas un fichier : ignore.", override_path.display()),
+		);
+	} else {
+		info_line(
+			out,
+			format!("override.cfg absent : rien a retirer ({})", override_path.display()),
+		);
+	}
+
+	// 2. Dossier mod_loader
+	let mod_loader_dir = root.join("mod_loader");
+	if mod_loader_dir.exists() {
+		remove_path(&mod_loader_dir)
+			.map_err(|e| format!("Impossible de supprimer {} : {}", mod_loader_dir.display(), e))?;
+		ok_line(out, format!("Dossier du loader supprime : {}", mod_loader_dir.display()));
+	} else {
+		info_line(out, format!("Dossier du loader deja absent : {}", mod_loader_dir.display()));
+	}
+
+	// 3. Purge : mods et journal du loader
+	let mods_dir = root.join("mods");
+	let logs_dir = root.join("logs");
+	let loader_log = logs_dir.join("mod_loader.log");
+	if purge {
+		if mods_dir.exists() {
+			remove_path(&mods_dir)
+				.map_err(|e| format!("Impossible de supprimer {} : {}", mods_dir.display(), e))?;
+			ok_line(out, format!("Dossier des mods supprime (-Purge) : {}", mods_dir.display()));
+		} else {
+			info_line(out, format!("Dossier des mods deja absent : {}", mods_dir.display()));
+		}
+		if loader_log.is_file() {
+			fs::remove_file(&loader_log)
+				.map_err(|e| format!("Impossible de supprimer {} : {}", loader_log.display(), e))?;
+			ok_line(out, format!("Journal du loader supprime (-Purge) : {}", loader_log.display()));
+		} else {
+			info_line(out, format!("Journal du loader deja absent : {}", loader_log.display()));
+		}
+		info_line(out, "Les autres journaux du jeu (logs\\godot.log, etc.) ne sont pas touches.");
+	} else {
+		info_line(out, format!("Conserves : {} et {}", mods_dir.display(), logs_dir.display()));
+	}
+	Ok(())
+}
+
+/// Installe les mods d'exemple embarqués (hello_world, hello_menu, demo_override) dans
+/// <root>\mods\<id> (remplace un dossier existant du même nom).
+pub fn install_example_mods(root: &Path) -> OpReport {
+	let mut out: Vec<String> = Vec::new();
+	let res = install_example_mods_inner(root, &mut out);
+	finish_report(out, res)
+}
+
+fn install_example_mods_inner(root: &Path, out: &mut Vec<String>) -> Result<(), String> {
+	if root.exists() && !root.is_dir() {
+		return Err(format!("{} existe mais n'est pas un dossier.", root.display()));
+	}
+	if !root.is_dir() {
+		fs::create_dir_all(root)
+			.map_err(|e| format!("Impossible de créer le dossier utilisateur {} : {}", root.display(), e))?;
+		ok_line(out, format!("Dossier utilisateur cree : {}", root.display()));
+	}
+	let mods_dir = root.join("mods");
+	if !mods_dir.is_dir() {
+		fs::create_dir_all(&mods_dir)
+			.map_err(|e| format!("Impossible de créer {} : {}", mods_dir.display(), e))?;
+		ok_line(out, format!("Dossier cree : {}", mods_dir.display()));
+	}
+
+	for m in EMBEDDED_EXAMPLE_MODS {
+		let dest = mods_dir.join(m.id);
+		if dest.exists() {
+			remove_path(&dest)
+				.map_err(|e| format!("Impossible de remplacer {} : {}", dest.display(), e))?;
+		}
+		for f in m.files {
+			let mut path = dest.clone();
+			for part in f.rel.split('/') {
+				path.push(part);
+			}
+			if let Some(parent) = path.parent() {
+				fs::create_dir_all(parent)
+					.map_err(|e| format!("Impossible de créer {} : {}", parent.display(), e))?;
+			}
+			fs::write(&path, f.bytes)
+				.map_err(|e| format!("Impossible d'écrire {} : {}", path.display(), e))?;
+		}
+		ok_line(
+			out,
+			format!(
+				"Exemple installe : {} -> {} ({} fichier(s))",
+				m.id,
+				dest.display(),
+				m.files.len()
+			),
+		);
+	}
+
+	ok_line(
+		out,
+		format!(
+			"{} mod(s) d'exemple installe(s) dans {}",
+			EMBEDDED_EXAMPLE_MODS.len(),
+			mods_dir.display()
+		),
+	);
+	Ok(())
+}
 // ---------------------------------------------------------------------------
 // Journal, explorateur
 // ---------------------------------------------------------------------------
@@ -597,5 +1154,369 @@ mod tests {
 		assert!(st.active);
 		assert_eq!(st.version.as_deref(), Some("0.1.0"));
 		let _ = fs::remove_dir_all(&root);
+	}
+
+	#[test]
+	fn embedded_loader_and_examples_are_present() {
+		assert_eq!(embedded_loader_version(), Some(APP_VERSION.to_string()));
+		let ids: Vec<&str> = EMBEDDED_EXAMPLE_MODS.iter().map(|m| m.id).collect();
+		assert_eq!(ids, vec!["hello_world", "hello_menu", "demo_override"]);
+		let rels = |id: &str| -> Vec<&'static str> {
+			EMBEDDED_EXAMPLE_MODS
+				.iter()
+				.find(|m| m.id == id)
+				.unwrap()
+				.files
+				.iter()
+				.map(|f| f.rel)
+				.collect()
+		};
+		assert_eq!(rels("hello_world"), vec!["mod.json", "main.gd"]);
+		assert_eq!(rels("hello_menu"), vec!["mod.json", "main.gd", "README.md"]);
+		assert_eq!(
+			rels("demo_override"),
+			vec!["mod.json", "mod.pck", "src/addons/alapok_human/humans.gd"]
+		);
+		assert!(!EMBEDDED_LOADER_GD.is_empty());
+	}
+
+	#[test]
+	fn override_text_add_and_remove_basics() {
+		// Texte vide -> section créée avec CRLF.
+		let (text, changed) = add_modloader_to_override_text("");
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[autoload_prepend]\r\nModLoader=\"*user://mod_loader/mod_loader.gd\"\r\n"
+		);
+		// Ligne déjà présente -> aucune modification, texte identique.
+		let (again, changed) = add_modloader_to_override_text(&text);
+		assert!(!changed);
+		assert_eq!(again, text);
+		// Suppression -> plus rien.
+		let (removed, changed, section_removed) = remove_modloader_from_override_text(&text);
+		assert!(changed && section_removed);
+		assert_eq!(removed, "");
+		// Suppression sans ligne ModLoader -> inchangé.
+		let (same, changed, section_removed) =
+			remove_modloader_from_override_text("[autoload_prepend]\nOther=\"x\"\n");
+		assert!(!changed && !section_removed);
+		assert_eq!(same, "[autoload_prepend]\nOther=\"x\"\n");
+
+		// LF sans section, dernière ligne non vide -> ligne vide de séparation + section, EOL LF préservé.
+		let src = "[application]\nconfig/name=\"The Long Drive\"\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[application]\nconfig/name=\"The Long Drive\"\n\n[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n"
+		);
+		// LF sans section, dernière ligne déjà vide -> pas de ligne vide supplémentaire.
+		let src = "[application]\nconfig/name=\"The Long Drive\"\n\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[application]\nconfig/name=\"The Long Drive\"\n\n[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n"
+		);
+		// En-tête avec commentaire et fins de ligne CRLF.
+		let src = "[autoload_prepend] ; commentaire\r\nOther=\"*res://a.gd\"\r\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[autoload_prepend] ; commentaire\r\nOther=\"*res://a.gd\"\r\nModLoader=\"*user://mod_loader/mod_loader.gd\"\r\n"
+		);
+		let (removed, changed, section_removed) = remove_modloader_from_override_text(&text);
+		assert!(changed && !section_removed);
+		assert_eq!(removed, "[autoload_prepend] ; commentaire\r\nOther=\"*res://a.gd\"\r\n");
+
+		// newline_style
+		assert_eq!(newline_style(""), "\r\n");
+		assert_eq!(newline_style("a\nb\n"), "\n");
+		assert_eq!(newline_style("a\r\nb\r\n"), "\r\n");
+		assert_eq!(newline_style("a\r\nb\n"), "\r\n");
+		assert_eq!(newline_style("a"), "\r\n");
+	}
+
+	#[test]
+	fn override_text_handles_existing_section_and_duplicates() {
+		// Section existante avec autres clés, commentaires et lignes vides : insertion après la dernière ligne non vide.
+		let src = "[application]\r\nconfig/x=1\r\n\r\n[autoload_prepend]\r\n; commentaire\r\nOther=\"*res://a.gd\"\r\n\r\n\r\n[other]\r\nkey=1\r\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[application]\r\nconfig/x=1\r\n\r\n[autoload_prepend]\r\n; commentaire\r\nOther=\"*res://a.gd\"\r\nModLoader=\"*user://mod_loader/mod_loader.gd\"\r\n\r\n\r\n[other]\r\nkey=1\r\n"
+		);
+		let (text2, changed) = add_modloader_to_override_text(&text);
+		assert!(!changed);
+		assert_eq!(text2, text);
+
+		// Section existante vide (en-tête seulement) -> insérée juste après l'en-tête.
+		let src = "[autoload_prepend]\n\n\n[other]\nx=1\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n\n\n[other]\nx=1\n"
+		);
+
+		// Doublons de notre ligne -> seule la première est conservée.
+		let src = "[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\nOther=\"x\"\n  ModLoader = \"*user://mod_loader/mod_loader.gd\"  \n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\nOther=\"x\"\n"
+		);
+
+		// Lignes proches mais non conformes : pas considérées comme la ligne ModLoader.
+		let src = "[autoload_prepend]\n; ModLoader=\"*user://mod_loader/mod_loader.gd\"\nModLoader=\"*user://mod_loader/autre.gd\"\n";
+		let (text, changed) = add_modloader_to_override_text(src);
+		assert!(changed);
+		assert_eq!(
+			text,
+			"[autoload_prepend]\n; ModLoader=\"*user://mod_loader/mod_loader.gd\"\nModLoader=\"*user://mod_loader/autre.gd\"\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n"
+		);
+	}
+
+	#[test]
+	fn override_text_remove_cleans_section_and_keeps_others() {
+		// Section devenue vide en fin de fichier : en-tête et lignes blanches orphelines retirés.
+		let src = "[other]\nkey=1\n\n[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n\n";
+		let (text, changed, section_removed) = remove_modloader_from_override_text(src);
+		assert!(changed && section_removed);
+		assert_eq!(text, "[other]\nkey=1\n");
+
+		// Autres sections conservées, LF préservé.
+		let src = "[application]\nconfig/name=\"X\"\n\n[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n\n[other]\nkey=1\n";
+		let (text, changed, section_removed) = remove_modloader_from_override_text(src);
+		assert!(changed && section_removed);
+		assert_eq!(text, "[application]\nconfig/name=\"X\"\n\n[other]\nkey=1\n");
+
+		// Section conservée si elle contient d'autres clés ; doublons retirés.
+		let src = "[autoload_prepend]\nOther=\"x\"\nModLoader=\"*user://mod_loader/mod_loader.gd\"\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n";
+		let (text, changed, section_removed) = remove_modloader_from_override_text(src);
+		assert!(changed && !section_removed);
+		assert_eq!(text, "[autoload_prepend]\nOther=\"x\"\n");
+
+		// En-tête avec commentaire.
+		let src = "[autoload_prepend] ; commentaire\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n";
+		let (text, changed, section_removed) = remove_modloader_from_override_text(src);
+		assert!(changed && section_removed);
+		assert_eq!(text, "");
+	}
+
+	#[test]
+	fn install_loader_creates_loader_and_override() {
+		let root = temp_root("install_new");
+		let rep = install_loader(&root);
+		assert!(rep.ok, "{:?}", rep.lines);
+		assert_eq!(
+			fs::read(root.join("mod_loader").join("mod_loader.gd")).unwrap(),
+			EMBEDDED_LOADER_GD
+		);
+		assert!(root.join("mods").is_dir());
+		assert!(root.join("logs").is_dir());
+		let override_path = root.join("override.cfg");
+		assert_eq!(
+			fs::read(&override_path).unwrap(),
+			b"[autoload_prepend]\r\nModLoader=\"*user://mod_loader/mod_loader.gd\"\r\n"
+		);
+		let st = loader_status(&root);
+		assert!(st.active);
+		assert_eq!(st.version.as_deref(), Some(APP_VERSION));
+		assert!(!root.join("override.cfg.bak").exists());
+		assert!(rep.lines.iter().any(|l| l.contains("override.cfg cree")));
+		assert!(rep
+			.lines
+			.iter()
+			.any(|l| l.contains(&format!("v{}", APP_VERSION))));
+
+		// 2e appel idempotent : fichier inchangé, pas de .bak.
+		let rep2 = install_loader(&root);
+		assert!(rep2.ok, "{:?}", rep2.lines);
+		assert_eq!(
+			fs::read(&override_path).unwrap(),
+			b"[autoload_prepend]\r\nModLoader=\"*user://mod_loader/mod_loader.gd\"\r\n"
+		);
+		assert_eq!(
+			fs::read(root.join("mod_loader").join("mod_loader.gd")).unwrap(),
+			EMBEDDED_LOADER_GD
+		);
+		assert!(!root.join("override.cfg.bak").exists());
+		assert!(rep2
+			.lines
+			.iter()
+			.any(|l| l.contains("contient deja la ligne ModLoader")));
+		let _ = fs::remove_dir_all(&root);
+	}
+
+	#[test]
+	fn install_loader_preserves_existing_override_and_backs_up() {
+		let root = temp_root("install_existing");
+		let original = "[application]\nconfig/name=\"The Long Drive\"\n\n[autoload_prepend]\nOther=\"*res://autre.gd\"\n\n[other]\nkey=1\n";
+		let override_path = root.join("override.cfg");
+		fs::write(&override_path, original).unwrap();
+		let rep = install_loader(&root);
+		assert!(rep.ok, "{:?}", rep.lines);
+		let expected = "[application]\nconfig/name=\"The Long Drive\"\n\n[autoload_prepend]\nOther=\"*res://autre.gd\"\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n\n[other]\nkey=1\n";
+		assert_eq!(fs::read_to_string(&override_path).unwrap(), expected);
+		assert_eq!(
+			fs::read(root.join("override.cfg.bak")).unwrap(),
+			original.as_bytes()
+		);
+		assert!(loader_status(&root).active);
+
+		// 2e appel : plus aucune modification ni nouvelle sauvegarde.
+		let bak_before = fs::read(root.join("override.cfg.bak")).unwrap();
+		let rep2 = install_loader(&root);
+		assert!(rep2.ok, "{:?}", rep2.lines);
+		assert_eq!(fs::read_to_string(&override_path).unwrap(), expected);
+		assert_eq!(fs::read(root.join("override.cfg.bak")).unwrap(), bak_before);
+		let _ = fs::remove_dir_all(&root);
+
+		// BOM UTF-8 retiré à la lecture/écriture ; sauvegarde = octets d'origine.
+		let root_bom = temp_root("install_bom");
+		let mut bytes = vec![0xEF, 0xBB, 0xBF];
+		bytes.extend_from_slice(b"[autoload_prepend] ; commentaire\nOther=\"x\"\n");
+		fs::write(root_bom.join("override.cfg"), &bytes).unwrap();
+		let rep_bom = install_loader(&root_bom);
+		assert!(rep_bom.ok, "{:?}", rep_bom.lines);
+		let text = fs::read_to_string(root_bom.join("override.cfg")).unwrap();
+		assert!(!text.starts_with('\u{feff}'));
+		assert_eq!(
+			text,
+			"[autoload_prepend] ; commentaire\nOther=\"x\"\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n"
+		);
+		assert_eq!(fs::read(root_bom.join("override.cfg.bak")).unwrap(), bytes);
+		let _ = fs::remove_dir_all(&root_bom);
+
+		// override.cfg est un dossier -> échec propre (ok=false, ligne ERREUR).
+		let root_dir = temp_root("install_dir_override");
+		fs::create_dir_all(root_dir.join("override.cfg")).unwrap();
+		let rep_dir = install_loader(&root_dir);
+		assert!(!rep_dir.ok);
+		assert!(rep_dir.lines.iter().any(|l| l.starts_with("ERREUR :")));
+		let _ = fs::remove_dir_all(&root_dir);
+
+		// racine existante mais pas un dossier -> échec propre.
+		let base = temp_root("install_root_file");
+		let file_root = base.join("pas_un_dossier");
+		fs::write(&file_root, "x").unwrap();
+		let rep_file = install_loader(&file_root);
+		assert!(!rep_file.ok);
+		assert!(rep_file.lines.iter().any(|l| l.starts_with("ERREUR :")));
+		let _ = fs::remove_dir_all(&base);
+	}
+
+	#[test]
+	fn uninstall_loader_removes_loader_and_purge_removes_mods_and_log() {
+		let root = temp_root("uninstall");
+
+		// Racine absente : rien à désinstaller, ok=true.
+		let missing = root.join("absent");
+		let rep_missing = uninstall_loader(&missing, false);
+		assert!(rep_missing.ok);
+		assert!(rep_missing.lines.iter().any(|l| l.contains("rien a desinstaller")));
+
+		assert!(install_loader(&root).ok);
+		fs::create_dir_all(root.join("mods").join("m")).unwrap();
+		fs::write(root.join("logs").join("mod_loader.log"), "log").unwrap();
+		fs::write(root.join("logs").join("godot.log"), "godot").unwrap();
+		fs::write(root.join("override.cfg.bak"), b"ancien").unwrap();
+
+		// Sans purge : ligne retirée, override.cfg supprimé, mod_loader supprimé, mods et logs conservés.
+		let rep = uninstall_loader(&root, false);
+		assert!(rep.ok, "{:?}", rep.lines);
+		assert!(!root.join("override.cfg").exists());
+		assert!(!root.join("mod_loader").exists());
+		assert!(root.join("mods").is_dir());
+		assert!(root.join("logs").is_dir());
+		assert!(root.join("logs").join("mod_loader.log").is_file());
+		assert!(root.join("override.cfg.bak").is_file());
+		assert!(!loader_status(&root).active);
+		assert!(rep.lines.iter().any(|l| l.contains("override.cfg supprime")));
+		assert!(rep.lines.iter().any(|l| l.contains("Sauvegarde conservee")));
+		assert!(rep.lines.iter().any(|l| l.contains("Conserves")));
+
+		// Avec purge : mods et logs\mod_loader.log supprimés, logs\godot.log conservé.
+		let rep2 = uninstall_loader(&root, true);
+		assert!(rep2.ok, "{:?}", rep2.lines);
+		assert!(!root.join("mods").exists());
+		assert!(!root.join("logs").join("mod_loader.log").exists());
+		assert!(root.join("logs").join("godot.log").is_file());
+		let _ = fs::remove_dir_all(&root);
+
+		// Autres sections de override.cfg conservées ; section vide supprimée.
+		let root2 = temp_root("uninstall_other");
+		let override_path = root2.join("override.cfg");
+		fs::write(
+			&override_path,
+			"[other]\nkey=1\n\n[autoload_prepend]\nModLoader=\"*user://mod_loader/mod_loader.gd\"\n",
+		)
+		.unwrap();
+		let rep3 = uninstall_loader(&root2, false);
+		assert!(rep3.ok, "{:?}", rep3.lines);
+		assert_eq!(fs::read_to_string(&override_path).unwrap(), "[other]\nkey=1\n");
+		assert!(rep3
+			.lines
+			.iter()
+			.any(|l| l.contains("section [autoload_prepend] vide supprimee")));
+		let _ = fs::remove_dir_all(&root2);
+	}
+
+	#[test]
+	fn install_example_mods_writes_embedded_files() {
+		// Sans dossier mods (ni racine) existant.
+		let base = temp_root("examples");
+		let root = base.join("racine_absente");
+		let rep = install_example_mods(&root);
+		assert!(rep.ok, "{:?}", rep.lines);
+		assert!(root.join("mods").is_dir());
+		for m in EMBEDDED_EXAMPLE_MODS {
+			let dest = root.join("mods").join(m.id);
+			for f in m.files {
+				let mut p = dest.clone();
+				for part in f.rel.split('/') {
+					p.push(part);
+				}
+				assert_eq!(fs::read(&p).unwrap(), f.bytes, "{}/{}", m.id, f.rel);
+			}
+		}
+		// mod.pck binaire non vide.
+		let pck = fs::read(root.join("mods").join("demo_override").join("mod.pck")).unwrap();
+		assert!(!pck.is_empty());
+		assert!(rep.lines.last().unwrap().contains("3 mod(s) d'exemple installe(s)"));
+
+		// mods::scan_mods voit les 3 mods valides.
+		let scanned = crate::mods::scan_mods(&root);
+		assert_eq!(scanned.len(), 3, "{:?}", scanned.iter().map(|m| m.id.clone()).collect::<Vec<_>>());
+		for id in ["hello_world", "hello_menu", "demo_override"] {
+			assert!(scanned.iter().any(|m| m.id == id), "mod {} manquant", id);
+		}
+		assert!(
+			scanned.iter().all(|m| m.valid),
+			"{:?}",
+			scanned
+				.iter()
+				.map(|m| (m.id.clone(), m.valid, m.error.clone()))
+				.collect::<Vec<_>>()
+		);
+
+		// Remplace un dossier existant (fichiers obsolètes supprimés, fichiers embarqués réécrits).
+		let dest = root.join("mods").join("hello_world");
+		fs::write(dest.join("obsolete.txt"), "x").unwrap();
+		fs::write(dest.join("main.gd"), "modifie").unwrap();
+		let rep2 = install_example_mods(&root);
+		assert!(rep2.ok, "{:?}", rep2.lines);
+		assert!(!dest.join("obsolete.txt").exists());
+		assert_eq!(
+			fs::read(dest.join("main.gd")).unwrap(),
+			EMBEDDED_EXAMPLE_MODS[0].files[1].bytes
+		);
+		assert_eq!(crate::mods::scan_mods(&root).len(), 3);
+		let _ = fs::remove_dir_all(&base);
 	}
 }

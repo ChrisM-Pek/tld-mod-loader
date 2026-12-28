@@ -116,6 +116,7 @@ enum MsgKind {
 enum Action {
 	Toggle { id: String, enabled: bool },
 	ChangeOrder { id: String, delta: f64 },
+	InstallExamples,
 }
 
 pub struct ManagerApp {
@@ -125,7 +126,6 @@ pub struct ManagerApp {
 	loader: LoaderStatus,
 	game: GameDetection,
 	steam_exe: Option<PathBuf>,
-	installer: Option<PathBuf>,
 	game_path_edit: String,
 	child: Option<Child>,
 	running_pid: Option<u32>,
@@ -151,7 +151,6 @@ impl ManagerApp {
 				tried: Vec::new(),
 			},
 			steam_exe: None,
-			installer: None,
 			game_path_edit: String::new(),
 			child: None,
 			running_pid: None,
@@ -196,7 +195,6 @@ impl ManagerApp {
 		self.loader = game::loader_status(&self.root);
 		self.game = game::detect_game_exe(&self.root);
 		self.steam_exe = game::detect_steam_exe();
-		self.installer = game::find_installer();
 		self.log_dirty = true;
 	}
 
@@ -293,6 +291,7 @@ impl ManagerApp {
 					}
 				}
 			}
+			Action::InstallExamples => self.install_examples(),
 		}
 	}
 
@@ -373,56 +372,64 @@ impl ManagerApp {
 	}
 
 	fn install_loader(&mut self) {
-		let Some(ps1) = self.installer.clone() else {
+		self.set_status("Installation du loader en cours…", MsgKind::Info);
+		let rep = game::install_loader(&self.root);
+		self.install_output = Some(rep.lines.join("\n"));
+		self.rescan();
+		if rep.ok && self.loader.active {
+			let v = self
+				.loader
+				.version
+				.clone()
+				.unwrap_or_else(|| "?".to_string());
+			self.set_status(format!("Loader installé : actif v{}.", v), MsgKind::Ok);
+		} else if rep.ok {
 			self.set_status(
-				"install.ps1 introuvable : installation automatique impossible.",
+				format!(
+					"Installation terminée mais le loader reste inactif : {}",
+					self.loader.detail
+				),
+				MsgKind::Warn,
+			);
+		} else {
+			self.set_status(
+				"Échec de l'installation du loader (voir la sortie).".to_string(),
 				MsgKind::Error,
 			);
-			return;
-		};
-		self.set_status("Installation du loader en cours…", MsgKind::Info);
-		let res = game::install_loader(&ps1, &self.root);
-		match res.error {
-			Some(e) => {
-				self.install_output = Some(format!("ERREUR : {}", e));
-				self.set_status(format!("Échec de l'installation : {}", e), MsgKind::Error);
-			}
-			None => {
-				let code_txt = res
-					.exit_code
-					.map(|c| c.to_string())
-					.unwrap_or_else(|| "?".to_string());
-				let mut out = res.output.trim_end().to_string();
-				if out.is_empty() {
-					out = "(aucune sortie)".to_string();
-				}
-				out.push_str(&format!("\nCode de sortie : {}", code_txt));
-				self.install_output = Some(out);
-				self.rescan();
-				if res.exit_code == Some(0) {
-					if self.loader.active {
-						let v = self
-							.loader
-							.version
-							.clone()
-							.unwrap_or_else(|| "?".to_string());
-						self.set_status(format!("Loader installé (code 0) : actif v{}.", v), MsgKind::Ok);
-					} else {
-						self.set_status(
-							format!(
-								"Installation terminée (code 0) mais le loader reste inactif : {}",
-								self.loader.detail
-							),
-							MsgKind::Warn,
-						);
-					}
-				} else {
-					self.set_status(
-						format!("L'installation du loader a échoué (code {}).", code_txt),
-						MsgKind::Error,
-					);
-				}
-			}
+		}
+	}
+
+	fn uninstall_loader(&mut self) {
+		let rep = game::uninstall_loader(&self.root, false);
+		self.install_output = Some(rep.lines.join("\n"));
+		self.rescan();
+		if rep.ok {
+			self.set_status(
+				"Loader désinstallé (mods et logs conservés).".to_string(),
+				MsgKind::Ok,
+			);
+		} else {
+			self.set_status(
+				"Échec de la désinstallation du loader (voir la sortie).".to_string(),
+				MsgKind::Error,
+			);
+		}
+	}
+
+	fn install_examples(&mut self) {
+		let rep = game::install_example_mods(&self.root);
+		self.install_output = Some(rep.lines.join("\n"));
+		self.rescan();
+		if rep.ok {
+			self.set_status(
+				"Mods d'exemple installés : hello_world, hello_menu, demo_override.".to_string(),
+				MsgKind::Ok,
+			);
+		} else {
+			self.set_status(
+				"Échec de l'installation des mods d'exemple (voir la sortie).".to_string(),
+				MsgKind::Error,
+			);
 		}
 	}
 
@@ -560,11 +567,44 @@ impl ManagerApp {
 			);
 		});
 
+		if self.loader.active {
+			let embedded_version = game::embedded_loader_version().unwrap_or_else(|| "?".to_string());
+			let mut reinstall = false;
+			let mut uninstall = false;
+			ui.horizontal_wrapped(|ui| {
+				ui.label(
+					RichText::new(format!("Loader actif (embarqué v{}).", embedded_version))
+						.size(12.0)
+						.color(COL_MUTED),
+				);
+				if ui
+					.small_button("Réinstaller le loader")
+					.on_hover_text("Réécrit mod_loader\\mod_loader.gd et vérifie override.cfg")
+					.clicked()
+				{
+					reinstall = true;
+				}
+				if ui
+					.small_button("Désinstaller le loader")
+					.on_hover_text("Retire la ligne ModLoader de override.cfg et supprime mod_loader\\ (conserve mods\\ et logs\\)")
+					.clicked()
+				{
+					uninstall = true;
+				}
+			});
+			if reinstall {
+				self.install_loader();
+			}
+			if uninstall {
+				self.uninstall_loader();
+			}
+		}
+
 		// Bandeau d'avertissement si le loader n'est pas actif.
 		if !self.loader.active {
 			ui.add_space(4.0);
-			let installer = self.installer.clone();
 			let detail = self.loader.detail.clone();
+			let embedded_version = game::embedded_loader_version().unwrap_or_else(|| "?".to_string());
 			let mut run_install = false;
 			egui::Frame::new()
 				.fill(Color32::from_rgb(56, 41, 22))
@@ -583,42 +623,29 @@ impl ManagerApp {
 							.color(Color32::from_rgb(246, 226, 196)),
 						);
 					});
-					match &installer {
-						Some(p) => {
-							ui.horizontal_wrapped(|ui| {
-								if ui
-									.button(RichText::new("Installer le loader").strong())
-									.clicked()
-								{
-									run_install = true;
-								}
-								ui.label(
-									RichText::new(format!("Script : {}", p.display()))
-										.size(12.0)
-										.color(COL_MUTED),
-								);
-							});
+					ui.horizontal_wrapped(|ui| {
+						if ui
+							.button(RichText::new("Installer le loader").strong())
+							.clicked()
+						{
+							run_install = true;
 						}
-						None => {
-							ui.add(
-								egui::Label::new(
-									RichText::new(
-										"install.ps1 introuvable (cherché dans ..\\installer\\install.ps1 et installer\\install.ps1 autour du gestionnaire). Installez le loader manuellement : powershell -NoProfile -ExecutionPolicy Bypass -File installer\\install.ps1 -Root <dossier>",
-									)
-									.size(12.5)
-									.color(COL_WARN),
-								)
-								.wrap(),
-							);
-						}
-					}
+						ui.label(
+							RichText::new(format!(
+								"Loader embarqué v{} : écrit {}\\mod_loader\\mod_loader.gd, crée mods\\ et logs\\, met à jour override.cfg (sauvegarde override.cfg.bak).",
+								embedded_version,
+								self.root.display()
+							))
+							.size(12.0)
+							.color(COL_MUTED),
+						);
+					});
 				});
 			if run_install {
 				self.install_loader();
 			}
 		}
-
-		// Sortie de l'installation du loader (si une installation a été tentée).
+		// Sortie de la dernière installation (loader ou mods d'exemple).
 		if let Some(out) = self.install_output.clone() {
 			ui.add_space(4.0);
 			let mut hide = false;
@@ -631,7 +658,7 @@ impl ManagerApp {
 					ui.set_width(ui.available_width());
 					ui.horizontal(|ui| {
 						ui.label(
-							RichText::new("Sortie de l'installation du loader")
+							RichText::new("Sortie de la dernière installation")
 								.strong()
 								.size(13.0),
 						);
@@ -720,12 +747,20 @@ impl ManagerApp {
 				.wrap(),
 			);
 			ui.add_space(6.0);
-			ui.label(
-				RichText::new("Les mods d'exemple hello_world et demo_override s'installent avec : powershell -File installer\\install.ps1 -WithExamples")
-					.size(12.5)
-					.color(COL_MUTED),
-			);
-			return;
+			ui.horizontal_wrapped(|ui| {
+				ui.label(
+					RichText::new("Les mods d'exemple hello_world, hello_menu et demo_override sont embarqués dans le gestionnaire.")
+						.size(12.5)
+						.color(COL_MUTED),
+				);
+				if ui
+					.button(RichText::new("Installer les mods d'exemple").strong())
+					.on_hover_text("Copie les mods d'exemple embarqués dans le dossier des mods (remplace ceux du même nom)")
+					.clicked()
+				{
+					actions.push(Action::InstallExamples);
+				}
+			});			return;
 		}
 		egui::ScrollArea::vertical()
 			.auto_shrink([false, false])

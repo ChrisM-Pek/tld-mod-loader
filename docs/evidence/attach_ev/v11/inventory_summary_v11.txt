@@ -1,0 +1,19 @@
+﻿Inventaire attach_ev v11 (mod Attach Everything v1.1.0) - monde TldWorld, groupe thing, apres ~5 s de stabilisation
+
+[headless] 135 corps dans thing
+  frozen=true: 9 | deja attaches (attached=true, target=''): 6 -> wunderturd2, wundergk, wunderLongikorn, Wunderbaum, Kolbasz_1, Doggyandi
+  enfants: Attachable=125, Stuck=10 (total 135)
+  Attachable sits=true rigid=true flat=false: 116 = 113 generiques du mod + 3 szelveny natifs (flat=false)
+  Attachable sits=true rigid=true flat=true : 2 = 2 raklap natifs (inchanges)
+  Attachable sits=false: 7 (ornements attachable0x=6 + Kolbasz_1) | Stuck sits=false: 10 (tournevis=10)
+  objets speciaux: raklap=2 szelveny=3 ornements_attachable0x=6 tournevis=10
+
+[windowed] 137 corps dans thing
+  frozen=true: 10 | deja attaches (attached=true, target=''): 6 -> wunderturd2, wundergk, wunderLongikorn, Wunderbaum, Kolbasz_1, Doggyandi
+  enfants: Attachable=127, Stuck=10 (total 137)
+  Attachable sits=true rigid=true flat=false: 118 = 115 generiques du mod + 3 szelveny natifs (flat=false)
+  Attachable sits=true rigid=true flat=true : 2 = 2 raklap natifs (inchanges)
+  Attachable sits=false: 7 (ornements attachable0x=6 + Kolbasz_1) | Stuck sits=false: 10 (tournevis=10)
+  objets speciaux: raklap=2 szelveny=3 ornements_attachable0x=6 tournevis=10
+
+Remarque: contenu du monde de depart variable selon le lancement (135/137/138/139 corps, 6-7 ornements attachable0x, vehicule Car01 ou StartCar).

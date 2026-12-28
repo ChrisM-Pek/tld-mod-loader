@@ -1,0 +1,40 @@
+BOOT t=0.0s engine=4.8-stable (official) display=Windows headless=false pid=22532
+INFO monde pret apres 0.5s t=8.6s tld_things=/root/TldWorld/Items bodies_thing=139
+INFO current_scene=TldWorld path=/root/TldWorld
+INFO stabilisation: attente_streaming=0.0s attente_fixe=5.0s total=5.0s t=13.8s
+INFO 2.0 inventaire: total=139 meta_thing=139 avec_attachable=139 nommes_Attachable=129 nommes_Stuck=10 skeleton=0
+PASS 2.1 corps dans le groupe thing: total=139
+PASS 2.2 objets non-skeleton sans Attachable: count=0 []
+INFO 2.3 generiques: n=117 non_conformes=0 qq=[]
+PASS 2.3 Attachable generiques (sits=true rigid=true, hors raklap/szelveny) tous flat=false: n=117 non_conformes=0 []
+PASS 2.4 raklap natifs (sits=true rigid=true flat=true): n=2 non_conformes=0 [] | ex: name=Attachable sits=true rigid=true flat=true attached=false target=''
+PASS 2.5 szelveny natifs (sits=true rigid=true flat=false): n=3 non_conformes=0 [] | ex: name=Attachable sits=true rigid=true flat=false attached=false target=''
+PASS 2.6 ornements attachable0x natifs (sits=false): n=6 non_conformes=0 [] | ex: name=Attachable sits=false rigid=false flat=true attached=false target=''
+PASS 2.7 tournevis: noeud Stuck present, aucun Attachable en plus: n=10 non_conformes=0 []
+INFO 3.0 vehicules dans le groupe vehicle: 2 ["StartCar", "Bike01"]
+INFO 3.0 stabilite vehicule[0]=StartCar rot=0.0000 deg deplacement=0.0000 m en 0.3s
+INFO 3.0 stabilite vehicule[1]=Bike01 rot=0.0396 deg deplacement=0.0000 m en 0.3s
+INFO 3.0 vehicule retenu=StartCar (index 0) rot_mesuree=0.0000 deg deplacement_mesure=0.0000 m
+INFO 3.0 candidats generiques libres (masse<=5kg, non geles, non attaches, hors /parts/): 90
+INFO 3.0 selection A=Cigi_4 mass=0.050 path='res://assets/items/pickupable/cigi/cigi.tscn' pos=(0.310,11.830,-2.590) y.dot(n)=-0.9234 freeze=false | B=RevolverAmmo mass=0.338 path='res://assets/items/pickupable/ammo/revolver_ammo/revolver_ammo.tscn' pos=(-6.177,15.714,-1.602) freeze=false | attendu: A generique flat=false sits=true rigid=true
+PASS 3.1 pose conservee (defaut, sans arg snap): attached=true target='StartCar' attendu='StartCar' freeze=true | angle_b0_b1=0.0000 deg (<0.5 attendu) | dist_au_point_vise=0.0522 m (<2.5) dist_rel_vehicule=0.0522 | b0={x=(-0.346,0.004,0.938) y=(-0.012,-1.000,-0.000) z=(0.938,-0.011,0.346)} | b0.pos=(0.310,11.830,-2.590) | b1={x=(-0.346,0.004,0.938) y=(-0.012,-1.000,-0.000) z=(0.938,-0.011,0.346)} | b1.pos=(-17.863,13.151,8.731) | v_rot=0.0000 deg v_move=0.0000 m | flat=false
+PASS 3.2 save_data: keys=[&"target", &"point", &"basis", "local_basis"] target='StartCar' point=(0.236573, 1.287033, 0.472845) point_type=true basis_type=true local_basis_type=true ang(basis_saved,b0)=0.0396 deg
+PASS 3.3 detach: attached=false freeze=false target=''
+PASS 3.4 load_data (restauration): attached=true target='StartCar' attendu='StartCar' freeze=true
+PASS 3.4b orientation restauree = basis_saved: angle(basis_saved, A.basis)=0.0000 deg | angle_relatif_vehicule=0.0000 deg (<0.5 attendu) | v_rot=0.0000 deg | basis_saved={x=(-0.346,0.004,0.938) y=(-0.012,-1.000,-0.000) z=(0.938,-0.011,0.346)} | A.basis={x=(-0.346,0.004,0.938) y=(-0.012,-1.000,-0.000) z=(0.938,-0.011,0.346)}
+PASS 3.4c detach apres load_data: attached=false freeze=false
+PASS 3.5 Flat explicite (snap=0): attached=true freeze=true | y.dot(n)=1.00000 (>0.98 attendu) angle_y_n=0.000 deg | dot_rel_vehicule=1.00000 v_rot=0.0000 deg | angle(b0, basis_flat)=168.018 deg (les modes different) | y=(0.250,0.921,0.300) y_flat=(0.250,0.921,0.300)
+PASS 3.5b detach apres Flat: attached=false freeze=false
+PASS 3.6 objet -> objet (defaut): A=Cigi_4 B=RevolverAmmo attached=true target='Items/RevolverAmmo' attendu='Items/RevolverAmmo' freeze=true | angle_rel_objet=0.0000 deg (<0.5 attendu) angle_vs_b0=167.9857 deg | B.freeze=false
+PASS 3.6b detach apres objet -> objet: attached=false freeze=false
+PASS 3.7 monde statique (defaut): attached=true target='' freeze=true | deplacement_sur_0.5s=0.00000 m (<0.05 attendu) | pos=(-6.207,16.393,-1.559) point_vise=(-6.232,16.423,-1.591)
+PASS 3.7b monde statique: orientation conservee angle=0.0000 deg (<0.5 attendu) | b_pre={x=(0.397,0.601,-0.694) y=(-0.212,0.796,0.568) z=(0.893,-0.078,0.443)} | b={x=(0.397,0.601,-0.694) y=(-0.212,0.796,0.568) z=(0.893,-0.078,0.443)}
+PASS 3.7c etat final de A apres detach: attached=false freeze=false target=''
+INFO 3.8 etat initial raklap R=outside_Raklap_1 pos=(3.411,11.374,-4.607) basis={x=(-0.000,0.000,-1.000) y=(0.754,0.657,-0.000) z=(0.657,-0.754,-0.000)} attached=false freeze=false flat=true
+PASS 3.8 regression raklap (defaut=Flat): attached=true target='StartCar' attendu='StartCar' freeze=true | y.dot(n)=0.99999 (>0.98 attendu) angle_y_n=0.237 deg | dot_rel_vehicule=1.00000 v_rot=0.2439 deg | angle(avant,apres)=37.765 deg | R.basis={x=(0.268,0.231,-0.935) y=(0.254,0.920,0.300) z=(0.929,-0.318,0.188)}
+FAIL 3.8b raklap detache: attached=false freeze=true target=''
+PASS 3.9 controleur tld_attach.gd: trouves=1 | noeud=/root/TldWorld/Attach script=res://addons/tld_items/tld_attach.gd _snap={ true: 0, false: 1 } (_snap={true:0,false:1} -> true) methode__switch=true
+PASS 3.9b etat initial _snap du controleur = {true: 0 (SNAP_FLAT), false: 1 (SNAP_CLOSEST)}: true
+RESULT: FAIL (23/24 checks, 0 skipped)
+ECHEC 3.8b :: raklap detache: attached=false freeze=true target=''
+DONE

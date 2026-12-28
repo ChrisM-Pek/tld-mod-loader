@@ -2,7 +2,7 @@
 
 Portage Godot pour **TLD Vibe-Loader** du mod Unity *Mount Anything Everywhere* de Kuri (v2.11).
 Le mod permet d'attacher **n'importe quel objet** du jeu à peu près n'importe où : véhicules, murs, sol, plafond, autres objets.
-Version actuelle : **1.1.0** (l'objet attaché garde par défaut l'orientation dans laquelle on le tient).
+Version actuelle : **1.2.0** (l'objet attaché garde par défaut l'orientation dans laquelle on le tient ; un objet attaché à une voiture n'entre plus en collision avec elle et n'est plus vu par les rayons des roues).
 
 ## Ce que fait le mod
 
@@ -15,6 +15,11 @@ Attach Everything donne à **chaque autre objet** le composant d'attache du jeu 
 
 Le composant est ajouté dans `make_prop` (script `addons/tld_items/tld_start_items.gd`), le constructeur commun à tous les corps d'objets du monde (chargement de la carte, sauvegardes, butin, objets du menu). Il existe donc dès la création de l'objet, ce qui permet aux sauvegardes de retrouver et restaurer l'attache.
 Un second script, `addons/tld_items/tld_attach.gd`, est surchargé uniquement pour que **RShift+R** propose toujours **Flat** en plus de Closest point et Origin, même avec `flat = false`.
+Un troisième script, `addons/tld_items/tld_attachable.gd`, est surchargé pour corriger la collision d'un objet attaché avec le véhicule porteur (voir « Correctif v1.2.0 » ci-dessous).
+
+### Correctif v1.2.0 — objet attaché à une voiture (roues)
+
+Depuis la v1.2.0, un objet attaché à une voiture **n'entre plus en collision avec le véhicule** et **n'est plus vu par les rayons des roues** (les raycasts de suspension et de pose du véhicule), même s'il est attaché près d'une roue ou sur une pièce de la voiture (portière, capot, roue…). Avant, la roue prenait l'objet attaché pour le sol : la suspension calculait une compression et un grip aberrants à chaque image, et la voiture s'envolait. L'objet conserve en revanche ses collisions avec **tous les autres objets et le monde** (couche `PROPS` inchangée, masque de collision `0` comme avant) : seul le véhicule porteur l'ignore. Le correctif est dans `tld_attachable.gd` (`_keep_off` / `_touch_again` + helper `_carrier_vehicle`) et s'applique à tous les `Attachable` `sits` (palettes, étagères, objets génériques du mod). Détails : `docs/attach-everything.md`.
 
 ## Utilisation
 
@@ -32,9 +37,10 @@ L'attache est **sauvegardée et restaurée** automatiquement avec la partie, com
 
 ## Ce qui est modifié
 
-- Le PCK `mod.pck` surcharge deux scripts du jeu (versions compilées `.gdc` + `.gd.remap`) :
+- Le PCK `mod.pck` surcharge trois scripts du jeu (versions compilées `.gdc` + `.gd.remap`) :
   - `res://addons/tld_items/tld_start_items.gd` : dans `make_prop`, juste avant `return body`, un bloc ajoute un nœud `Attachable` (`rigid = true`, `sits = true`, `flat = false`) à tout corps d'objet qui n'en a pas déjà un ;
   - `res://addons/tld_items/tld_attach.gd` : une seule ligne change dans `_switch` : le cycle du point d'accroche passe désormais toujours par **Flat** (`s = ATTACHABLE.SNAP_FLAT` au lieu de `SNAP_FLAT if f else SNAP_CLOSEST`). Avec `flat = false`, les modes défilent **Closest point → Origin → Flat → Closest point** ; sans ce correctif, Flat aurait été inatteignable pour les objets du mod. Les objets d'origine avec `flat = true` (raklap, szelveny) défilent Flat → Closest point → Origin comme avant.
+  - `res://addons/tld_items/tld_attachable.gd` : copie du script vanilla avec un seul correctif (v1.2.0) — le helper `_carrier_vehicle` remonte la cible jusqu'au `Vehicle` ancêtre ; `_keep_off` ajoute alors le RID du corps attaché au tableau `_ray_exclude` du véhicule (rayons des roues et de pose) et ajoute une exception de collision avec le véhicule lui-même si la cible est l'une de ses pièces ; `_touch_again` retire les deux (détachement, changement de lien). Le reste du script est identique à l'original.
 - Rien d'autre n'est changé dans ces scripts ni dans le jeu.
 
 ## Ce qui est exclu / laissé tel quel
@@ -48,7 +54,7 @@ Le nœud `Attachable` s'enregistre dans le groupe `saveable` (voir `tld_attachab
 
 ## Compatibilité
 
-- **Load order 20** : le mod surcharge `tld_start_items.gd` et `tld_attach.gd` via un PCK. Tout autre mod qui surcharge l'un de ces scripts entre en conflit : selon l'ordre de chargement, c'est l'une ou l'autre version qui s'applique. Évitez de cumuler deux mods qui patchent ces fichiers.
+- **Load order 20** : le mod surcharge `tld_start_items.gd`, `tld_attach.gd` et `tld_attachable.gd` via un PCK. Tout autre mod qui surcharge l'un de ces scripts entre en conflit : selon l'ordre de chargement, c'est l'une ou l'autre version qui s'applique. Évitez de cumuler deux mods qui patchent ces fichiers.
 - Le mod ne touche ni aux réglages, ni aux autres mods, ni aux sauvegardes.
 - Comportement physique (objets très lourds, gros objets, collisions) à valider en jeu : le mod réutilise le système d'attache natif, sans code de physique propre.
 
@@ -65,4 +71,4 @@ Depuis la racine de `tld-mod-loader` (PowerShell 5.1) :
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\pack_mod.ps1 -Src mods\attach_everything\src -Out mods\attach_everything\mod.pck
 ```
 
-Le script compile chaque script `src\addons\tld_items\*.gd` (`tld_start_items.gd` et `tld_attach.gd`) en `.gdc` (bytecode 4.8.0), écrit les `.gd.remap` et empaquette le tout dans `mod.pck`.
+Le script compile chaque script `src\addons\tld_items\*.gd` (`tld_start_items.gd`, `tld_attach.gd` et `tld_attachable.gd`) en `.gdc` (bytecode 4.8.0), écrit les `.gd.remap` et empaquette le tout dans `mod.pck`.
