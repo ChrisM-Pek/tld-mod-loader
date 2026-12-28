@@ -1,0 +1,35 @@
+# Attach Everything v1.3.3 — synthèse de passe (28/12/2026)
+
+## Patch v1.3.3 (tld_attachable.gd, sur v1.3.2)
+- vars _had_no_cargo, _had_never_parked (apres _anchor_loc_ok)
+- helpers _ignore_vehicle(veh) et _keep_off_tick() (apres _keep_off_anchor)
+- _physics_process : _keep_off_tick() en 1ere instruction de la branche "if rigid:"
+- _attach : memorise _had_no_cargo/_had_never_parked puis pose no_cargo=true, never_parked=true avant _link()
+- _detach : retire no_cargo / never_parked si pas presents avant l'attache (apres remove_meta(&"carry_layers"))
+- mod.json : version 1.3.3 + phrase de description ; README + docs/attach-everything.md : section v1.3.3
+- tld_attach.gd (6d8b16f8..., 9487 o) et tld_start_items.gd (daebed73..., 21380 o) : inchanges avant/apres build
+
+## Build
+- pack_mod.ps1 : Compiled 3 script(s), Files 6, mod.pck 48916 o sha256 bffb214fa46ea625a33ea50fe0b34a3f5fc4d0fc82fbd3536619cc335353e3a4
+- gdre_tools --list-files : 6 entrees (tld_attach.gd.remap/.gdc, tld_attachable.gd.remap/.gdc, tld_start_items.gd.remap/.gdc)
+- roundtrip work/attach_ev/v133/rt : extraction OK (Verified 6 files, no errors detected!), 3 decompilations OK
+  - tld_attach.gd 238/238 code, 0 diff
+  - tld_attachable.gd 606/606 code, 0 diff
+  - tld_start_items.gd 481/481 code, 0 diff
+- sources : tld_attachable.gd 24404 o, 790 lignes (606 code + 18 commentaires), sha256 8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f
+- mod.json 1659 o sha256 5477b3dad0e415fdb75115f8effeff48735c572df1769c9e05143dc469882ae3
+- README.md 14293 o sha256 546017910373d1302fb8818a5470342ce16d710eeee9bb7efe3c7d4f5eae6fb9
+
+## Installation (19:01:45, aucun TheLongDrive en cours)
+- 6 fichiers copies dans %APPDATA%\TLD\mods\attach_everything (avant : v1.3.0), SHA-256 installes == depot pour les 6
+- override.cfg 65 o 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a (inchange)
+- mod_loader.gd 23691 o cda8a581... intact
+- backup_v133 : saves (18 fichiers), logs (5), settings.cfg (514 o 874fd330...), override.cfg, manifestes, state_before.txt
+
+## Runtime : SAUTE (processus utilisateur)
+- 19:06:23 : TheLongDrive PID 30368 (C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe) lance par l'utilisateur
+- attente 90 s (poll 5 s) : toujours present -> SKIP test runtime (consigne)
+- aucun fichier de test ecrit dans %APPDATA%\TLD ; settings.cfg inchange ; attach_ev_test133 absent ; logs/attach_ev_test133.txt absent
+- script de test pret et compile (bytecode 4.8.0) : work/attach_ev/v133/attach_ev_test133/main.gd
+- logs utilisateur (lecture seule) : mod_loader.log 19:06:24 charge Attach Everything v1.3.3 [1/1] ; godot.log 31 lignes : 3 UID warnings baseline (x2) + 1 ERROR "Lambda capture at index 0 was freed. Passed "null" instead."
+- 19:11 : la session utilisateur a ecrit saves/2026-12-28-1911.save/.jpg (20 fichiers vs 18 en backup, les 18 d'origine intacts)

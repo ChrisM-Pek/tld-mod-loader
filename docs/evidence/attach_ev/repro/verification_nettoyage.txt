@@ -1,0 +1,38 @@
+﻿=== verification nettoyage repro - 2026-12-28T18:43:45.8392447+01:00 ===
+deplace hors de TLD: C:\Users\Chris\AppData\Roaming\TLD\modloader -> E:\godot\work\attach_ev\backup_repro\external_tldworkshop_created\modloader
+deplace hors de TLD: C:\Users\Chris\AppData\Roaming\TLD\mod_user_profiles.json -> E:\godot\work\attach_ev\backup_repro\external_tldworkshop_created\mod_user_profiles.json
+deplace hors de TLD: C:\Users\Chris\AppData\Roaming\TLD\mod_loader_cache.json -> E:\godot\work\attach_ev\backup_repro\external_tldworkshop_created\mod_loader_cache.json
+
+--- saves: comparaison au backup_repro ---
+saves count=16 attendu=16 identiques_SHA256=16 ecarts=0 manquants=0 
+
+--- settings.cfg ---
+settings.cfg sha256=ca73f15f15a56dcb1485191d780a4e42ea3f6744efeee4147e74714ed5947a3c backup=ca73f15f15a56dcb1485191d780a4e42ea3f6744efeee4147e74714ed5947a3c identique=True taille=500 contient_[game]=False contient_skip_main_menu=False
+
+--- override.cfg ---
+override.cfg sha256=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a backup=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a identique=True taille=65
+
+--- mods ---
+entrees dans mods: attach_everything
+attach_ev_repro present: False
+attach_ev_repro_scenario.txt present dans TLD: False
+f74a5116d40a88d50f446a47cb71fb382bde4eced720c8e74e22ceab79753b9f  attach_everything\mod.json  attendu=f74a5116d40a88d50f446a47cb71fb382bde4eced720c8e74e22ceab79753b9f identique=True
+f48d7a461cc202deea6caa29ff1fe0d28d239d3726e13f40b0e2eea94f5cc643  attach_everything\mod.pck  attendu=f48d7a461cc202deea6caa29ff1fe0d28d239d3726e13f40b0e2eea94f5cc643 identique=True
+ee81841a4dfc564de0828fae773d0d2b9ed1471c8d56b65aa3266d71c7aea41b  attach_everything\README.md  attendu=ee81841a4dfc564de0828fae773d0d2b9ed1471c8d56b65aa3266d71c7aea41b identique=True
+d6373ed3c8cd6cde5f7fdf7865f6ee4b7b6a18109fb76d711bb0cec8bb74df6e  attach_everything\src\addons\tld_items\tld_attach.gd  attendu=d6373ed3c8cd6cde5f7fdf7865f6ee4b7b6a18109fb76d711bb0cec8bb74df6e identique=True
+14eae9fa2374f96bcece6bb5427d7b1425ee72668fadaab17d555774124e0c13  attach_everything\src\addons\tld_items\tld_attachable.gd  attendu=14eae9fa2374f96bcece6bb5427d7b1425ee72668fadaab17d555774124e0c13 identique=True
+daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  attach_everything\src\addons\tld_items\tld_start_items.gd  attendu=daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b identique=True
+mods: hashes inchanges=True fichiers_presents=6 attendus=6 manquants=0
+
+--- logs restaures depuis backup_repro\logs ---
+95fd96c3b9afc16dd6592051e3a4930677d0918179366bcf6c1088788bb93039  14602  godot.log  identique_backup=True
+816314c778b47d05be61962d4c0d123d695c6bc4e0fbcc2b345b3f37bec9776a  3086  godot2026-12-28T17.44.23.log  identique_backup=True
+745a8e1e869e9e1101a962b71a6f384457858f99c45a3ec9b9833ddfdb4e9c67  2732  godot2026-12-28T17.45.00.log  identique_backup=True
+b03ea01681cf98c0ba6d999e61ca3a3f6dd7694140e2e26e2f2edcce6792613a  1105  mod_loader.log  identique_backup=True
+logs: fichiers=4 identiques_au_backup=4 attendus=4
+
+--- fichiers repro residuels a la racine TLD ---
+fichiers TLD correspondant a attach_ev_repro* : 
+
+--- processus ---
+processus TheLongDrive restants: 0 

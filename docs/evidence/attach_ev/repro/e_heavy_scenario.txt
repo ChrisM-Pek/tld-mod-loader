@@ -1,0 +1,3 @@
+snap=1
+awake=1
+pick=heavy

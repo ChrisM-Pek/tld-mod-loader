@@ -1,0 +1,4 @@
+snap=1
+awake=1
+pick=light
+detach_early=1

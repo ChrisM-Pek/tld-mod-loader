@@ -1,0 +1,11 @@
+SETUP TEST v1.3.4 - 2026-12-28T19:52:55.1344068+01:00
+TheLongDrive processes before setup: 0
+TESTMOD main.gd 59369 A778465FF58546F20A46886644008626BABE49F5F3DCD5AFEE2042F4809095F5
+TESTMOD mod.json 142 E607979D2E364DAD3D9B7120399CA20DD741EA3A4203F9BDECD68DE6ED9A94A0
+settings before: 555 bytes sha B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03
+settings after: 583 bytes sha 4FE883321497419EB2D28C490D87935FD32206A2C3C7124CC759498AB04312F0 ; prefix identical=True ; CR count=0 ; LF count=40 ; last byte=10
+appended (28 bytes): [game]<LF><LF>skip_main_menu=true<LF>
+tail after append: =true<LF>[game]<LF><LF>skip_main_menu=true<LF>
+no pre-existing test log
+MODS: attach_everything
+MODS: attach_ev_test134

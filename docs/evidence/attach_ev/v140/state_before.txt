@@ -1,0 +1,53 @@
+﻿state_before v1.4.0 install - 2026-12-28T19:29:46.4425602+01:00
+--- Processes (TheLongDrive|godot|powershell|pwsh) ---
+
+   Id ProcessName StartTime          
+   -- ----------- ---------          
+ 3128 powershell  28/12/2026 19:29:45
+22260 powershell  28/12/2026 19:29:45
+TheLongDrive count: 0
+--- %APPDATA%\TLD top level ---
+
+Name              Length LastWriteTime      
+----              ------ -------------      
+CustomRadio              28/12/2026 15:29:37
+logs                     28/12/2026 19:06:23
+mods                     28/12/2026 18:43:45
+mod_loader               28/12/2026 15:57:03
+saves                    28/12/2026 19:11:50
+shader_cache             26/12/2026 12:09:25
+vulkan                   26/12/2026 12:09:23
+jerk_log.txt      33790  28/12/2026 19:06:54
+loading_log.txt   173937 28/12/2026 19:12:00
+override.cfg      65     28/12/2026 19:13:27
+perf_log.txt      146924 28/12/2026 19:13:25
+settings.cfg      555    28/12/2026 19:13:27
+shaders_baked.txt 49     28/12/2026 18:48:50
+--- %APPDATA%\TLD\mods ---
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything | <dir> | 28/12/2026 19:01:45
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src | <dir> | 28/12/2026 19:01:45
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.json | 1659 | 28/12/2026 19:00:51
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.pck | 48916 | 28/12/2026 19:01:18
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\README.md | 14293 | 28/12/2026 19:01:03
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons | <dir> | 28/12/2026 19:01:45
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items | <dir> | 28/12/2026 19:01:45
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attach.gd | 9487 | 28/12/2026 18:48:03
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attachable.gd | 24404 | 28/12/2026 19:00:44
+C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_start_items.gd | 21380 | 28/12/2026 16:57:01
+--- %APPDATA%\TLD\logs ---
+godot.log | 4300 | 28/12/2026 19:12:59
+godot2026-12-28T17.44.23.log | 3086 | 28/12/2026 17:44:23
+godot2026-12-28T17.45.00.log | 2732 | 28/12/2026 17:45:00
+godot2026-12-28T18.48.22.log | 14602 | 28/12/2026 18:48:22
+godot2026-12-28T19.06.23.log | 4416 | 28/12/2026 19:06:23
+mod_loader.log | 1006 | 28/12/2026 19:06:25
+--- counts ---
+saves files: 20
+saves dirs: 0
+logs files: 6
+mods attach_everything files: 6
+settings.cfg: 555 o sha256 B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03
+override.cfg: 65 o sha256 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+mod_loader.gd: 23691 o sha256 CDA8A581F80F1E0BB6B9410138B90B181B978F6DFB1280E8955272420877D72A
+--- NOTE ---
+settings.cfg observe = 555 o sha256 B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 (section [input] supplementaire vs etat decrit 514 o 874fd330...) ; aucune section [game]. Backup et restauration = copie exacte de cet etat.

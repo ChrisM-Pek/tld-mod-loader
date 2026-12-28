@@ -1,0 +1,78 @@
+﻿SYNTHESE - Passe 4 Attach Everything v1.3.0 (attache aux ouvrants) - 2026-12-28
+================================================================================
+
+Verdict : PASS 23/23 checks (0 skipped) en headless (run n2, script final) ET en fenetre.
+Script final : attach_ev_test_main.gd (sha256 f3c8b7f078e2ab8249d7ed252e42aa7f3af14c3640ccc4188afaa154746cdccd, 33607 o)
+Run headless n1 (sans metas no_cargo/never_parked) : FAIL 20/23 -> incident cargo du jeu, voir plus bas.
+
+1) Runs
+   - backup_v13 : 2026-12-28 18:01:01 (saves 16 fichiers, settings.cfg 500 o ca73f15f..., override.cfg 65 o 84b7b48d..., logs 4 fichiers)
+   - headless n1 : 18:02:56-18:03:24 (pid 24548, Car01/DoorFl, 137 corps, 89 candidats, A=Kezdolevel rid RID(45178760986912)), RESULT FAIL 20/23
+   - headless n2 : 18:06:19-18:06:48 (pid 21380, Car01/DoorFl, 139 corps, 92 candidats, A=Kezdolevel rid RID(41081362186437)), RESULT PASS 23/23
+   - fenetre     : 18:06:54-18:07:25 (pid 19588, StartCar/Frdoor, 135 corps, 91 candidats, A=Kezdolevel rid RID(153313152598292)), RESULT PASS 23/23
+   - controle headless sans mod de test (mods = attach_everything seul) : 18:07:43-18:08:13, 0 erreur, 3 UID warnings (baseline_sans_test_mod_godot.log)
+
+2) Checks (headless n2 | fenetre)
+   2.0  Attach /root/TldWorld/Attach, script tld_attach.gd, _opening_of declare       PASS | PASS
+   3.0  selection vehicule/ouvrant/A (Car01 DoorFl 9 ouvrants; StartCar Frdoor 6)      PASS | PASS
+   1.a  _opening_of collider veh -> op (id match)        |diff|=0.0818 m               PASS | PASS (|diff|=0.1479 m)
+   1.b  _opening_of collider veh.ghost -> op             |diff|=0.0818 m               PASS | PASS (|diff|=0.1479 m)
+   1.c  negatif rayon a 50 m -> null                                                   PASS | PASS
+   1.d  negatif collider RevolverAmmo -> null                                          PASS | PASS
+   1.e  2e ouvrant monte -> DoorFr / Fldoor (id match)   |diff|=0.0941 / 0.1480 m      PASS | PASS
+   2.a  attach_to(op, center, UP) : attached, target_path=op, freeze                  PASS | PASS
+   2.b  exception veh (n=1) + RID A dans veh._ray_exclude (taille 2)                   PASS | PASS
+   2.c  rel0 loge : origin (0.152,0.064,0.483) / (0.018,-0.068,-0.573)                 INFO | INFO
+   3.a  set_opening(1.0) : amount=1.0000 ; angle ouvrant 63.0254 deg / 60.0172 deg     PASS | PASS
+   3.b  rel1 vs rel0 : 0.00000 deg / 0.00000 m                                         PASS | PASS
+   3.c  A bouge 0.5303 m / 0.5740 m ; attached, cible, exception, RID conserves        PASS | PASS
+   3.d  stabilite vehicule : 0.0014 m / 0.0885 deg   |   0.0019 m / 0.0685 deg         PASS | PASS
+   4.a  set_opening(0.0) : amount=0.0000 (residuel 0.1371 deg / 0.0791 deg)            PASS | PASS
+   4.b  rel2 vs rel0 : 0.00000 deg / 0.00000 m                                         PASS | PASS
+   4.c  attached=true, target_path=op                                                  PASS | PASS
+   5.save save_data : Dictionary target=op, point, basis, local_basis                  PASS | PASS
+   5.detach apres detach() : attached=false freeze=false target='' exceptions n=0      PASS | PASS
+            _ray_exclude sans RID A (taille 1 / 1) - immediat et a 0.6 s
+   5.load load_data(d) : attached=true target=op freeze=true 0.00000 deg / 0.00000 m   PASS | PASS
+            exceptions n=1 [veh] ; _ray_exclude avec RID A (taille 2 / 3)
+   5.cleanup detach final : attached=false freeze=false exceptions n=0, RID absent     PASS | PASS
+   6.attach attach_to(veh,...) : target_path=Car01/StartCar, freeze, exception, RID    PASS | PASS
+   6.stab stabilite vehicule : 0.0000 m / 0.0000 deg (les deux)                        PASS | PASS
+   6.detach detach : attached=false freeze=false target='' exceptions n=0, RID absent  PASS | PASS
+   RESULT: PASS (23/23 checks, 0 skipped)  |  RESULT: PASS (23/23 checks, 0 skipped)
+
+3) Incident run headless n1 (cargo du jeu, pas le mod)
+   Apres detach() de A a l'interieur de la voiture (porte fermee), le systeme de cargo du jeu adopte l'objet :
+   vehicle.gd::_find_cargo (add_collision_exception_with, ligne 2724) + vehicle_cargo.gd::_park (freeze=true,
+   freeze_mode=KINEMATIC, metas parked_in/carry_frozen, add_collision_exception_with ligne 223 apres REST_TIME 0.35 s).
+   Observations n1 : 5.detach FAIL (exceptions n=2 [Car01, Car01], freeze=true, _ray_exclude deja sans RID A, attached=false) ;
+   5.cleanup FAIL (idem) ; 6.detach FAIL (exceptions n=2 residuelles, remove_collision_exception_with n'en retire qu'une).
+   Correctif du script de test : A.set_meta("no_cargo", true) + A.set_meta("never_parked", true) (drapeaux lus par le jeu,
+   vehicle.gd _find_cargo / vehicle_cargo.gd _scan) -> runs n2 et fenetre propres.
+   Preuve du nettoyage par le mod : instantane synchrone juste apres detach() = attached=false, freeze=false, exceptions n=0,
+   _ray_exclude sans RID A.
+
+4) Erreurs
+   - headless n2 : 0 ERROR / 0 SCRIPT ERROR / 0 Parse Error / 0 Failed ; 3 WARNING UID car04_* (habituels).
+   - fenetre et headless n1 : 1 ERROR intermittent au demarrage du monde (avant tout test), script de base du jeu non surcharge :
+     ERROR: Error calling deferred method: 'Node(tld_fluids.gd)::_fill_random': Cannot convert argument 1 from Object to Object.
+     (tld_fluids.gd _loot_added : _fill_random.call_deferred(n, ...) sur un noeud de loot libere avant l'appel differe).
+     Absent du headless n2 et du controle sans mod de test. Aucune erreur tld_attach / tld_attachable / tld_start_items.
+
+5) Nettoyage (verification_nettoyage.txt, 18:12:22)
+   - saves : 16/16 SHA-256 identiques au manifest backup_v13.
+   - settings.cfg : ca73f15f15a56dcb1485191d780a4e42ea3f6744efeee4147e74714ed5947a3c, 500 o (identique backup, sans [game]).
+   - override.cfg : 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a, 65 o (inchange).
+   - mods : attach_ev_test absent ; attach_everything 6/6 fichiers SHA-256 identiques (mod.json f74a5116..., mod.pck f48d7a46...,
+     README.md ee81841a..., tld_attach.gd d6373ed3..., tld_attachable.gd 14eae9fa..., tld_start_items.gd daebed73...).
+     attach_everything.zip (present au backup) supprime par l'utilisateur a 18:02 (corbeille, hash identique verifie), non restaure.
+   - logs : restaures a l'identique du backup (4 fichiers d'avant test) ; tous les journaux du test supprimes.
+   - processus TheLongDrive restants : 0.
+
+6) Evenements externes
+   - 18:02 : suppression de attach_everything.zip par l'utilisateur (corbeille $RMH56T0.zip, sha 14b27662..., 65804 o).
+   - 18:08:08-18:11:39 : TLD-Vibe-Loader-Manager.exe lance le vrai jeu (avec skip_main_menu=true, sans attach_ev_test) ;
+     aucun save modifie ; ferme a 18:11:39 ; restauration effectuee apres. copie du log : evenement_externe_jeu_reel_1808_godot.log.
+
+7) Rapport detaille : E:\godot\tld-mod-loader\docs\attach-everything-test.md section "Passe 4".
+   Doc sha256 apres ajout : c7a4a78bc874f0b9a043707cf70b503185319e775e83e437cfe5410dad8cd23e

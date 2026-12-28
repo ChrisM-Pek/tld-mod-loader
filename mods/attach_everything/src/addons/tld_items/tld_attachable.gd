@@ -60,6 +60,13 @@ var _mask: = 0
 var _local_basis: = Basis()
 var _basis_was: = Basis()
 var _basis: = Basis()
+# Attach Everything (v1.3.2) : suivi lisse des cibles non interpolees (ouvrants / VehicleOpening).
+var _anchor_loc_prev: = Transform3D()
+var _anchor_loc_now: = Transform3D()
+var _anchor_loc_ok: = false
+# Attach Everything (v1.3.3) : l'etat avant l'attache (metas cargo/parking) pour les restaurer au detachement.
+var _had_no_cargo: = false
+var _had_never_parked: = false
 
 
 func _init() -> void :
@@ -100,7 +107,7 @@ func attach_to(on: Node3D, at: Vector3, normal: Vector3, snap: = -1, hit: = {}) 
 		p = o + body.global_basis.orthonormalized() * hang_at
 	var path: = ""
 	var local: = FloatingOrigin.to_world_of(body, p)
-	if (on is RigidBody3D or on is AnimatableBody3D) and is_instance_valid(on):
+	if (on is RigidBody3D or on is AnimatableBody3D or on is VehicleOpening) and is_instance_valid(on):
 		path = str(get_tree().current_scene.get_path_to(on))
 		local = on.to_local(p)
 	var b: = body.global_basis.orthonormalized()
@@ -171,11 +178,14 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 		hang_at = _underside()
 		if _target is PhysicsBody3D:
 			_keep_off(_target as PhysicsBody3D)
+		elif _target != null:
+			_keep_off_anchor(_target)
 	else:
 		body.collision_layer = Layers.INTERACT
 	body.collision_mask = 0
 	_basis = b
 	_basis_was = b
+	_anchor_loc_ok = false
 	set_process(path != "")
 	body.global_transform = _placed(b, _pivot())
 	body.reset_physics_interpolation()
@@ -184,6 +194,10 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 	if has_meta(&"home") and str(get_meta(&"home")) == path and not has_meta(&"home_point"):
 		set_meta(&"home_point", local)
 		set_meta(&"home_basis", _local_basis)
+	_had_no_cargo = body.has_meta(&"no_cargo")
+	_had_never_parked = body.has_meta(&"never_parked")
+	body.set_meta(&"no_cargo", true)
+	body.set_meta(&"never_parked", true)
 	_link()
 
 
@@ -366,12 +380,13 @@ func _detach() -> void :
 	if sits and body and not body.visible and is_instance_valid(_target) == false:
 		body.visible = true
 	attached = false
+	_anchor_loc_ok = false
 	target_path = ""
 	set_process(false)
 	_draw_by_hand(false)
-	if sits and body and _target is PhysicsBody3D and is_instance_valid(_target):
+	if sits and body and _target != null and is_instance_valid(_target):
 		if _simulated_here():
-			_touch_again(_target as PhysicsBody3D)
+			_touch_again(_target)
 		else:
 
 
@@ -382,6 +397,10 @@ func _detach() -> void :
 		body.remove_meta(&"attached_to")
 		body.remove_meta(&"stuck_here")
 		body.remove_meta(&"carry_layers")
+		if not _had_no_cargo:
+			body.remove_meta(&"no_cargo")
+		if not _had_never_parked:
+			body.remove_meta(&"never_parked")
 		if body.has_meta(&"carried_by") and bool(body.get_meta(&"carried_fixed", false)):
 
 
@@ -400,7 +419,7 @@ const APART_TIME: = 1.5
 
 # Attach Everything (v1.2.0) : remonte la hiérarchie jusqu'au véhicule porteur (Vehicle)
 # s'il existe, pour que ses raycasts de roues/pose et son corps ignorent l'objet attaché.
-static func _carrier_vehicle(on: PhysicsBody3D) -> Node:
+static func _carrier_vehicle(on: Node) -> Node:
 	var n: Node = on
 	while n != null:
 		if n is Vehicle:
@@ -416,7 +435,7 @@ func _keep_off(on: PhysicsBody3D) -> void :
 	# le véhicule même si la cible est l'une de ses pièces.
 	var veh: Node = _carrier_vehicle(on)
 	if veh != null:
-		if veh != on:
+		if veh != on and veh is PhysicsBody3D:
 			body.add_collision_exception_with(veh as PhysicsBody3D)
 		var ex: Variant = veh.get(&"_ray_exclude")
 		if ex is Array and not (ex as Array).has(body.get_rid()):
@@ -428,24 +447,71 @@ func _keep_off(on: PhysicsBody3D) -> void :
 		body.set_meta(&"cargo_had_exc", true)
 
 
-func _touch_again(on: PhysicsBody3D) -> void :
+# Attach Everything (v1.3.0) : cible « ouvrant » (VehicleOpening : porte, coffre, capot...) —
+# pas un corps physique. On exclut le vehicule porteur (collision + raycasts) comme pour une piece.
+func _keep_off_anchor(anchor: Node3D) -> void :
+	var veh: Node = _carrier_vehicle(anchor)
+	if veh == null:
+		return
+	if veh is PhysicsBody3D and not body.get_collision_exceptions().has(veh as PhysicsBody3D):
+		body.add_collision_exception_with(veh as PhysicsBody3D)
+	var ex: Variant = veh.get(&"_ray_exclude")
+	if ex is Array and not (ex as Array).has(body.get_rid()):
+		(ex as Array).append(body.get_rid())
+
+
+# Attach Everything (v1.3.3) : ceinture et bretelles — tant qu'un objet est attache a un vehicule
+# (directement ou via un ouvrant), on re-affirme l'exception de collision avec le vehicule et son
+# exclusion des raycasts de roues/pose, au cas ou un autre systeme du jeu (cargo, parking, etc.)
+# les aurait retires.
+func _ignore_vehicle(veh: Node) -> void :
+	if veh == null or not (veh is PhysicsBody3D):
+		return
+	var vb: PhysicsBody3D = veh as PhysicsBody3D
+	if not body.get_collision_exceptions().has(vb):
+		body.add_collision_exception_with(vb)
+	var ex: Variant = veh.get(&"_ray_exclude")
+	if ex is Array and not (ex as Array).has(body.get_rid()):
+		(ex as Array).append(body.get_rid())
+
+
+func _keep_off_tick() -> void :
+	if _target != null and is_instance_valid(_target):
+		var veh: Node = _carrier_vehicle(_target)
+		if veh != null:
+			_ignore_vehicle(veh)
+	if _far != null and is_instance_valid(_far) and _far is PhysicsBody3D:
+		if not body.get_collision_exceptions().has(_far):
+			body.add_collision_exception_with(_far)
+		var fv: Node = _carrier_vehicle(_far)
+		if fv != null:
+			_ignore_vehicle(fv)
+	if not body.freeze:
+		body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+		body.freeze = true
+		body.linear_velocity = Vector3.ZERO
+		body.angular_velocity = Vector3.ZERO
+
+
+func _touch_again(on: Node) -> void :
 	# Attach Everything (v1.2.0) : retire l'exclusion des raycasts de roues et l'exception avec le véhicule porteur.
 	var veh: Node = _carrier_vehicle(on)
 	if veh != null:
 		var ex: Variant = veh.get(&"_ray_exclude")
 		if ex is Array:
 			(ex as Array).erase(body.get_rid())
-		if veh != on:
+		if veh != on and veh is PhysicsBody3D:
 			body.remove_collision_exception_with(veh as PhysicsBody3D)
 	var lying: Variant = on.get("_in_cargo")
 	if lying is Dictionary and (lying as Dictionary).has(body.get_instance_id()):
 		body.remove_meta(&"cargo_had_exc")
 		return
-	body.remove_collision_exception_with(on)
+	if on is PhysicsBody3D:
+		body.remove_collision_exception_with(on as PhysicsBody3D)
 
 
 func _touch_again_later(ref: WeakRef) -> void :
-	var on: = ref.get_ref() as PhysicsBody3D
+	var on: = ref.get_ref() as Node
 	if on == null or not is_instance_valid(body) or (attached and (_target == on or _far == on)):
 		return
 	_touch_again(on)
@@ -482,7 +548,7 @@ func _process(_dt: float) -> void :
 		return
 	_draw_by_hand(true)
 
-	var on: = _target.get_global_transform_interpolated() if _target.is_physics_interpolated() else _target.global_transform
+	var on: Transform3D = _render_target_xf()
 	var b: = on.basis.orthonormalized() * _local_basis if rigid\
 	else _basis_was.slerp(_basis, Engine.get_physics_interpolation_fraction())
 	body.global_transform = _placed(b, on * point)
@@ -530,6 +596,8 @@ func _physics_process(dt: float) -> void :
 			body.set_meta(&"attached_to", _target)
 			if sits and _target is PhysicsBody3D:
 				_keep_off(_target as PhysicsBody3D)
+			elif sits:
+				_keep_off_anchor(_target)
 			_link.call_deferred()
 		if _target == null:
 
@@ -547,12 +615,14 @@ func _physics_process(dt: float) -> void :
 
 	var tx: Variant = (_target as Node).call("predicted_xf", dt) if target_path != "" and _target and is_instance_valid(_target) and _target.has_method("predicted_xf") else null
 	if rigid:
+		_keep_off_tick()
 		var at: = (tx as Transform3D) * point if tx is Transform3D else _pivot()
 		var tb: = ((tx as Transform3D).basis.orthonormalized() if tx is Transform3D else _target.global_basis.orthonormalized()) * _local_basis if _target and is_instance_valid(_target) else _local_basis
 		body.global_transform = _placed(tb, at)
 		if sits:
 			_with_it()
 		_keep_rel(tx)
+		_anchor_track()
 		return
 	if not _simulated_here():
 		return
@@ -600,6 +670,39 @@ func _keep_rel(tx: Variant) -> void :
 		return
 	var on: Transform3D = tx if tx is Transform3D else _target.global_transform
 	body.set_meta(&"attached_rel", on.affine_inverse() * body.global_transform)
+
+
+# Attach Everything (v1.3.2) : une cible non interpolee par le moteur (VehicleOpening : les
+# VehicleMount sont en PHYSICS_INTERPOLATION_MODE_OFF) doit quand meme suivre la voiture de
+# facon fluide a l'ecran. On recompose a l'affichage : transform interpolee du vehicule porteur
+# x transform locale de l'ouvrant (interpolee entre les deux derniers ticks physique).
+func _render_target_xf() -> Transform3D:
+	if _target.is_physics_interpolated():
+		return _target.get_global_transform_interpolated()
+	if _anchor_loc_ok:
+		var veh: Node3D = _carrier_vehicle(_target) as Node3D
+		if veh != null and veh.is_inside_tree():
+			var vt: Transform3D = veh.get_global_transform_interpolated() if veh.is_physics_interpolated() else veh.global_transform
+			var loc: Transform3D = _anchor_loc_prev.interpolate_with(_anchor_loc_now, Engine.get_physics_interpolation_fraction())
+			return vt * loc
+	return _target.global_transform
+
+
+func _anchor_track() -> void :
+	if _target == null or not is_instance_valid(_target) or _target.is_physics_interpolated():
+		_anchor_loc_ok = false
+		return
+	var veh: Node3D = _carrier_vehicle(_target) as Node3D
+	if veh == null:
+		_anchor_loc_ok = false
+		return
+	var loc: Transform3D = veh.global_transform.affine_inverse() * _target.global_transform
+	if _anchor_loc_ok:
+		_anchor_loc_prev = _anchor_loc_now
+	else:
+		_anchor_loc_prev = loc
+		_anchor_loc_ok = true
+	_anchor_loc_now = loc
 
 
 

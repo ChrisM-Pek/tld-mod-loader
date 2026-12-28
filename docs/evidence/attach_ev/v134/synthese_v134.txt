@@ -1,0 +1,47 @@
+SYNTHESE PASSE TEST v1.3.4 (Attach Everything) - 28/12/2026
+============================================================
+
+1. ETAT AVANT (28/12/2026 19:52:48, aucun processus TheLongDrive)
+- mods\attach_everything = v1.3.3 (6 fichiers) : mod.json 1659 o 5477b3da..., mod.pck 48916 o bffb214f..., README.md 14293 o 54601791..., tld_attach.gd 9487 o 6d8b16f8..., tld_attachable.gd 24404 o 8bbf3f1c..., tld_start_items.gd 21380 o daebed73...
+- settings.cfg 555 o B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 (sections [video][audio][net][tld][input], pas de [game])
+- override.cfg 65 o 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+- mod_loader.gd 23691 o CDA8A581F80F1E0BB6B9410138B90B181B978F6DFB1280E8955272420877D72A
+- saves 20 fichiers, logs 6 fichiers (godot.log 3430 o 3C60C297..., mod_loader.log 1006 o 3ECD34DC... = run 19:33:39 v1.4.0)
+- backup : E:\godot\work\attach_ev\backup_v134\ (manifest_backup_v134_sha256.txt + state_before.txt), 35/35 match=True (20 saves + 6 logs + 6 mod + 3 autres)
+
+2. INSTALLATION v1.3.4 (19:52:52)
+- 6 fichiers, 6/6 SHA-256 identiques au workspace, 0 extra, aucun alapok_character :
+  mod.json            1799 678F6378C6CB832C9C7DF08E440765F7426EE0219D384C7CF3AAD7BC2949EFFD
+  mod.pck            51028 ECE0552C7F58E3B64955C5F340A193F37D87D976147BDE2897223BBC284450A7
+  README.md          16327 3749965D030AB7EB8DFB19A6FA8C0FB57EF5FE6D23436150DA251C92A35A0312
+  src\addons\tld_items\tld_attach.gd     12175 E7736E0CBBBA90CEE984AA52542738081E74F67A019E3FD67A1A1A60F5723A2A
+  src\addons\tld_items\tld_attachable.gd 24404 8BBF3F1CE1B5C67D28D23899EB064F9EDBEEBB2B4FC8AFA8E29DF3D66390AD7F
+  src\addons\tld_items\tld_start_items.gd 21380 DAEBED73CA38711D57A3AC3E6B8A1DB570B4BF097D69DA4E43B5CAE5D6ECDA1B
+- override.cfg 84B7B48D... et mod_loader.gd CDA8A581... inchanges ; mods\ = attach_everything seul ; mod.json version=1.3.4
+
+3. TEST RUNTIME HEADLESS (run 1, 19:52:58 -> 19:53:25, PID 20832, DONE en 21,3 s)
+- setup : mods\attach_ev_test134 (main.gd 59369 A778465F..., mod.json 142 E607979D...), settings.cfg 555 -> 583 o (4FE883321497419EB2D28C490D87935FD32206A2C3C7124CC759498AB04312F0), prefixe identique, ajout 28 o [game]<LF><LF>skip_main_menu=true<LF>
+- runner : FOREIGN_PROCESSES_DURING_RUN=0, arret du PID propre, remaining TheLongDrive: 0
+- test log : run1_attach_ev_test134.txt 12103 o BA71B9AC2E7526B4511A1DDEADD96D927C65C161DA6D07A864D563E78E3E905E, 45 lignes
+- RESULT: PASS (31/31 checks, 1 skipped) puis DONE ; seule case non executee : T7.a SKIP (gate _unhandled_input non testable en headless)
+- T4.a (camera reelle) : PASS, residu 0.0198 deg, dist(cam, centreA)=1.3981 m, _detach_nearest()=A (Kezdolevel)
+- T0.b : Car01 / DoorFl (open_angle=-1.100) ; T0.e : A=Kezdolevel 0.020 kg, B=Cigi 0.050 kg
+- resultats par ID : T0.a PASS | T0.b PASS | T0.c PASS (DETACH_REACH=2.8, DETACH_ANGLE=0.26) | T0.d PASS | T0.e PASS | T1.a PASS | T1.b PASS | T1.c PASS | T1.d PASS | T2.a PASS | T2.b PASS | T2.c PASS | T2.d PASS | T2.e PASS | T3.a PASS | T3.b PASS | T3.c PASS | T3.d PASS | T4.a PASS | T5.0 PASS | T5.a PASS | T5.b PASS | T5.c PASS | T5.d PASS | T6.a PASS | T6.b PASS | T6.c PASS | T6.d PASS | T7.a SKIP | T8.a PASS | T8.b PASS | T8.c PASS
+
+4. LOGS
+- mod_loader.log : attach_everything v1.3.4 + attach_ev_test134 charges, PCK 'mod.pck' monte, 2 mod(s) charge(s) sur 2 dossier(s)
+- godot.log / stderr / stdout : 0 SCRIPT ERROR, 0 ERROR, 0 Parse Error, 0 Failed to load, 0 Lambda capture ; 3 WARNING UID car04 de baseline ; aucune erreur liee a tld_attach.gd/tld_attachable.gd/attach_ev_test134/_detach_/AEDetach
+- godot.log sur disque : 14747 o, 65 lignes, tronque au milieu de T8.b (process arrete par Stop-Process -Force 3 s apres DONE) ; sortie complete dans run1_stdout.txt 14481 o (62 lignes)
+
+5. NETTOYAGE (19:53:38, verification_nettoyage.txt)
+- attach_ev_test134 supprime : True ; mods\ contient seulement attach_everything : True
+- settings.cfg restaure : 555 o B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 (== backup) ; etat apres run : 598 o 9B81A21866BA55350385A85F114CB9917FD42CC7A9C66E11B50933C8B4076730
+- saves 20/20, logs 6/6, test log absent
+- override.cfg 84B7B48D..., mod_loader.gd CDA8A581..., mod installe v1.3.4 6/6 == workspace, MOD_V134_CONFORME=True
+- backup_mod_v133 : 8 fichiers, manifeste 6/6, NOTE.txt 29fb22fd..., manifest_sha256.txt 3ad05369...
+- processus : TheLongDrive 0, godot 0, runner 0
+- reecrits par le run non restaures : loading_log.txt 110013 o, shaders_baked.txt 26 o (perf_log.txt, jerk_log.txt inchanges)
+
+6. DOCUMENTATION
+- docs\attach-everything-test.md : section ## Passe 7 ajoutee (13046 octets : 13044 + 2 LF finaux) ; 130963 -> 144009 o ; SHA-256 6FEFECFF56E29F667420E4F3EFCD1903B1826A6F69694DB9181DB948399BE820 ; prefixe 130963 o SHA-256 CA1B81E59C2A6EDDF4260CA066FBA36D526D7E41F4F979207A30E1D91547E048 inchange ; le fichier ne contenait que les sections Passe 1 a 5 (pas de section Passe 6)
+- notes : work\attach_ev\v134\NOTES_v134.md (+ section Passe test), work\attach_ev\v134\test_out\RESULTATS_v134.md

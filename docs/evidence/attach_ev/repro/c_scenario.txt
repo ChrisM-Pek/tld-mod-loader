@@ -1,0 +1,2 @@
+snap=2
+awake=1

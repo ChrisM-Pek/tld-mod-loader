@@ -1,0 +1,41 @@
+BOOT t=0.0s engine=4.8-stable (official) display=headless headless=true pid=36016 physics_tps=60
+INFO scenario: snap=1 awake=true pick=big near=true maxmass=5.00
+INFO 1.0 monde pret apres 0.5s t=9.1s scene=TldWorld path=/root/TldWorld things=/root/TldWorld/Items bodies_thing=137
+INFO 1.0 stabilisation 5.0s terminee t=14.3s
+INFO 2.0 Attach node path=/root/TldWorld/Attach class=Node script='res://addons/tld_items/tld_attach.gd' _snap={ true: 0, false: 1 }
+INFO 2.0 vehicules du groupe vehicle: Car01(openings=9, montees_avec_boxes=9, sleeping=true) ; Bike01(openings=0, montees_avec_boxes=0, sleeping=true)
+INFO 2.1 ouvrant[0] title='Front left door' name='DoorFl' class=Node3D mounted=true open_angle=-1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorFl' boxes=1 box0_size=(0.253469, 0.960933, 0.853121) box0_pos=(0.062008, 0.201129, 0.42138)
+INFO 2.1 ouvrant[1] title='Front right door' name='DoorFr' class=Node3D mounted=true open_angle=1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorFr' boxes=1 box0_size=(0.25347, 0.960934, 0.853122) box0_pos=(-0.068404, 0.20113, 0.422135)
+INFO 2.1 ouvrant[2] title='Rear left door' name='DoorRl' class=Node3D mounted=true open_angle=-1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorRl' boxes=1 box0_size=(0.19496, 0.96128, 0.829616) box0_pos=(0.085507, 0.201969, 0.414641)
+INFO 2.1 ouvrant[3] title='Rear right door' name='DoorRr' class=Node3D mounted=true open_angle=1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorRr' boxes=1 box0_size=(0.19496, 0.96128, 0.829616) box0_pos=(-0.093008, 0.199069, 0.414641)
+INFO 2.1 ouvrant[4] title='Hood' name='Hood' class=Node3D mounted=true open_angle=1.0500 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/Hood' boxes=1 box0_size=(1.203712, 0.183605, 0.842706) box0_pos=(0.0, -0.03012, -0.406165)
+INFO 2.1 ouvrant[5] title='Engine lid' name='Trunk' class=Node3D mounted=true open_angle=-1.0500 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/Trunk' boxes=1 box0_size=(1.195683, 0.174697, 0.645313) box0_pos=(0.0, -0.029119, 0.301884)
+INFO 2.1 ouvrant[6] title='Sun visor' name='VisorL' class=Node3D mounted=true open_angle=0.0000 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/VisorL' boxes=1 box0_size=(0.362044, 0.079307, 0.109969) box0_pos=(-0.165457, -0.023259, -0.037657)
+INFO 2.1 ouvrant[7] title='Sun visor' name='VisorR' class=Node3D mounted=true open_angle=0.0000 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/VisorR' boxes=1 box0_size=(0.362044, 0.079307, 0.109969) box0_pos=(0.165456, -0.023359, -0.037657)
+INFO 2.1 ouvrant[8] title='Fuel cap' name='FuelCap' class=Node3D mounted=true open_angle=1.6033 axis=(-0.26592, 0.963995, 0.000001) amount=0.000 path='Car01/FuelCap' boxes=1 box0_size=(0.112635, 0.163584, 0.161163) box0_pos=(0.008836, 0.002437, 0.053985)
+INFO 2.2 retenu: veh=Car01(RigidBody3D) pos=(-3.529,11.572,-2.500) basis[x=(-0.000,0.000,1.000) y=(-0.024,1.000,-0.000) z=(-1.000,-0.024,-0.000)] mass=734.0 sleep_initial=true freeze=false | idx=5 op='Trunk' title='Engine lid' path='Car01/Trunk' | ray_exclude taille=1 contient_A=false [RID(24988119728272)]
+INFO 2.2 _wheel_q au depart: _wheel_q.exclude taille=1 contient_A=false meme_instance_que__ray_exclude=false
+INFO 2.2 wheels: roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0730 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0729 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1308 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1307
+INFO 4.0 candidats A (generic sits=true flat=false non gele non attache hors /parts/ masse<=5.00): n=91 pick=big near=true
+INFO 4.0 cand[0]=outside_Box_11 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.0 cand[1]=outside_Box_10 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.0 cand[2]=outside_Box_13 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.0 cand[3]=outside_Box_14 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.0 cand[4]=outside_Box_15 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.0 cand[5]=outside_Box_16 mass=4.000 size=(0.813779, 0.786376, 0.828786) vol=0.5304 path='res://assets/items/pickupable/box/box.tscn'
+INFO 4.1 A=outside_Box_11(RigidBody3D) mass=4.000 path='res://assets/items/pickupable/box/box.tscn' pos=(4.072,11.384,-9.899) basis[x=(0.207,-0.000,0.978) y=(-0.978,-0.000,0.207) z=(0.000,-1.000,-0.000)] layer=10 mask=23 freeze=false rid=RID(49555332661636) aabb=(0.813779, 0.786376, 0.828786) att={name=Attachable sits=true rigid=true flat=false attached=false target=''} metas_test=[no_cargo,never_parked]
+INFO 3.0 door_center=(-5.410,11.749,-2.500) (op local (0.000,-0.029,0.302)) outward=(-1.000,0.000,-0.000)
+INFO 3.0 d=1.2 from=(-6.610,11.749,-2.501) dir=(1.000,0.000,0.000) -> hit collider=Door2Body(AnimatableBody3D) path='StartHouse/House/Door2Body' layer=1 mask=0 est_veh=false est_cargo=false est_ghost=false shape_idx=0 pos=(-6.440,11.749,-2.501) normal=(-1.000,-0.000,-0.000) | shape_owner=Box(CollisionShape3D) parent=Door2Body local_shape=BoxShape3D size=(0.016, 0.0008, 0.0215) cs_global_origin=(-6.400,12.049,-3.150) cs_global_basis[x=(-0.000,-0.000,100.000) y=(-100.000,-0.000,-0.000) z=(0.000,-100.000,-0.000)]
+INFO 3.0   _opening_of(hit.collider) = null (== op: false)
+INFO 3.0 ce hit ne resout pas vers l'ouvrant cible -> distance suivante
+INFO 3.0 d=1.6 from=(-7.010,11.749,-2.501) dir=(1.000,0.000,0.000) -> hit collider=Door2Body(AnimatableBody3D) path='StartHouse/House/Door2Body' layer=1 mask=0 est_veh=false est_cargo=false est_ghost=false shape_idx=0 pos=(-6.440,11.749,-2.501) normal=(-1.000,-0.000,-0.000) | shape_owner=Box(CollisionShape3D) parent=Door2Body local_shape=BoxShape3D size=(0.016, 0.0008, 0.0215) cs_global_origin=(-6.400,12.049,-3.150) cs_global_basis[x=(-0.000,-0.000,100.000) y=(-100.000,-0.000,-0.000) z=(0.000,-100.000,-0.000)]
+INFO 3.0   _opening_of(hit.collider) = null (== op: false)
+INFO 3.0 ce hit ne resout pas vers l'ouvrant cible -> distance suivante
+INFO 3.0 d=2.0 from=(-7.410,11.749,-2.501) dir=(1.000,0.000,0.000) -> hit collider=Door2Body(AnimatableBody3D) path='StartHouse/House/Door2Body' layer=1 mask=0 est_veh=false est_cargo=false est_ghost=false shape_idx=0 pos=(-6.440,11.749,-2.501) normal=(-1.000,-0.000,-0.000) | shape_owner=Box(CollisionShape3D) parent=Door2Body local_shape=BoxShape3D size=(0.016, 0.0008, 0.0215) cs_global_origin=(-6.400,12.049,-3.150) cs_global_basis[x=(-0.000,-0.000,100.000) y=(-100.000,-0.000,-0.000) z=(0.000,-100.000,-0.000)]
+INFO 3.0   _opening_of(hit.collider) = null (== op: false)
+INFO 3.0 ce hit ne resout pas vers l'ouvrant cible -> distance suivante
+INFO 3.0 d=2.5 from=(-7.910,11.749,-2.501) dir=(1.000,0.000,0.000) -> hit collider=Door2Body(AnimatableBody3D) path='StartHouse/House/Door2Body' layer=1 mask=0 est_veh=false est_cargo=false est_ghost=false shape_idx=0 pos=(-6.440,11.749,-2.501) normal=(-1.000,-0.000,-0.000) | shape_owner=Box(CollisionShape3D) parent=Door2Body local_shape=BoxShape3D size=(0.016, 0.0008, 0.0215) cs_global_origin=(-6.400,12.049,-3.150) cs_global_basis[x=(-0.000,-0.000,100.000) y=(-100.000,-0.000,-0.000) z=(0.000,-100.000,-0.000)]
+INFO 3.0   _opening_of(hit.collider) = null (== op: false)
+INFO 3.0 ce hit ne resout pas vers l'ouvrant cible -> distance suivante
+RESULT: FAIL (aucun rayon realiste n'a touche le vehicule pour l'ouvrant)
+DONE

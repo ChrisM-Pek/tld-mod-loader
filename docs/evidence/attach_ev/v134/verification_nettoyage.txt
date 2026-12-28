@@ -1,0 +1,48 @@
+VERIFICATION NETTOYAGE v1.3.4 - 2026-12-28T19:53:38.0786337+01:00
+--- avant restauration ---
+TheLongDrive processes before cleanup: 0 
+settings.cfg (re-ecrit par le jeu pendant le run): 598 o sha 9B81A21866BA55350385A85F114CB9917FD42CC7A9C66E11B50933C8B4076730
+override.cfg (apres run): 65 o sha 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+test mod attach_ev_test134 supprime: True
+
+--- apres restauration ---
+settings.cfg: 555 o sha B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 | backup sha B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 | identique backup: True | == B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03: True
+  settings.cfg contient [game]: False ; contient menu_p_gone/drive_keys_copied: True
+override.cfg: 65 o sha 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A | attendu 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a: True
+mod_loader.gd: 23691 o sha CDA8A581F80F1E0BB6B9410138B90B181B978F6DFB1280E8955272420877D72A | attendu cda8a581f80f1e0bb6b9410138b90b181b978f6dfb1280e8955272420877d72a: True
+saves: 20 attendus (manifest), 20 correspondent taille+SHA-256, 0 ecarts ; fichiers presents: 20
+saves == backup_v134\saves: True
+logs: 6 attendus (manifest), 6 correspondent taille+SHA-256, 0 ecarts ; fichiers presents: 6 ; test log attach_ev_test134.txt present: False
+logs files: godot.log (3430), godot2026-12-28T17.45.00.log (2732), godot2026-12-28T18.48.22.log (14602), godot2026-12-28T19.06.23.log (4416), godot2026-12-28T19.33.38.log (4300), mod_loader.log (1006)
+logs == backup_v134\logs: True
+mods\ contient: attach_everything
+mods\ contient seulement attach_everything: True
+attach_ev_test134 present: False
+--- mod installe apres nettoyage ---
+installed file count: 6 ; workspace file count: 6
+True  1799  mod.json  sha=678F6378C6CB832C9C7DF08E440765F7426EE0219D384C7CF3AAD7BC2949EFFD  ws_sha=678F6378C6CB832C9C7DF08E440765F7426EE0219D384C7CF3AAD7BC2949EFFD
+True  51028  mod.pck  sha=ECE0552C7F58E3B64955C5F340A193F37D87D976147BDE2897223BBC284450A7  ws_sha=ECE0552C7F58E3B64955C5F340A193F37D87D976147BDE2897223BBC284450A7
+True  16327  README.md  sha=3749965D030AB7EB8DFB19A6FA8C0FB57EF5FE6D23436150DA251C92A35A0312  ws_sha=3749965D030AB7EB8DFB19A6FA8C0FB57EF5FE6D23436150DA251C92A35A0312
+True  12175  src\addons\tld_items\tld_attach.gd  sha=E7736E0CBBBA90CEE984AA52542738081E74F67A019E3FD67A1A1A60F5723A2A  ws_sha=E7736E0CBBBA90CEE984AA52542738081E74F67A019E3FD67A1A1A60F5723A2A
+True  24404  src\addons\tld_items\tld_attachable.gd  sha=8BBF3F1CE1B5C67D28D23899EB064F9EDBEEBB2B4FC8AFA8E29DF3D66390AD7F  ws_sha=8BBF3F1CE1B5C67D28D23899EB064F9EDBEEBB2B4FC8AFA8E29DF3D66390AD7F
+True  21380  src\addons\tld_items\tld_start_items.gd  sha=DAEBED73CA38711D57A3AC3E6B8A1DB570B4BF097D69DA4E43B5CAE5D6ECDA1B  ws_sha=DAEBED73CA38711D57A3AC3E6B8A1DB570B4BF097D69DA4E43B5CAE5D6ECDA1B
+extra files installed: 0
+installed file count is 6: True
+alapok_character dir present in installed src: False
+MOD_V134_CONFORME=True
+mod.json version: 1.3.4
+mod.pck size: 51028
+--- backup_mod_v133 intact ---
+backup_mod_v133: 8 fichiers presents ; manifeste: 6 conformes / 0 ecarts (attendu 6/0)
+backup_mod_v133 NOTE.txt sha 29fb22fd452419211dbb83e6c4cd7d0afaa97781b1d12cd0d0d8e05e0476ce54 == 29fb22fd452419211dbb83e6c4cd7d0afaa97781b1d12cd0d0d8e05e0476ce54: True
+backup_mod_v133 manifest_sha256.txt sha 3ad05369b33171a1b5283f387cf1ea6ec42333e8c84e7d24498a55c57aa46886 == 3ad05369b33171a1b5283f387cf1ea6ec42333e8c84e7d24498a55c57aa46886: True
+--- processus ---
+TheLongDrive: 0
+godot processes: 0
+powershell/pwsh runner processes restants (run_test_v134/install/setup/backup): 0 
+autres processus powershell/pwsh (hors ce script): 36768:powershell.exe
+--- fichiers %APPDATA%\TLD racine reecrits par le run headless et NON restaures (hors perimetre de restauration) ---
+loading_log.txt: 110013 o mtime 2026-12-28T19:53:07.9811999+01:00 sha 394B9BB864509F585CE80D110112B88281297F8C37AD29607448BEB79F109272
+perf_log.txt: 150563 o mtime 2026-12-28T19:35:19.8874742+01:00 sha 169DE11F078ECDA3E2CF4C0E1FF09F6A2E83EC4C2AFB3A7C7B86493A8DA44A1D
+jerk_log.txt: 33790 o mtime 2026-12-28T19:06:54.4745210+01:00 sha D899EDDCB4C48670FFE0A647E9A73DD8358726F25C0BB2F90F33C13B34B3BC23
+shaders_baked.txt: 26 o mtime 2026-12-28T19:53:07.8717823+01:00 sha 8B6C7E0FCC07775A8B7CD0C5AE42AE44020255EB9EA52CFAF16C48887B1F1A38

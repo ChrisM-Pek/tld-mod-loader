@@ -1,0 +1,15 @@
+[18:38:49] [INFO] ============================================================
+[18:38:49] [INFO] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[18:38:49] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[18:38:49] [INFO] Date : 2026-12-28 18:38:49
+[18:38:49] [INFO] ============================================================
+[18:38:49] [INFO] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[18:38:49] [INFO] Mod 'attach_ev_repro' trouvé : 'Attach Everything Repro' v1.3.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[18:38:49] [INFO] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[18:38:49] [INFO] Ordre de chargement résolu : attach_everything, attach_ev_repro
+[18:38:49] [INFO] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[18:38:49] [INFO] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[18:38:49] [INFO] Mod 'attach_everything' (Attach Everything v1.3.0) chargé [1/2]
+[18:38:49] [INFO] Mod 'attach_ev_repro' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_repro')
+[18:38:49] [INFO] Mod 'attach_ev_repro' (Attach Everything Repro v1.3.0) chargé [2/2]
+[18:38:51] [INFO] 2 mod(s) chargé(s) sur 2 dossier(s)

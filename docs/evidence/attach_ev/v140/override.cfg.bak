@@ -1,0 +1,3 @@
+[autoload_prepend]
+
+ModLoader="*user://mod_loader/mod_loader.gd"

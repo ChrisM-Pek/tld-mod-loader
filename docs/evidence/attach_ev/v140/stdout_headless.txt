@@ -1,0 +1,62 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 19:30:13
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_ev_test140' trouvé : 'Attach Test 140' v1.4.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.4.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Ordre de chargement résolu : attach_everything, attach_ev_test140
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.4.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'attach_ev_test140' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_test140')
+[TLD Vibe-Loader] Mod 'attach_ev_test140' (Attach Test 140 v1.4.0) chargé [2/2]
+[attach_ev_test140] BOOT t=0.0s engine=4.8-stable (official) display=headless headless=true pid=29400 test=attach_ev_test140
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[attach_ev_test140] PASS T0.a monde pret: tld_things=/root/TldWorld/Items bodies=136 scene=TldWorld stabilisation 5s (t=12.5s)
+[attach_ev_test140] INFO T0 controleur tld_attach.gd: Attach(Node) path='Attach'
+[attach_ev_test140] INFO T0 vehicules dans le groupe=2, avec ouvrant monte a boxes=1
+[attach_ev_test140] PASS T0.b vehicule=Car01(RigidBody3D) ouvrant='DoorFl' title='Front left door' open_angle=-1.100 | box=0 ax=0 sign=-1 normal=(0.0001,-0.0000,-1.0000) face_pt=(-3.3128,11.6982,-3.2903) | rayon de verification: Car01(RigidBody3D) path='Car01' dist=1.300
+[attach_ev_test140] INFO T0 candidats A (groupe thing, Attachable sits=true flat=false non attache + ae_box, non gele, hors /parts/, masse<=5kg, mesh non vide): 90
+[attach_ev_test140] PASS T0.c A=Kezdolevel mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' pos=(-23.6651,12.1527,3.3178) freeze=false att={sits=true rigid=true flat=false attached=false} | metas avant: no_cargo=false never_parked=false
+[attach_ev_test140] INFO T1 attach_to(op='DoorFl', face_pt=(-3.3128,11.6982,-3.2903), normal=(0.0001,-0.0000,-1.0000)) t=12.5s | A.pos avant=(-23.6651,12.1527,3.3178) b_pre=origin=(-23.6651,12.1527,3.3178) bx=(0.0000,-0.0000,1.0000) by=(0.3452,0.9385,0.0000) bz=(-0.9385,0.3452,0.0000)
+[attach_ev_test140] PASS T1.a attache: attached=true (true attendu) in_group('ae_attached')=true (true attendu) | target_path='Car01/DoorFl' | A.pos=(-3.3717,11.5600,-3.2003) freeze=true
+[attach_ev_test140] PASS T1.b Usable AEDetach: node=AEDetach(Node) path='Items/Kezdolevel/AEDetach' usable=true mode=0 (0 attendu) text='Detach' (Detach attendu) enabled=true pick_up_parent=true:true parent_est_A=true cooldown=0.25 | enfants AEDetach*=1 (1 attendu)
+[attach_ev_test140] PASS T1.c ae_box(): true size=(0.2000,0.3200,0.0050) centre=(0.0000,0.0000,0.0000) (AABB de taille > 0.01 attendu)
+[attach_ev_test140] PASS T1.d pose attachee inchangee: angle(b_pre, A.global_basis)=0.0396 deg (<0.5 attendu) | A.pos apres=(-3.3717,11.5600,-3.2003)
+[attach_ev_test140] PASS T1.e metas: A.no_cargo=true (true attendu) never_parked=true
+[attach_ev_test140] PASS T2.a joueur=Player(CharacterBody3D) path='Player' Interactor=Interactor(Node) path='Player/Interactor' script='res://addons/alapok_character/interactor.gd' controller=Player(CharacterBody3D) path='Player'
+[attach_ev_test140] PASS T2.b Interactor (script 'res://addons/alapok_character/interactor.gd') expose _ae_attached et _ae_box_t | reach=2.5
+[attach_ev_test140] INFO T2 joueur: pos=(-3.3127,10.2182,-4.5903) oeil=(-3.3127,11.6982,-4.5903) (desire (-3.3127,11.6982,-4.5903) err=0.0000 m) yaw=0.0000 pitch=-0.1000 mode=0 free_look=(0.0, 0.0)
+[attach_ev_test140] PASS T2.c joueur gele (set_physics_process(false)), mode=WALK (0), oeil a 1.3000 m de face_pt (face_pt + normal*1.30), err=0.0000 m (<0.02 attendu)
+[attach_ev_test140] PASS T2.d aim_at(centre de A) -> residu 0.0198 deg entre -look_basis_physics().z / aim_ray() et la direction voulue (<1 attendu) | eye=(-3.3127,11.6982,-4.5903) cible=(-3.3717,11.5600,-3.2003)
+[attach_ev_test140] PASS T3.a viser le centre de A: target=AEDetach(Node) path='Items/Kezdolevel/AEDetach' (attendu AEDetach=AEDetach(Node) path='Items/Kezdolevel/AEDetach') text='Detach' (attendu 'Detach') | residu=0.0198 deg | centre=(-3.3717,11.5600,-3.2003) oeil=(-3.3127,11.6982,-4.5903)
+[attach_ev_test140] INFO T4 balayage { "points": 735, "empty": 0, "hit_A": 206, "hit_veh": 529, "hit_other": 0, "assist_u": 529, "assist_other": 0 }
+[attach_ev_test140] INFO T4 temoin: pt=(-3.4361,11.3919,-3.2003) rayon vanilla -> Car01(RigidBody3D) path='Car01' a 1.336 m | assisted=AEDetach(Node) path='Items/Kezdolevel/AEDetach'
+[attach_ev_test140] PASS T4.a temoin (rayon vanilla sur Car01(RigidBody3D) path='Car01', pas A): target=AEDetach(Node) path='Items/Kezdolevel/AEDetach' text='Detach' assisted=AEDetach(Node) path='Items/Kezdolevel/AEDetach' (attendu AEDetach/'Detach') | residu=0.0000 deg | compteurs={ "points": 735, "empty": 0, "hit_A": 206, "hit_veh": 529, "hit_other": 0, "assist_u": 529, "assist_other": 0 }
+[attach_ev_test140] INFO T5 candidats valides (rayon vanilla sur veh, >=0.8 m de A, sans assistance): 4 / 16
+[attach_ev_test140] PASS T5.a pas d'assistance loin de l'objet: essai 1: pt=(-4.3126,11.6744,-3.2904) rayon=Car01(RigidBody3D) path='Car01' a 1.705 m (dist boite A=0.923 m) assisted=null target=Car01(RigidBody3D) path='Car01' text='Open the rear left door  (hold and move to pull)' residu=0.000
+[attach_ev_test140] INFO T6 C=Szelveny_2(RigidBody3D) path='Items/Szelveny_2' mass=0.100 pos initiale=(-4.2790,8.7593,-4.3514) -> place a (-3.2767,11.6097,-3.8331) | pick_up(C): held=Szelveny_2(RigidBody3D) path='Items/Szelveny_2'
+[attach_ev_test140] PASS T6.a main occupee (held=Szelveny_2(RigidBody3D) path='Items/Szelveny_2') en visant A: assisted=null (null attendu) target=Car01(RigidBody3D) path='Car01' text='Open the front left door  (hold and move to pull)' (attendu != AEDetach=AEDetach(Node) path='Items/Kezdolevel/AEDetach') | residu=0.020
+[attach_ev_test140] PASS T6.b apres drop + 0.4s: held=null (null attendu)
+[attach_ev_test140] INFO T6 C replace a sa position initiale (-4.2790,8.7593,-4.3514)
+[attach_ev_test140] PASS T7.a visee de AEDetach avant E: target=AEDetach(Node) path='Items/Kezdolevel/AEDetach' text='Detach' en 1 frames (<=20) | residu=0.0000 deg
+[attach_ev_test140] PASS T7.b apres _use(u, true) + 0.9s: attached=false (false attendu) freeze=false (false attendu) target_path=''
+[attach_ev_test140] PASS T7.c nettoyage Usable: noeud AEDetach=<Object#null> enfants AEDetach*=0 (0 attendu) in_group('ae_attached')=false
+[attach_ev_test140] PASS T7.d metas: no_cargo=false never_parked=false (false attendu) | exceptions A contient veh=false (false attendu, n=0 []) | veh._ray_exclude is_Array=true contient A.rid=false
+[attach_ev_test140] PASS T7.e A bouge apres detachement: pos avant=(-3.3695,11.5615,-3.1996) apres=(-3.2516,10.9418,-3.3361) delta=0.6454 m vel_max=2.8987 m/s (delta>0.02 ou vel>0.01 attendu) | dist(A, face_pt)=0.7603 m
+[attach_ev_test140] PASS T7.f apres detachement, re-viser A -> target=Kezdolevel(RigidBody3D) path='Items/Kezdolevel' text='Pick up' (Pick up attendu) dist=1.466 m residu=0.000
+[attach_ev_test140] PASS T8.a re-attache: attached=true (true attendu) in_group=true AEDetach=AEDetach(Node) path='Items/Kezdolevel/AEDetach' usable=true enfants AEDetach*=1 (1 attendu) | A.pos=(-3.2516,11.6907,-3.3361)
+[attach_ev_test140] PASS T8.b visee du nouveau AEDetach: target=AEDetach(Node) path='Items/Kezdolevel/AEDetach' text='Detach' en 1 frames (<=20) | residu=0.0000 deg | dist=1.256 m
+[attach_ev_test140] PASS T8.c pick_up(A) en etant attache + 0.5s: held=Kezdolevel(RigidBody3D) path='Items/Kezdolevel' (A attendu) attached=false (false attendu) AEDetach=<Object#null> enfants=0 in_group=false | freeze=false
+[attach_ev_test140] PASS T8.d apres drop + 0.8s: held=null (null attendu) attached=false (false attendu) freeze=false (false attendu) AEDetach=<Object#null> enfants=0
+[attach_ev_test140] PASS T9.a _ae_box_t via inter.call, boite 0.2 au cube en (10,0,0), marge 0.08: rayon (10,0,-2)+Z -> 1.8200 (attendu ~1.82 +/-0.02) | y=0.15 (dans la marge) -> 1.8200 (fini attendu) | y=0.2 (hors marge) -> inf (INF attendu)
+[attach_ev_test140] PASS T9.b boite (0.2,0.2,0.4) tournee 90 deg autour de Y (grand axe local Z -> monde X) en (10,0,0), marge 0.08: rayon (8,0,0)+X -> 1.7200 (attendu ~1.72 +/-0.02) | rayon x=10.25 +Z -> 1.8200 (attendu ~1.82, touche le grand cote) | rayon x=10.35 +Z -> inf (INF attendu)
+[attach_ev_test140] PASS T9.c origine dans la boite -> 0.00000 (0 attendu) | origine dans la marge seulement (10,0.15,0) -> 0.00000 (0 attendu)
+[attach_ev_test140] PASS T9.d rayon (10,0,-2) dir -Z (s'eloigne) -> inf (INF attendu)
+[attach_ev_test140] PASS T10.a invite vanilla intacte apres detachement (viser face_pt): pt=(-3.3128,11.6982,-3.2903) target=Car01(RigidBody3D) path='Car01' text='Open the front left door  (hold and move to pull)' assisted=null residu=0.000
+[attach_ev_test140] RESULT: PASS (32/32 checks, 0 skipped)
+[attach_ev_test140] DONE

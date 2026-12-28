@@ -1,0 +1,89 @@
+SYNTHESE PASSE 6 - Attach Everything v1.4.0 (aim assist objets attaches + E Detach)
+Date: 2026-12-28 (19:29 - 19:31, heure locale)
+Machine: DESKTOP-DIMEU6N, Windows, PowerShell 5.1
+
+1. INSTALLATION (%APPDATA%\TLD\mods\attach_everything)
+   - Etat avant: v1.3.3, 6 fichiers (mod.json 5477b3da..., mod.pck bffb214f..., README 54601791..., tld_attach 6d8b16f8..., tld_attachable 8bbf3f1c..., tld_start_items daebed73...).
+   - Aucun processus TheLongDrive avant/depuis l'installation.
+   - Synchro complete depuis E:\godot\tld-mod-loader\mods\attach_everything vers %APPDATA%\TLD\mods\attach_everything.
+   - Resultat: 7 fichiers, liste relative identique au depot, 7/7 SHA-256 identiques, 0 fichier en trop, version 1.4.0:
+     mod.json                                            1889 o  c7a82ec6a8e3370e38839fa742d140e22b8211481218d09d308e0212aecdd33d
+     mod.pck                                            84312 o  afaeecf82b55305e68d271a17eba1c0f6ad8a1f986b01f7cbf19f3fa891a8f8f
+     README.md                                          18609 o  4f3c7722707e916ec2a1500ff309e46687f6aa6eb06afd712954847684d61805
+     src\addons\alapok_character\interactor.gd         38780 o  f2374845c60253dcb2b0e1e095a352091eb9bcdb69985adda41800ec5622f542  (nouveau)
+     src\addons\tld_items\tld_attach.gd                9487 o  6d8b16f84c6515332e2ec25c5129287048df78c8677c4153b1fe4a32e7f08e05
+     src\addons\tld_items\tld_attachable.gd           26498 o  cbd1762b04b8dee4b48673598debb57812412a8a3300dd0946c2f719db4654fc
+     src\addons\tld_items\tld_start_items.gd          21380 o  daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b
+   - override.cfg: 65 o 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a (conforme, avant et apres).
+   - mod_loader\mod_loader.gd: 23691 o cda8a581f80f1e0bb6b9410138b90b181b978f6dfb1280e8955272420877d72a (intact).
+   - Trace: install_out.txt (work\attach_ev\v140\ et evidence).
+
+2. TEST RUNTIME HEADLESS (sandbox tld_sandbox\TheLongDrive.exe --headless, PID 29400)
+   - Mod de test: mods\attach_ev_test140 (mod.json 142 o 03869daa..., main.gd 45728 o 36b74e5b...), sans README_test.md.
+   - settings.cfg: [game] + skip_main_menu=true ajoute en fin (555 o b8c3fb2d... -> 583 o, prefixe identique, LF).
+   - Runner: run_test_v140.ps1 (timeout 200 s, poll 1 s). Demarre 19:30:12.939, DONE detecte a 19,3 s (19:30:32), arret Stop-Process du seul PID 29400 apres DONE+3 s (19:30:37, total 24,3 s). FOREIGN_PROCESSES_DURING_RUN=0.
+   - mod_loader.log: 'Attach Everything' v1.4.0 charge [1/2], PCK monte 'mod.pck', 'Attach Test 140' v1.4.0 charge [2/2], ordre attach_everything, attach_ev_test140, 2 mod(s) charge(s) sur 2 dossier(s).
+   - godot.log (48 lignes, 6737 o): SCRIPT ERROR=0, ERROR=1, Parse Error=0, Failed to load=0, Lambda capture=0, WARNING=3.
+     * ERROR unique (script de base du jeu, non surcharge par le mod, deja vu en Passe 5):
+       ERROR: Error calling deferred method: 'Node(tld_fluids.gd)::_fill_random': Cannot convert argument 1 from Object to Object.
+       at: _call_function (core/object/message_queue.cpp:220)
+     * 3 WARNING UID car04 (car04_bal, car04_jobb, car04_kmh).
+     * Aucune ligne ERROR/WARNING/Parse/Failed mentionnant interactor.gd, tld_attachable.gd, attach_ev_test140, AEDetach, _ae_attached.
+   - Journal de test: 32 PASS, 0 FAIL, 0 SKIP, 10 INFO, 0 TIMEOUT. RESULT: PASS (32/32 checks, 0 skipped).
+
+3. RESULTATS PAR CHECK (valeurs brutes cles)
+   T0.a PASS  tld_things=/root/TldWorld/Items bodies=136 scene=TldWorld stabilisation 5s (t=12.5s)
+   T0.b PASS  vehicule=Car01(RigidBody3D) ouvrant='DoorFl' title='Front left door' open_angle=-1.100 box=0 ax=0 sign=-1 normal=(0.0001,-0.0000,-1.0000) face_pt=(-3.3128,11.6982,-3.2903) rayon verif Car01 dist=1.300 ; 2 vehicules, 1 avec ouvrant monte a boxes ; 90 candidats A
+   T0.c PASS  A=Kezdolevel mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' att={sits=true rigid=true flat=false attached=false}
+   T1.a PASS  attached=true in_group('ae_attached')=true target_path='Car01/DoorFl' A.pos=(-3.3717,11.5600,-3.2003) freeze=true
+   T1.b PASS  AEDetach path='Items/Kezdolevel/AEDetach' usable=true mode=0 text='Detach' enabled=true pick_up_parent=true parent_est_A=true cooldown=0.25 enfants AEDetach*=1
+   T1.c PASS  ae_box(): true size=(0.2000,0.3200,0.0050) centre=(0.0000,0.0000,0.0000)
+   T1.d PASS  angle(b_pre, A.global_basis)=0.0396 deg (<0.5)
+   T1.e PASS  A.no_cargo=true never_parked=true
+   T2.a PASS  joueur=Player(CharacterBody3D) path='Player' Interactor path='Player/Interactor' script='res://addons/alapok_character/interactor.gd'
+   T2.b PASS  Interactor expose _ae_attached et _ae_box_t (reach=2.5)
+   T2.c PASS  mode=WALK (0), oeil a 1.3000 m de face_pt, err=0.0000 m
+   T2.d PASS  residu 0.0198 deg (<1)
+   T3.a PASS  viser centre A: target=AEDetach path='Items/Kezdolevel/AEDetach' text='Detach' residu=0.0198 deg
+   T4.a PASS  balayage {points:735, empty:0, hit_A:206, hit_veh:529, hit_other:0, assist_u:529, assist_other:0} ; temoin pt=(-3.4361,11.3919,-3.2003) rayon vanilla -> Car01 a 1.336 m (pas A), assisted=AEDetach ; visee reelle -> target=AEDetach text='Detach' residu=0.0000
+   T5.a PASS  4/16 candidats valides ; essai 1: pt=(-4.3126,11.6744,-3.2904) rayon Car01 a 1.705 m (dist boite A=0.923 m) assisted=null target=Car01 text='Open the rear left door  (hold and move to pull)' residu=0.000
+   T6.a PASS  C=Szelveny_2 (0.100 kg) tenu ; en visant A: assisted=null ET target=Car01 text='Open the front left door  (hold and move to pull)' (attendu != AEDetach) residu=0.020  -> les deux sous-conditions passent
+   T6.b PASS  apres drop + 0.4s: held=null ; C replace a sa position initiale
+   T7.a PASS  avant E: target=AEDetach text='Detach' en 1 frame (<=20) residu=0.0000
+   T7.b PASS  apres _use(u, true) + 0.9s: attached=false freeze=false target_path=''
+   T7.c PASS  noeud AEDetach=<Object#null> enfants AEDetach*=0 in_group('ae_attached')=false
+   T7.d PASS  no_cargo=false never_parked=false exceptions A contient veh=false (n=0) veh._ray_exclude is_Array=true contient A.rid=false
+   T7.e PASS  pos avant=(-3.3695,11.5615,-3.1996) apres=(-3.2516,10.9418,-3.3361) delta=0.6454 m vel_max=2.8987 m/s dist(A, face_pt)=0.7603 m
+   T7.f PASS  re-viser A detache: target=Kezdolevel text='Pick up' dist=1.466 m residu=0.000
+   T8.a PASS  re-attache: attached=true in_group=true AEDetach usable=true enfants AEDetach*=1 A.pos=(-3.2516,11.6907,-3.3361)
+   T8.b PASS  nouveau AEDetach: target=AEDetach text='Detach' en 1 frame residu=0.0000 dist=1.256 m
+   T8.c PASS  pick_up(A) attache + 0.5s: held=Kezdolevel attached=false AEDetach=<Object#null> enfants=0 in_group=false freeze=false
+   T8.d PASS  apres drop + 0.8s: held=null attached=false freeze=false AEDetach=null enfants=0
+   T9.a PASS  _ae_box_t via inter.call: (10,0,-2)+Z -> 1.8200 ; y=0.15 -> 1.8200 ; y=0.2 -> inf
+   T9.b PASS  boite (0.2,0.2,0.4) tournee 90 deg: (8,0,0)+X -> 1.7200 ; x=10.25 +Z -> 1.8200 ; x=10.35 +Z -> inf
+   T9.c PASS  origine dedans -> 0.00000 ; marge seule (10,0.15,0) -> 0.00000
+   T9.d PASS  (10,0,-2) dir -Z -> inf
+   T10.a PASS invite vanilla intacte apres detachement: pt=(-3.3128,11.6982,-3.2903) target=Car01 text='Open the front left door  (hold and move to pull)' assisted=null residu=0.000
+   RESULT: PASS (32/32 checks, 0 skipped)
+
+4. NETTOYAGE / RESTAURATION
+   - Processus: 0 TheLongDrive, 0 Godot, aucun runner PowerShell residuel.
+   - mods\attach_ev_test140 supprime ; mods\ contient seulement attach_everything.
+   - saves\: 20 fichiers, 20/20 SHA-256 == manifeste (backup_v140\saves).
+   - logs\: 6 fichiers, 6/6 SHA-256 == backup_v140\logs\before ; attach_ev_test140.txt absent.
+   - settings.cfg: restaure depuis backup_v140 -> 555 o b8c3fb2d679e58f6a62d6c499a567543a08303971aa675b3a6769a3ca850cc03.
+     ECART signale: etat initial sur disque = 555 o b8c3fb2d... (section [input] presente) et non 514 o 874fd330... comme annonce dans la consigne ; pas de section [game]. Restaure = etat exact capture.
+   - override.cfg: 65 o 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a (conforme).
+   - mod_loader.gd: 23691 o cda8a581f80f1e0bb6b9410138b90b181b978f6dfb1280e8955272420877d72a (conforme).
+   - Mod installe: v1.4.0, 7 fichiers, 7/7 SHA-256 == depot, 0 extra.
+   - Non restaures (reecrits par le lancement du jeu): loading_log.txt (173937 -> 181137 o), shaders_baked.txt (49 -> 26 o).
+   - Rapport complet: verification_nettoyage.txt.
+
+5. EVENEMENTS EXTERNES: aucun (aucun processus TheLongDrive etranger avant, pendant ou apres le run).
+
+6. DOCUMENTATION
+   - E:\godot\tld-mod-loader\docs\attach-everything-test.md: section "## Passe 6 - v1.4.0 : aim assist sur les objets attaches + E Detach" ajoutee en fin.
+     avant: 130963 o sha ca1b81e59c2a6eddf4260ca066fba36d526d7e41f4f979207a30e1d91547e048
+     apres: 144282 o sha cab41942880a6ceef9c9d84258c30be11aab210ac6d11a29b3a98ee5274cec3a (prefixe 130963 o identique octet pour octet)
+   - NOTES_v140.md: section "Passe test" ajoutee.
+   - work\attach_ev\v140\test_out\RESULTATS_v140.md ecrit.

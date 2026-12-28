@@ -1,0 +1,28 @@
+﻿now=2026-12-28T19:12:27.9422893+01:00
+--- processed ---
+PROC TheLongDrive pid=30368 start=2026-12-28T19:06:23.2215624+01:00 path=C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe
+--- installed mod vs repo ---
+mod.json  1659  installe=5477b3dad0e415fdb75115f8effeff48735c572df1769c9e05143dc469882ae3  repo=5477b3dad0e415fdb75115f8effeff48735c572df1769c9e05143dc469882ae3  identique=True
+mod.pck  48916  installe=bffb214fa46ea625a33ea50fe0b34a3f5fc4d0fc82fbd3536619cc335353e3a4  repo=bffb214fa46ea625a33ea50fe0b34a3f5fc4d0fc82fbd3536619cc335353e3a4  identique=True
+README.md  14293  installe=546017910373d1302fb8818a5470342ce16d710eeee9bb7efe3c7d4f5eae6fb9  repo=546017910373d1302fb8818a5470342ce16d710eeee9bb7efe3c7d4f5eae6fb9  identique=True
+src\addons\tld_items\tld_attach.gd  9487  installe=6d8b16f84c6515332e2ec25c5129287048df78c8677c4153b1fe4a32e7f08e05  repo=6d8b16f84c6515332e2ec25c5129287048df78c8677c4153b1fe4a32e7f08e05  identique=True
+src\addons\tld_items\tld_attachable.gd  24404  installe=8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  repo=8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  identique=True
+src\addons\tld_items\tld_start_items.gd  21380  installe=daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  repo=daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  identique=True
+install_all_6_ok=True
+mods dir: attach_everything
+attach_ev_test133 present=False test log present=False
+override.cfg len=65 sha256=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a expected_same=True
+settings.cfg len=514 sha256=874fd3305a8230990961f1e43ba44df5304ae0e1cd9714249bd6a81d2100818c same_as_backup=True
+saves: now=20 backup=18 identical=False
+saves compare (at verification time):
+  => 78eb0f1aabadac886193d4d878fc343c1c62a70cec4f29d1352c3a9d8db17459  12358  saves\2026-12-28-1911.jpg
+  => 82b6bd793e2e1e8c399d5174ed97f82246a5a96ab002904c8c2d4180be25cd23  31304  saves\2026-12-28-1911.save
+mod_loader.gd len=23691 sha256=cda8a581f80f1e0bb6b9410138b90b181b978f6dfb1280e8955272420877d72a modified=2026-12-28T15:52:18.9813337+01:00
+--- repo hashes ---
+REPO bffb214fa46ea625a33ea50fe0b34a3f5fc4d0fc82fbd3536619cc335353e3a4  48916  mod.pck
+REPO 5477b3dad0e415fdb75115f8effeff48735c572df1769c9e05143dc469882ae3  1659  mod.json
+REPO 546017910373d1302fb8818a5470342ce16d710eeee9bb7efe3c7d4f5eae6fb9  14293  README.md
+REPO 6d8b16f84c6515332e2ec25c5129287048df78c8677c4153b1fe4a32e7f08e05  9487  src\addons\tld_items\tld_attach.gd
+REPO 8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  24404  src\addons\tld_items\tld_attachable.gd
+REPO daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  21380  src\addons\tld_items\tld_start_items.gd
+--- leftover powershell (cmdline matching attach_ev\v133), excluding this check ---

@@ -1,0 +1,75 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 18:42:11
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_ev_repro' trouvé : 'Attach Everything Repro' v1.3.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Ordre de chargement résolu : attach_everything, attach_ev_repro
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'attach_ev_repro' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_repro')
+[TLD Vibe-Loader] Mod 'attach_ev_repro' (Attach Everything Repro v1.3.0) chargé [2/2]
+[attach_ev_repro] BOOT t=0.0s engine=4.8-stable (official) display=headless headless=true pid=36520 physics_tps=60
+[attach_ev_repro] INFO scenario: snap=1 awake=true pick=light near=false maxmass=5.00
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[attach_ev_repro] INFO 1.0 monde pret apres 0.5s t=9.2s scene=TldWorld path=/root/TldWorld things=/root/TldWorld/Items bodies_thing=138
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_bal/car04_bal.tscn': In external resource #0, invalid UID: 'uid://b2i6oh5junp88' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_jobb/car04_jobb.tscn': In external resource #0, invalid UID: 'uid://bl1o6jd6qldmx' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo_001.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_kmh/car04_kmh.tscn': In external resource #0, invalid UID: 'uid://ba2imautb8jec' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/kmhkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+[attach_ev_repro] INFO 1.0 stabilisation 5.0s terminee t=14.5s
+[attach_ev_repro] INFO 2.0 Attach node path=/root/TldWorld/Attach class=Node script='res://addons/tld_items/tld_attach.gd' _snap={ true: 0, false: 1 }
+[attach_ev_repro] INFO 2.0 vehicules du groupe vehicle: Car01(openings=9, montees_avec_boxes=9, sleeping=true) ; Bike01(openings=0, montees_avec_boxes=0, sleeping=true)
+[attach_ev_repro] INFO 2.1 ouvrant[0] title='Front left door' name='DoorFl' class=Node3D mounted=true open_angle=-1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorFl' boxes=1 box0_size=(0.253469, 0.960933, 0.853121) box0_pos=(0.062008, 0.201129, 0.42138)
+[attach_ev_repro] INFO 2.1 ouvrant[1] title='Front right door' name='DoorFr' class=Node3D mounted=true open_angle=1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorFr' boxes=1 box0_size=(0.25347, 0.960934, 0.853122) box0_pos=(-0.068404, 0.20113, 0.422135)
+[attach_ev_repro] INFO 2.1 ouvrant[2] title='Rear left door' name='DoorRl' class=Node3D mounted=true open_angle=-1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorRl' boxes=1 box0_size=(0.19496, 0.96128, 0.829616) box0_pos=(0.085507, 0.201969, 0.414641)
+[attach_ev_repro] INFO 2.1 ouvrant[3] title='Rear right door' name='DoorRr' class=Node3D mounted=true open_angle=1.1000 axis=(0.0, 1.0, 0.0) amount=0.000 path='Car01/DoorRr' boxes=1 box0_size=(0.19496, 0.96128, 0.829616) box0_pos=(-0.093008, 0.199069, 0.414641)
+[attach_ev_repro] INFO 2.1 ouvrant[4] title='Hood' name='Hood' class=Node3D mounted=true open_angle=1.0500 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/Hood' boxes=1 box0_size=(1.203712, 0.183605, 0.842706) box0_pos=(0.0, -0.03012, -0.406165)
+[attach_ev_repro] INFO 2.1 ouvrant[5] title='Engine lid' name='Trunk' class=Node3D mounted=true open_angle=-1.0500 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/Trunk' boxes=1 box0_size=(1.195683, 0.174697, 0.645313) box0_pos=(0.0, -0.029119, 0.301884)
+[attach_ev_repro] INFO 2.1 ouvrant[6] title='Sun visor' name='VisorL' class=Node3D mounted=true open_angle=0.0000 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/VisorL' boxes=1 box0_size=(0.362044, 0.079307, 0.109969) box0_pos=(-0.165457, -0.023259, -0.037657)
+[attach_ev_repro] INFO 2.1 ouvrant[7] title='Sun visor' name='VisorR' class=Node3D mounted=true open_angle=0.0000 axis=(1.0, 0.0, 0.0) amount=0.000 path='Car01/VisorR' boxes=1 box0_size=(0.362044, 0.079307, 0.109969) box0_pos=(0.165456, -0.023359, -0.037657)
+[attach_ev_repro] INFO 2.1 ouvrant[8] title='Fuel cap' name='FuelCap' class=Node3D mounted=true open_angle=1.6033 axis=(-0.26592, 0.963995, 0.000001) amount=0.000 path='Car01/FuelCap' boxes=1 box0_size=(0.112635, 0.163584, 0.161163) box0_pos=(0.008836, 0.002437, 0.053985)
+[attach_ev_repro] INFO 2.2 retenu: veh=Car01(RigidBody3D) pos=(-3.529,11.540,-2.500) basis[x=(-0.000,0.000,1.000) y=(-0.024,1.000,-0.000) z=(-1.000,-0.024,-0.000)] mass=734.0 sleep_initial=true freeze=false | idx=0 op='DoorFl' title='Front left door' path='Car01/DoorFl' | ray_exclude taille=1 contient_A=false [RID(24988119728272)]
+[attach_ev_repro] INFO 2.2 _wheel_q au depart: _wheel_q.exclude taille=1 contient_A=false meme_instance_que__ray_exclude=false
+[attach_ev_repro] INFO 2.2 wheels: roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0730 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0729 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1308 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1307
+[attach_ev_repro] INFO 4.0 candidats A (generic sits=true flat=false non gele non attache hors /parts/ masse<=5.00): n=92 pick=light near=false
+[attach_ev_repro] INFO 4.0 cand[0]=Kezdolevel mass=0.020 size=(0.18, 0.3, 0.015) vol=0.0008 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn'
+[attach_ev_repro] INFO 4.0 cand[1]=Cigi mass=0.050 size=(0.059971, 0.021274, 0.082826) vol=0.0001 path='res://assets/items/pickupable/cigi/cigi.tscn'
+[attach_ev_repro] INFO 4.0 cand[2]=Cigi_3 mass=0.050 size=(0.059971, 0.021274, 0.082826) vol=0.0001 path='res://assets/items/pickupable/cigi/cigi.tscn'
+[attach_ev_repro] INFO 4.0 cand[3]=Cigi_4 mass=0.050 size=(0.059971, 0.021274, 0.082826) vol=0.0001 path='res://assets/items/pickupable/cigi/cigi.tscn'
+[attach_ev_repro] INFO 4.0 cand[4]=Linzer_903 mass=0.050 size=(0.101217, 0.033839, 0.1) vol=0.0003 path='res://assets/items/pickupable/food/linzer/linzer.tscn'
+[attach_ev_repro] INFO 4.0 cand[5]=Kiflike mass=0.100 size=(0.158054, 0.1, 0.343328) vol=0.0054 path='res://assets/items/pickupable/food/kiflike/kiflike.tscn'
+[attach_ev_repro] INFO 4.1 A=Kezdolevel(RigidBody3D) mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' pos=(-23.665,12.242,3.318) basis[x=(0.000,-0.000,1.000) y=(0.345,0.939,0.000) z=(-0.939,0.345,0.000)] layer=10 mask=23 freeze=false rid=RID(45406394253603) aabb=(0.18, 0.3, 0.015) att={name=Attachable sits=true rigid=true flat=false attached=false target=''} metas_test=[no_cargo,never_parked]
+[attach_ev_repro] INFO 3.0 door_center=(-3.313,11.706,-3.164) (op local (0.062,0.201,0.421)) outward=(0.309,0.000,-0.951)
+[attach_ev_repro] INFO 3.0 d=1.2 from=(-2.942,11.706,-4.305) dir=(-0.309,0.000,0.951) -> hit collider=@AnimatableBody3D@737(AnimatableBody3D) path='Car01/@AnimatableBody3D@737' layer=512 mask=0 est_veh=false est_cargo=true est_ghost=false shape_idx=0 pos=(-3.272,11.706,-3.290) normal=(0.000,-0.000,-1.000) | shape_owner=@CollisionShape3D@738(CollisionShape3D) parent=@AnimatableBody3D@737 local_shape=BoxShape3D size=(0.03, 0.960933, 0.853121) cs_global_origin=(-3.313,11.706,-3.275) cs_global_basis[x=(-0.000,0.000,1.000) y=(-0.024,1.000,-0.000) z=(-1.000,-0.024,-0.000)]
+[attach_ev_repro] INFO 3.0   _opening_of(hit.collider) = DoorFl(Node3D) path='Car01/DoorFl' (== op: true)
+[attach_ev_repro] INFO 3.1 anchor=DoorFl(Node3D) path='Car01/DoorFl' is_op=true path='Car01/DoorFl' | diag op.ray_hit=1.14908361434937 hit_t=1.0667 |diff|=0.0823 | hit.position op_local=(-0.065,0.200,0.380)
+[attach_ev_repro] INFO 5.0 avant attache: t=14.6s A.pos=(-23.665,12.242,3.318) A.basis[x=(0.000,-0.000,1.000) y=(0.345,0.939,0.000) z=(-0.939,0.345,0.000)] | veh.pos=(-3.529,11.540,-2.500) veh.sleep_avant=true veh.vel=(-0.003,0.003,0.000) veh.omega=(0.002,-0.000,-0.004) | snap_arg=1 _snap={ true: 0, false: 1 }
+[attach_ev_repro] INFO 5.0 appel A_att.attach_to(anchor=DoorFl, hit.position=(-3.272,11.706,-3.290), hit.normal=(0.000,-0.000,-1.000), snap=1, hit=dict(7 cles: position ; normal ; face_index ; collider_id ; collider ; shape ; rid)) awake=true veh.sleep_juste_avant=false
+[attach_ev_repro] IMM 5.1 attached=true target_path='Car01/DoorFl' (attendu 'Car01/DoorFl') A.freeze=true freeze_mode=1 layer=10 mask=0 exceptions=["Car01(RigidBody3D)"] contient_veh=true
+[attach_ev_repro] IMM 5.1 veh: ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=1 contient_A=false meme_instance_que__ray_exclude=false
+[attach_ev_repro] IMM 5.2 pose A: pos_avant=(-23.665,12.242,3.318) pos_apres=(-3.810,12.038,-3.170) saut=20.8897 m | angle(basis_avant,basis_apres)=0.0000 deg
+[attach_ev_repro] IMM 5.2 basis AVANT[x=(0.000,-0.000,1.000) y=(0.345,0.939,0.000) z=(-0.939,0.345,0.000)] APRES[x=(0.000,-0.000,1.000) y=(0.345,0.939,0.000) z=(-0.939,0.345,0.000)]
+[attach_ev_repro] IMM 5.2 attach_local: point(op local)=(0.055273, 0.405323, 0.965115) hang_at=(0.0, -0.15, 0.0) _local_basis[x=(1.000,-0.000,-0.000) y=(0.000,0.930,-0.367) z=(0.000,0.367,0.930)] | rel0=origin=(0.055,0.545,0.910) basis[x=(1.000,-0.000,-0.000) y=(0.000,0.930,-0.367) z=(0.000,0.367,0.930)] | A.pos_rel_op=(0.055,0.545,0.910) (op.to_local(A.pos)) | hit pos rel op=(-0.065,0.200,0.380)
+[attach_ev_repro] IMM 5.3 veh juste apres attache (meme frame): pos=(-3.529,11.540,-2.500) vel=(-0.003,0.003,0.000) omega=(0.002,-0.000,-0.004) sleeping=false
+[attach_ev_repro] SAMPLE f=0 t=0.00s veh.pos=(-3.529,11.540,-2.500) veh.sleeping=false veh.vel=(-0.003,0.003,0.000)(|v|=0.005 vy=0.003) veh.omega=(0.002,-0.000,-0.004)(|w|=0.005) | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=1 contient_A=false meme_instance_que__ray_exclude=false | A.pos=(-3.810,12.038,-3.170) attached=true gb_A=0
+[attach_ev_repro] SAMPLE f=0   roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0730 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0729 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1308 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1307
+[attach_ev_repro] SAMPLE f=30 t=0.47s veh.pos=(-3.527,11.542,-2.500) veh.sleeping=false veh.vel=(-0.000,-0.007,-0.000)(|v|=0.007 vy=0.007) veh.omega=(-0.000,0.000,0.006)(|w|=0.006) | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=2 contient_A=true meme_instance_que__ray_exclude=false | A.pos=(-3.806,12.041,-3.170) attached=true gb_A=0
+[attach_ev_repro] SAMPLE f=30   roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0745 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0745 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1242 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1242
+[attach_ev_repro] SAMPLE f=60 t=0.98s veh.pos=(-3.527,11.542,-2.500) veh.sleeping=false veh.vel=(-0.000,-0.007,-0.000)(|v|=0.007 vy=0.007) veh.omega=(-0.000,0.000,0.006)(|w|=0.006) | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=2 contient_A=true meme_instance_que__ray_exclude=false | A.pos=(-3.806,12.041,-3.170) attached=true gb_A=0
+[attach_ev_repro] SAMPLE f=60   roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0745 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0745 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1242 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1242
+[attach_ev_repro] SAMPLE f=90 t=1.47s veh.pos=(-3.527,11.542,-2.500) veh.sleeping=false veh.vel=(-0.000,-0.007,-0.000)(|v|=0.007 vy=0.007) veh.omega=(-0.000,0.000,0.006)(|w|=0.006) | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=2 contient_A=true meme_instance_que__ray_exclude=false | A.pos=(-3.806,12.041,-3.170) attached=true gb_A=0
+[attach_ev_repro] SAMPLE f=90   roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0745 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0745 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1242 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1242
+[attach_ev_repro] SAMPLE f=119 t=1.95s veh.pos=(-3.527,11.542,-2.500) veh.sleeping=false veh.vel=(-0.000,-0.007,-0.000)(|v|=0.007 vy=0.007) veh.omega=(-0.000,0.000,0.006)(|w|=0.006) | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)] | _wheel_q.exclude taille=2 contient_A=true meme_instance_que__ray_exclude=false | A.pos=(-3.806,12.041,-3.170) attached=true gb_A=0
+[attach_ev_repro] SAMPLE f=119   roues_en_contact=4 roues_gb_A=0 [0]WheelFL contact=true gb=Collider(StaticBody3D) comp=0.0745 | [1]WheelFR contact=true gb=Collider(StaticBody3D) comp=0.0745 | [2]WheelRL contact=true gb=Collider(StaticBody3D) comp=0.1242 | [3]WheelRR contact=true gb=Collider(StaticBody3D) comp=0.1242
+[attach_ev_repro] MEASURE 6.0 duree=1.956s frames=120 frames_eveilles=31 dt_moyen=0.0163 dt_dernier=0.0122 | max_v=0.0168 m/s (f10) max_vy=0.0166 m/s (f10) max_omega=0.0155 rad/s (f9) | deplacement=0.0028 m rotation=0.1769 deg | veh.pos=(-3.527,11.542,-2.500) veh.sleep_fin=false | roues_gb_A_prelevements=0 
+[attach_ev_repro] MEASURE 6.1 A colle a l'ouvrant: rel_fin vs rel0 -> angle=0.00000 deg distance=0.00000 m | A.pos=(-3.806,12.041,-3.170) op.pos=(-2.885,11.515,-3.226) attached=true | ray_exclude taille=2 contient_A=true [RID(24988119728272), RID(45406394253603)]
+[attach_ev_repro] VERDICT FLYING=false (deplacement=0.0028 m >0.5: false | max_v=0.0168 m/s >2.0: false | max_omega=0.0155 rad/s >3.0: false)
+[attach_ev_repro] MEASURE 6.2 etat final mesure: veh.pos=(-3.527,11.542,-2.500) sleeping=false _wheel_q: _wheel_q.exclude taille=2 cont

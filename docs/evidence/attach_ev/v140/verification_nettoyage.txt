@@ -1,0 +1,38 @@
+﻿VERIFICATION NETTOYAGE v1.4.0 - 2026-12-28T19:31:05.1417954+01:00
+--- avant restauration ---
+TheLongDrive processes: 0
+settings.cfg (re-ecrit par le jeu pendant le run): 598 o sha A6D4F2D1E8FF8F5E4C28DE2CFFC65BE95427EB29E0F06C61EF414819C2E45C18
+override.cfg (apres run): 65 o sha 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+test mod attach_ev_test140 supprime: True
+
+--- apres restauration ---
+settings.cfg: 555 o sha B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03 | restaure == backup B8C3FB2D679E58F6A62D6C499A567543A08303971AA675B3A6769A3CA850CC03: True
+  NOTE: etat initial observe different de l'etat decrit dans la consigne (514 o sha 874fd330...). Aucune section [game]. Restauration = copie exacte de l'etat capture dans backup_v140 (555 o, section [input] presente).
+override.cfg: 65 o sha 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A | attendu 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a: True
+mod_loader.gd: 23691 o sha CDA8A581F80F1E0BB6B9410138B90B181B978F6DFB1280E8955272420877D72A | attendu cda8a581...: True
+saves: 20 fichiers attendus (manifest), 20 correspondent SHA-256, 0 ecarts ; fichiers presents: 20
+saves == backup_v140\saves (contenu): True
+logs: 6 attendus, 6 correspondent SHA-256, 0 ecarts ; fichiers presents: 6 ; test log attach_ev_test140.txt present: False
+logs files: godot.log (4300), godot2026-12-28T17.44.23.log (3086), godot2026-12-28T17.45.00.log (2732), godot2026-12-28T18.48.22.log (14602), godot2026-12-28T19.06.23.log (4416), mod_loader.log (1006)
+mods\ contient: attach_everything
+attach_ev_test140 present: False
+--- mod installe apres nettoyage ---
+installed file count: 7 ; workspace file count: 7
+True  1889  mod.json  sha=C7A82EC6A8E3370E38839FA742D140E22B8211481218D09D308E0212AECDD33D  ws_sha=C7A82EC6A8E3370E38839FA742D140E22B8211481218D09D308E0212AECDD33D
+True  84312  mod.pck  sha=AFAEECF82B55305E68D271A17EBA1C0F6AD8A1F986B01F7CBF19F3FA891A8F8F  ws_sha=AFAEECF82B55305E68D271A17EBA1C0F6AD8A1F986B01F7CBF19F3FA891A8F8F
+True  18609  README.md  sha=4F3C7722707E916EC2A1500FF309E46687F6AA6EB06AFD712954847684D61805  ws_sha=4F3C7722707E916EC2A1500FF309E46687F6AA6EB06AFD712954847684D61805
+True  38780  src\addons\alapok_character\interactor.gd  sha=F2374845C60253DCB2B0E1E095A352091EB9BCDB69985ADDA41800EC5622F542  ws_sha=F2374845C60253DCB2B0E1E095A352091EB9BCDB69985ADDA41800EC5622F542
+True  9487  src\addons\tld_items\tld_attach.gd  sha=6D8B16F84C6515332E2EC25C5129287048DF78C8677C4153B1FE4A32E7F08E05  ws_sha=6D8B16F84C6515332E2EC25C5129287048DF78C8677C4153B1FE4A32E7F08E05
+True  26498  src\addons\tld_items\tld_attachable.gd  sha=CBD1762B04B8DEE4B48673598DEBB57812412A8A3300DD0946C2F719DB4654FC  ws_sha=CBD1762B04B8DEE4B48673598DEBB57812412A8A3300DD0946C2F719DB4654FC
+True  21380  src\addons\tld_items\tld_start_items.gd  sha=DAEBED73CA38711D57A3AC3E6B8A1DB570B4BF097D69DA4E43B5CAE5D6ECDA1B  ws_sha=DAEBED73CA38711D57A3AC3E6B8A1DB570B4BF097D69DA4E43B5CAE5D6ECDA1B
+extra files installed: 0
+MOD_V140_CONFORME=True
+mod.json version: 1.4.0
+--- processus ---
+TheLongDrive: 0
+powershell/pwsh autres que ce script: 34992:powershell
+godot processes: 0
+--- fichiers %APPDATA%\TLD modifies par le run et NON restaures (hors perimetre de restauration) ---
+loading_log.txt: 181137 o (etait 173937 o avant) - log du jeu reecrit par le run headless
+shaders_baked.txt: 26 o (etait 49 o avant) - reecrit par Godot au lancement
+shader_cache\, vulkan\ : non modifies (mtimes 26/12)

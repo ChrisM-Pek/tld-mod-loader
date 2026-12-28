@@ -7,6 +7,8 @@ extends Node
 
 const Controls: = preload("res://addons/tld_items/tld_controls.gd")
 const REACH: = 2.2
+const DETACH_REACH: = 2.8
+const DETACH_ANGLE: = 0.26
 
 var player: Node3D
 
@@ -201,6 +203,12 @@ func _unhandled_input(event: InputEvent) -> void :
 	var it: = player.get_node_or_null(^"Interactor")
 	var held: = _held_attachable()
 	if held == null:
+		# Attach Everything (v1.3.4) : mains vides, G detache l'objet attache le plus proche du centre de l'ecran.
+		if it == null or it.get("held") == null:
+			var target: = _detach_nearest()
+			if target != null:
+				target.call("detach")
+				get_viewport().set_input_as_handled()
 		return
 	var att: = held.get_node_or_null(^"Attachable")
 	var cam: = get_viewport().get_camera_3d()
@@ -223,13 +231,25 @@ func _unhandled_input(event: InputEvent) -> void :
 		_solid(_off, true)
 		_off = null
 	it.call("drop")
+	# Attach Everything (v1.3.0) : si le rayon touche un ouvrant (porte, coffre, capot, hayon,
+	# toit ouvrant, trappe...), on s'ancre sur l'ouvrant lui-meme pour que l'objet suive son mouvement.
+	var anchor: Node3D = _opening_of(hit.collider, hit, from, - cam.global_basis.z)
+	if anchor == null:
+		anchor = _anchor_of(hit.collider)
 	if att.get("sits") == true:
-		att.call("attach_to", _anchor_of(hit.collider), hit.position, hit.normal, int(_snap[bool(att.get("flat"))]), hit)
+		att.call("attach_to", anchor, hit.position, hit.normal, int(_snap[bool(att.get("flat"))]), hit)
+		_reset_snap(att)
 		return
-	att.call("attach_to", _anchor_of(hit.collider), hit.position, hit.normal)
+	att.call("attach_to", anchor, hit.position, hit.normal)
+	_reset_snap(att)
 
 
-
+func _reset_snap(att: Object) -> void :
+	# Attach Everything (v1.3.1) : pour les objets "flat=false" (objets generiques, szelveny),
+	# le point d'accroche choisi avec RShift+R ne vaut que pour l'attache en cours : l'attache
+	# suivante repart en « Closest point » (l'objet garde l'orientation/pose presentee).
+	if bool(att.get("flat")) == false:
+		_snap[false] = ATTACHABLE.SNAP_CLOSEST
 
 
 func _anchor_of(collider: Object) -> Node3D:
@@ -242,3 +262,120 @@ func _anchor_of(collider: Object) -> Node3D:
 			return n as Node3D
 		n = n.get_parent()
 	return collider as Node3D
+
+
+
+static func _opening_of(collider: Object, hit: Dictionary, from: Vector3, dir: Vector3) -> Node3D:
+	# Attach Everything (v1.3.0) : cherche l'ouvrant (VehicleOpening) du vehicule touche dont la
+	# geometrie est traversee par le rayon au meme endroit que le point d'impact (tolerance 0.5 m).
+	if not hit.has("position"):
+		return null
+	var c: Node = collider as Node
+	if c == null or not c.is_inside_tree():
+		return null
+	var veh: Vehicle = c as Vehicle
+	if veh == null:
+		for v in c.get_tree().get_nodes_in_group(&"vehicle"):
+			if v is Vehicle and ((v as Vehicle).ghost == collider or (v as Vehicle).cargo == collider):
+				veh = v as Vehicle
+				break
+	if veh == null:
+		var up: Node = c
+		while up != null:
+			if up is Vehicle:
+				veh = up as Vehicle
+				break
+			up = up.get_parent()
+	if veh == null:
+		return null
+	var inv: Transform3D = veh.global_transform.affine_inverse()
+	var lfrom: Vector3 = inv * from
+	var ldir: Vector3 = inv.basis * dir
+	var hit_local: Vector3 = inv * (hit.position as Vector3)
+	var hit_t: float = (hit_local - lfrom).dot(ldir) / maxf(ldir.length_squared(), 1e-06)
+	var best: VehicleOpening = null
+	var best_d: float = 0.5
+	for o: VehicleOpening in veh.openings:
+		if not o.mounted:
+			continue
+		var t: float = o.ray_hit(lfrom, ldir)
+		if t == INF:
+			continue
+		var dd: float = absf(t - hit_t)
+		if dd < best_d:
+			best_d = dd
+			best = o
+	return best
+
+
+# Attach Everything (v1.3.4) : mains vides, G detache l'objet attache dont la boite est la plus proche du
+# centre de l'ecran (rayon de visee), dans la portee DETACH_REACH et un cone DETACH_ANGLE (~15 deg).
+func _detach_nearest() -> Node:
+	var cam: = get_viewport().get_camera_3d()
+	if cam == null:
+		return null
+	return _detach_from_ray(cam.global_position, - cam.global_basis.z.normalized())
+
+
+func _detach_from_ray(eye: Vector3, dir: Vector3) -> Node:
+	var d: = dir.normalized()
+	var best: Node = null
+	var best_ang: = DETACH_ANGLE
+	var best_along: = INF
+	for a: Node in get_tree().get_nodes_in_group(&"tld_attachable"):
+		if bool(a.get("attached")) == false:
+			continue
+		var b: = a.get("body") as RigidBody3D
+		if b == null or not is_instance_valid(b) or not b.is_inside_tree():
+			continue
+		var box: = _attached_box(b)
+		if box.size.length_squared() < 1e-10:
+			continue
+		var hit: = _box_closest(box, eye, d)
+		if hit.x < 0.05 or hit.x > DETACH_REACH:
+			continue
+		var ang: = atan2(hit.y, hit.x)
+		if ang > DETACH_ANGLE:
+			continue
+		if best == null or ang < best_ang - 0.01 or (ang <= best_ang + 0.01 and hit.x < best_along):
+			best = a
+			best_ang = ang
+			best_along = hit.x
+	return best
+
+
+static func _attached_box(b: RigidBody3D) -> AABB:
+	var box: = AABB()
+	var first: = true
+	for n in b.find_children("*", "MeshInstance3D", true, false):
+		var mi: = n as MeshInstance3D
+		if mi == null or mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var bb: = mi.global_transform * mi.get_aabb()
+		box = bb if first else box.merge(bb)
+		first = false
+	for c in b.get_children():
+		var cs: = c as CollisionShape3D
+		if cs == null or cs.shape == null or cs.disabled:
+			continue
+		var cb: = cs.global_transform * cs.shape.get_debug_mesh().get_aabb()
+		box = cb if first else box.merge(cb)
+		first = false
+	return box
+
+
+static func _box_closest(box: AABB, eye: Vector3, dir: Vector3) -> Vector2:
+	var s: = (box.get_center() - eye).dot(dir)
+	var q: = box.get_center()
+	for i in 10:
+		var p: = eye + dir * s
+		q = Vector3(clampf(p.x, box.position.x, box.end.x), clampf(p.y, box.position.y, box.end.y), clampf(p.z, box.position.z, box.end.z))
+		var ns: = (q - eye).dot(dir)
+		if absf(ns - s) < 0.0005:
+			s = ns
+			break
+		s = ns
+	var v: = q - eye
+	var along: = v.dot(dir)
+	var perp: = (v - dir * along).length()
+	return Vector2(along, perp)

@@ -1,0 +1,5 @@
+snap=1
+awake=1
+near=1
+pick=big
+opening=hood

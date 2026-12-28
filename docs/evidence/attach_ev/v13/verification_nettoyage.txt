@@ -1,0 +1,111 @@
+﻿=== verification nettoyage v1.3.0 - 2026-12-28T18:12:22.8158574+01:00 ===
+
+--- saves: comparaison au backup_v13 ---
+saves count=16 attendu=16 identiques_SHA256=16 ecarts=0 manquants=0 
+adaa30dc80e57f2d0812c90c132f139a3c30d1769e396322298fdf25ad20768d  16493  2026-12-26-1224.jpg
+08d1019fe0ac0267aa0805902d00f91e68909330a980cb95554425ee3a0f28de  88296  2026-12-26-1224.save
+7cdea23664978534a29d013965849680715acbafd9e53ae84ce4491e49120a44  11962  2026-12-28-1654.jpg
+5fe279967e8ba1bba62a58f46de1e75411551e9d8d1e615df0bbe780cb343e98  30996  2026-12-28-1654.save
+38a22c7824d01fddd94bfd566256448d19f7a6d8a6b407831a2b55966de7f6be  11784  2026-12-28-1747.jpg
+8108462090bc72d1f875cdcae5c1497eed91f788f88f7c0c7dbd5983359d80f5  30436  2026-12-28-1747.save
+a734c61584365b12e4565a4e5bc96857be0a04aa65fde4efbc7009edf38b3cb1  16941  Autosave 2026-12-26-1222.jpg
+a0ffec81d5e861678090d56d2676ae9b6555cc89e6285c8f74692a6919a21386  79224  Autosave 2026-12-26-1222.save
+99168b1bbaa001cc24a95b90ff2d72752c93bd727732a542438baabd0bdf3d4a  13089  Autosave 2026-12-26-1228.jpg
+8c900fbd364f8a18c351c24c70c62565ea3bc9e826dd09e81f5c512f270deb1f  74308  Autosave 2026-12-26-1228.save
+0fe7c6f749bfcb72585e9b6438fd81dcaaea8b9714257386420da83c3ebb917c  11952  Autosave 2026-12-26-1231.jpg
+fdc2c535a4eddf8847887d9fdb858c0789003a93063d717830e8c9d7c2b69f8c  77628  Autosave 2026-12-26-1231.save
+82e22a47990a5951c2faf58b23f56a82d54d280e37da91ce2bf8484cc249eb86  12657  Autosave 2026-12-28-1750.jpg
+499308c0e089463d31ee4f7e4cb521c249a6b892b944533a3ddd0a771c9b27be  35940  Autosave 2026-12-28-1750.save
+afa66927390072b317de5a5054a6786e2a6623a3e1bbcc3b013a7645a347e0cd  13137  Autosave 2026-12-28-1753.jpg
+6c5009705c21310eceae3903d591f948ee1bcadf1b907a5954a28a9415995a93  35984  Autosave 2026-12-28-1753.save
+
+--- settings.cfg ---
+settings.cfg sha256=ca73f15f15a56dcb1485191d780a4e42ea3f6744efeee4147e74714ed5947a3c backup=ca73f15f15a56dcb1485191d780a4e42ea3f6744efeee4147e74714ed5947a3c identique=True taille=500 contient_[game]=False contient_skip_main_menu=False contient_world_seed_436125=True
+contenu settings.cfg restaure:
+[video]
+
+fps_limit_enabled=false
+scale_filter=2
+brightness=1.39
+view_distance=100.0
+forest_distance=50.0
+mirror_resolution=2
+mirror_updates=0
+tld_detail=2
+tld_quality_seen=true
+tld_quality=3
+
+[audio]
+
+master_volume=0.1
+music_volume=0.25
+
+[net]
+
+game_name="KADERSALAMI"
+page_subtab=0
+steam_used=true
+player_name="ChrisPek"
+password="7853"
+
+[tld]
+
+world_seed=436125
+last_start_cars=["bus02_full", "car03_full", "car05_full", "car09full", "car06_full"]
+
+[input]
+
+menu_p_gone=true
+drive_keys_copied=true
+
+
+--- override.cfg ---
+override.cfg sha256=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a backup=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a identique=True taille=65
+
+--- mods ---
+entrees dans mods: attach_everything
+attach_ev_test present: False
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src
+-a---- 1171 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.json
+-a---- 46900 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.pck
+-a---- 10331 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\README.md
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items
+-a---- 9062 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attach.gd
+-a---- 21041 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attachable.gd
+-a---- 21380 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_start_items.gd
+hashes (vs manifest_mods.sha256, chemins relatifs a mods):
+f74a5116d40a88d50f446a47cb71fb382bde4eced720c8e74e22ceab79753b9f  attach_everything\mod.json  attendu=f74a5116d40a88d50f446a47cb71fb382bde4eced720c8e74e22ceab79753b9f identique=True
+f48d7a461cc202deea6caa29ff1fe0d28d239d3726e13f40b0e2eea94f5cc643  attach_everything\mod.pck  attendu=f48d7a461cc202deea6caa29ff1fe0d28d239d3726e13f40b0e2eea94f5cc643 identique=True
+ee81841a4dfc564de0828fae773d0d2b9ed1471c8d56b65aa3266d71c7aea41b  attach_everything\README.md  attendu=ee81841a4dfc564de0828fae773d0d2b9ed1471c8d56b65aa3266d71c7aea41b identique=True
+d6373ed3c8cd6cde5f7fdf7865f6ee4b7b6a18109fb76d711bb0cec8bb74df6e  attach_everything\src\addons\tld_items\tld_attach.gd  attendu=d6373ed3c8cd6cde5f7fdf7865f6ee4b7b6a18109fb76d711bb0cec8bb74df6e identique=True
+14eae9fa2374f96bcece6bb5427d7b1425ee72668fadaab17d555774124e0c13  attach_everything\src\addons\tld_items\tld_attachable.gd  attendu=14eae9fa2374f96bcece6bb5427d7b1425ee72668fadaab17d555774124e0c13 identique=True
+daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  attach_everything\src\addons\tld_items\tld_start_items.gd  attendu=daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b identique=True
+mods/attach_everything: hashes inchanges=True (fichiers presents=6, attendus=6, manquants=0)
+mods: autres entrees du backup absentes apres test: attach_everything.zip [hors test : attach_everything.zip (65804 o, 14b27662...) etait present au backup 18:01:01 ; supprime par l'utilisateur a 18:02 (corbeille, origine C:\Users\Chris\AppData\Roaming\TLD\mods) ; aucune commande du test n'y a touche]
+
+--- logs (restaures depuis backup_v13\logs) ---
+95fd96c3b9afc16dd6592051e3a4930677d0918179366bcf6c1088788bb93039  14602  godot.log  identique_backup=True
+816314c778b47d05be61962d4c0d123d695c6bc4e0fbcc2b345b3f37bec9776a  3086  godot2026-12-28T17.44.23.log  identique_backup=True
+745a8e1e869e9e1101a962b71a6f384457858f99c45a3ec9b9833ddfdb4e9c67  2732  godot2026-12-28T17.45.00.log  identique_backup=True
+b03ea01681cf98c0ba6d999e61ca3a3f6dd7694140e2e26e2f2edcce6792613a  1105  mod_loader.log  identique_backup=True
+logs: fichiers=4 identiques_au_backup=4 attendus=4
+
+--- processus ---
+processus TheLongDrive restants: 0 
+
+--- racine TLD ---
+d----- 1 CustomRadio 2026-12-28T15:29:37.0190127+01:00
+d----- 1 logs 2026-12-28T18:12:22.8697591+01:00
+d----- 1 mods 2026-12-28T18:07:43.4197958+01:00
+d----- 1 mod_loader 2026-12-28T15:57:03.0053487+01:00
+d----- 1 saves 2026-12-28T18:12:22.8592342+01:00
+d----- 1 shader_cache 2026-12-26T12:09:25.4433488+01:00
+d----- 1 vulkan 2026-12-26T12:09:23.6264146+01:00
+-a---- 18764 jerk_log.txt 2026-12-28T18:07:21.7207589+01:00
+-a---- 103251 loading_log.txt 2026-12-28T18:09:50.6673639+01:00
+-a---- 65 override.cfg 2026-12-28T17:55:53.8735007+01:00
+-a---- 104590 perf_log.txt 2026-12-28T18:11:36.3921894+01:00
+-a---- 500 settings.cfg 2026-12-28T17:55:53.8735007+01:00
+-a---- 49 shaders_baked.txt 2026-12-28T18:08:20.0945284+01:00

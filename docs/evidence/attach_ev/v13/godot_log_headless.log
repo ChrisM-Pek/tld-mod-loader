@@ -1,0 +1,60 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 18:06:20
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_ev_test' trouvé : 'Attach Everything Test' v1.3.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Ordre de chargement résolu : attach_everything, attach_ev_test
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'attach_ev_test' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_test')
+[TLD Vibe-Loader] Mod 'attach_ev_test' (Attach Everything Test v1.3.0) chargé [2/2]
+[attach_ev_test] BOOT t=0.0s engine=4.8-stable (official) display=headless headless=true pid=21380
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[attach_ev_test] INFO 1.0 monde pret apres 0.5s t=7.5s tld_things=/root/TldWorld/Items bodies_thing=139 scene=TldWorld
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_bal/car04_bal.tscn': In external resource #0, invalid UID: 'uid://b2i6oh5junp88' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_jobb/car04_jobb.tscn': In external resource #0, invalid UID: 'uid://bl1o6jd6qldmx' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo_001.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_kmh/car04_kmh.tscn': In external resource #0, invalid UID: 'uid://ba2imautb8jec' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/kmhkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+[attach_ev_test] INFO 1.0 stabilisation 5.0s terminee t=12.5s scene=TldWorld path=/root/TldWorld
+[attach_ev_test] INFO 2.0 controleur Attach: path=/root/TldWorld/Attach class=Node script='res://addons/tld_items/tld_attach.gd' | _opening_of_declare_dans_script=true | methodes_script=14
+[attach_ev_test] PASS 2.0 controleur Attach='/root/TldWorld/Attach' script='res://addons/tld_items/tld_attach.gd' declare _opening_of=true
+[attach_ev_test] INFO 3.0 vehicules du groupe vehicle: n=2 ["Car01(RigidBody3D, openings=9, montees=9, sleeping=true)", "Bike01(RigidBody3D, openings=0, montees=0, sleeping=true)"]
+[attach_ev_test] INFO 3.0 ouvrant[0] title='Front left door' name='DoorFl' class=Node3D mounted=true open_angle=-1.100 axis=(0.0, 1.0, 0.0) amount=0.000 target=0.000 path='Car01/DoorFl' boxes=1 ["size=(0.253,0.961,0.853) pos=(0.062,0.201,0.421)"]
+[attach_ev_test] INFO 3.0 ouvrant[1] title='Front right door' name='DoorFr' class=Node3D mounted=true open_angle=1.100 axis=(0.0, 1.0, 0.0) amount=0.000 target=0.000 path='Car01/DoorFr' boxes=1 ["size=(0.253,0.961,0.853) pos=(-0.068,0.201,0.422)"]
+[attach_ev_test] INFO 3.0 ouvrant[2] title='Rear left door' name='DoorRl' class=Node3D mounted=true open_angle=-1.100 axis=(0.0, 1.0, 0.0) amount=0.000 target=0.000 path='Car01/DoorRl' boxes=1 ["size=(0.195,0.961,0.830) pos=(0.086,0.202,0.415)"]
+[attach_ev_test] INFO 3.0 ouvrant[3] title='Rear right door' name='DoorRr' class=Node3D mounted=true open_angle=1.100 axis=(0.0, 1.0, 0.0) amount=0.000 target=0.000 path='Car01/DoorRr' boxes=1 ["size=(0.195,0.961,0.830) pos=(-0.093,0.199,0.415)"]
+[attach_ev_test] INFO 3.0 ouvrant[4] title='Hood' name='Hood' class=Node3D mounted=true open_angle=1.050 axis=(1.0, 0.0, 0.0) amount=0.000 target=0.000 path='Car01/Hood' boxes=1 ["size=(1.204,0.184,0.843) pos=(0.000,-0.030,-0.406)"]
+[attach_ev_test] INFO 3.0 ouvrant[5] title='Engine lid' name='Trunk' class=Node3D mounted=true open_angle=-1.050 axis=(1.0, 0.0, 0.0) amount=0.000 target=0.000 path='Car01/Trunk' boxes=1 ["size=(1.196,0.175,0.645) pos=(0.000,-0.029,0.302)"]
+[attach_ev_test] INFO 3.0 ouvrant[6] title='Sun visor' name='VisorL' class=Node3D mounted=true open_angle=0.000 axis=(1.0, 0.0, 0.0) amount=0.000 target=0.000 path='Car01/VisorL' boxes=1 ["size=(0.362,0.079,0.110) pos=(-0.165,-0.023,-0.038)"]
+[attach_ev_test] INFO 3.0 ouvrant[7] title='Sun visor' name='VisorR' class=Node3D mounted=true open_angle=0.000 axis=(1.0, 0.0, 0.0) amount=0.000 target=0.000 path='Car01/VisorR' boxes=1 ["size=(0.362,0.079,0.110) pos=(0.165,-0.023,-0.038)"]
+[attach_ev_test] INFO 3.0 ouvrant[8] title='Fuel cap' name='FuelCap' class=Node3D mounted=true open_angle=1.603 axis=(-0.26592, 0.963995, 0.000001) amount=0.000 target=0.000 path='Car01/FuelCap' boxes=1 ["size=(0.113,0.164,0.161) pos=(0.009,0.002,0.054)"]
+[attach_ev_test] INFO 3.0 retenu: veh=Car01(RigidBody3D) pos=(-3.529,11.531,-2.500) sleeping=true openings=9 montees_avec_boxes=[0, 1, 2, 3, 4, 5, 6, 7, 8] | idx=0 op='DoorFl' path='Car01/DoorFl' title='Front left door' | boxes_op[0]=size=(0.253,0.961,0.853) pos_loc=(0.062,0.201,0.421) center=(-3.313,11.698,-3.164) | idx2=1 | ghost=Ghost(AnimatableBody3D) path='Car01/Ghost'
+[attach_ev_test] INFO TEST 1 _opening_of: essai 1.a via attach_node.call('_opening_of', veh=Car01, {position: (-3.313,11.698,-3.164)}, from=(-3.313,13.198,-3.164), dir=(0.000,-1.000,0.000)) t=12.5s
+[attach_ev_test] INFO 1.a _opening_of fonctionne via attach_node.call (instance) (voie 'instance' retenue pour la suite)
+[attach_ev_test] PASS 1.a collider=veh Car01 hit.pos=center=(-3.313,11.698,-3.164) from=(-3.313,13.198,-3.164) dir=(0.000,-1.000,0.000) -> DoorFl(Node3D) path='Car01/DoorFl' | attendu op idx=0 'DoorFl' path='Car01/DoorFl' | id_match=true | diag op.ray_hit=1.4182 hit_t=1.5000 |diff|=0.0818 (tolerance 0.5)
+[attach_ev_test] PASS 1.b collider=veh.ghost Ghost(AnimatableBody3D) path='Car01/Ghost' hit.pos=center=(-3.313,11.698,-3.164) from=(-3.313,13.198,-3.164) -> DoorFl(Node3D) path='Car01/DoorFl' | attendu op idx=0 path='Car01/DoorFl' | id_match=true | diag op.ray_hit=1.4182 hit_t=1.5000 |diff|=0.0818 (tolerance 0.5)
+[attach_ev_test] PASS 1.c negatif: collider=veh Car01 hit.pos=far=(46.471,61.531,47.500) from=(46.471,63.531,47.500) dir=(0.000,-1.000,0.000) -> null (attendu null)
+[attach_ev_test] PASS 1.d negatif: collider=autre objet 'RevolverAmmo' (RigidBody3D) hit.pos=center=(-3.313,11.698,-3.164) from=(-3.313,13.198,-3.164) -> null (attendu null)
+[attach_ev_test] PASS 1.e 2e ouvrant monte idx2=1 path='Car01/DoorFr' title='Front right door' centre2=(-3.313,11.698,-1.837) from=(-3.313,13.198,-1.837) -> DoorFr(Node3D) path='Car01/DoorFr' | id_match=true | diag op.ray_hit=1.4059 hit_t=1.5000 |diff|=0.0941 (tolerance 0.5)
+[attach_ev_test] INFO 3.0 candidats objets A (groupe thing, Attachable sits=true, non gele, non attache, hors /parts/, masse<=5kg, hors vehicule): 92
+[attach_ev_test] PASS 3.0 A=Kezdolevel mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' pos=(-23.665,11.895,3.318) freeze=false rid=RID(41081362186437) att={name=Attachable sits=true rigid=true flat=false attached=false target=''} methodes_attach_to_detach=true metas_test=[no_cargo=true, never_parked=true]
+[attach_ev_test] INFO TEST 2 attache de A=Kezdolevel sur l'ouvrant op='DoorFl' (idx=0, path='Car01/DoorFl'): A_att.attach_to(op, center=(-3.313,11.698,-3.164), UP) sans arg snap (defaut CLOSEST) t=12.5s
+[attach_ev_test] PASS 2.a attache a l'ouvrant: attached=true target_path='Car01/DoorFl' attendu='Car01/DoorFl' freeze=true (freeze_mode=1) | _target=DoorFl(Node3D) path='Car01/DoorFl' (_target==op: true) | A.pos=(-3.372,11.559,-3.074) op.pos=(-2.887,11.507,-3.226) ecart=0.5109 m | hang_at=(0.0, -0.15, 0.0) point(op local)=(0.152008, -0.075124, 0.538599)
+[attach_ev_test] PASS 2.b exceptions de collision de A: n=1 contient_veh(rid)=true veh=Car01(RigidBody3D) liste=["Car01(RigidBody3D)"] | veh._ray_exclude: is_Array=true taille=2 contient_A.rid=true elements=[RID(24988119728272), RID(41081362186437)]
+[attach_ev_test] INFO 2.c pose relative a l'ouvrant rel0 = inv(op.global_transform) * A.global_transform: origin=(0.152,0.064,0.483) basis_x=(1.000,-0.000,-0.000) basis_y=(0.000,0.930,-0.368) basis_z=(0.000,0.368,0.930) | A.pos_attache=(-3.372,11.559,-3.074) | op_pos0=(-2.887,11.507,-3.226) op_basis0 x=(-0.000,0.000,1.000) y=(-0.024,1.000,-0.000) z=(-1.000,-0.024,-0.000)
+[attach_ev_test] INFO TEST 3 ouverture: veh.set_opening(0, 1.0, false, true) t=13.2s (veh.sleeping=true op.amount=0.000 op.target=0.000)
+[attach_ev_test] PASS 3.a ouverture: op.amount=1.0000 (>0.8: true) op.target=1.00 | angle_ouvrant=63.0254 deg (>10: true) attendu open_angle*amount=-63.0254 deg | op.pos=(-2.885,11.506,-3.226) op_axis=(0.0, 1.0, 0.0)
+[attach_ev_test] PASS 3.b A suit l'ouvrant: rel1 vs rel0 -> angle(rel0.basis, rel1.basis)=0.00000 deg (<0.5: true) distance(rel0.origin, rel1.origin)=0.00000 m (<0.03: true) | rel1: origin=(0.152,0.064,0.483) basis_x=(1.000,-0.000,-0.000) basis_y=(0.000,0.930,-0.368) basis_z=(0.000,0.368,0.930) | rel0.origin=(0.152,0.064,0.483) rel1.origin=(0.152,0.064,0.483)
+[attach_ev_test] PASS 3.c A a suivi le mouvement: A.pos_attache=(-3.372,11.559,-3.074) A.pos_ouvert=(-3.242,11.562,-3.588) deplacement=0.5303 m (>0.03: true) | attached=true target='Car01/DoorFl' | exceptions n=1 contient_veh=true liste=["Car01(RigidBody3D)"] | _ray_exclude: is_Array=true taille=2 contient_A.rid=true elements=[RID(24988119728272), RID(41081362186437)]
+[attach_ev_test] PASS 3.d stabilite vehicule pendant l'ouverture (1.6s): deplacement=0.0014 m (<0.25: true) rotation=0.0885 deg (<3.0: true) | veh.pos avant=(-3.529,11.531,-2.500) apres=(-3.527,11.532,-2.500) | vvel=0.0046 m/s omega=0.0105 rad/s sleeping=true
+[attach_ev_test] INFO TEST 4 fermeture: veh.set_opening(0, 0.0, false, true) t=14.8s (op.amount=1.000 op.target=1.000)
+[attach_ev_test] PASS 4.a fermeture: op.amount=0.0000 (<0.2: true) op.target=0.00 | angle_ouvrant_restant=0.1371 deg
+[attach_ev_test] PASS 4.b A suit la fermeture: rel2 vs rel0 -> angle=0.00000 deg (<0.5: true) distance=0.00000 m (<0.03: true) | rel2: origin=(0.152,0.064,0.483) basis_x=(1.000,-0.000,-0.000) basis_y=(0
