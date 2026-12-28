@@ -16,7 +16,7 @@ propre licence.
 | **Dépendances Rust du gestionnaire** (`eframe`, `serde`, `serde_json` et dépendances transitives) | <https://crates.io> — liste verrouillée dans `manager/Cargo.lock` | MIT, Apache-2.0, Unicode-3.0, BSD-2/3-Clause, Zlib, BSL-1.0, ISC, 0BSD, Unlicense/MIT, OFL-1.1 (police embarquée par egui) | Compilation du gestionnaire graphique *TLD Vibe-Loader Manager* (`manager/`). |
 | **Mount Anything Everywhere** (Kuri) | Mod Unity pour *The Long Drive* (ID `MountAnythingEverywhere`, v2.11, assembly `Kuri_AttachEverything.dll`) | Droits de son auteur (Kuri) — **aucun code Unity distribué** dans ce dépôt | Idée et conception d'origine du mod `attach_everything` (`mods/attach_everything/`), porté en Godot par réécriture en GDScript. |
 | **The Long Drive** | Jeu édité et développé par ses auteurs | Droits de leurs auteurs respectifs | Jeu ciblé par le loader et les mods fournis ; projet **non officiel et non affilié**. |
-| **TLD Vibe-Loader** | <https://github.com/ChrisM-Pek/tld-mod-loader> (dépôt privé) | CC BY-NC-SA 4.0 | Le projet lui-même (loader, installateur, outils, gestionnaire, documentation). |
+| **TLD Vibe-Loader** | <https://github.com/ChrisM-Pek/tld-mod-loader> (dépôt public) | CC BY-NC-SA 4.0 | Le projet lui-même (loader, installateur, outils, gestionnaire, documentation). |
 
 ## GodotModLoader
 
@@ -120,13 +120,14 @@ Merci à **Kuri** pour l'idée et le mod d'origine.
 leur appartiennent.
 
 - **TLD Vibe-Loader est un projet non officiel et non affilié** aux auteurs ou éditeurs du jeu.
-- Le dépôt du projet est **privé**.
+- Le dépôt du projet est **public** : <https://github.com/ChrisM-Pek/tld-mod-loader>.
 - Les **scripts décompilés du jeu** présents dans `examples/demo_override/src/` (par exemple
-  `addons/alapok_human/humans.gd`) et décrits dans la documentation `docs/` ne servent qu'à
-  l'**étude** et à l'**interopérabilité** des mods avec le jeu. Ils **ne doivent pas être diffusés**
-  et restent soumis aux droits de leurs auteurs.
+  `addons/alapok_human/humans.gd`) et décrits dans la documentation `docs/` restent soumis aux
+  droits de leurs auteurs et ne sont présents dans ce dépôt qu'à des fins d'**étude** et
+  d'**interopérabilité** des mods avec le jeu.
 - Les **captures et journaux de test** présents dans `docs/evidence/` (dont `docs/evidence/attach_ev/`
-  pour le mod `attach_everything`) restent dans le dépôt **privé** et ne doivent pas être diffusés.
+  pour le mod `attach_everything`) restent soumis aux droits de leurs auteurs et ne sont présents
+  dans ce dépôt qu'à des fins d'étude et d'interopérabilité.
 
 ## Auteur
 

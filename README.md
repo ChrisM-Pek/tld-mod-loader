@@ -3,7 +3,8 @@
 **TLD Vibe-Loader** est un chargeur de mods au démarrage pour *The Long Drive* (Godot 4.8.stable,
 PCK embarqué dans l'exécutable). Version **0.1.0**.
 
-> Dépôt GitHub privé : `ChrisM-Pek/tld-mod-loader` — release `v0.1.0` : archive
+> Dépôt GitHub : [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release
+> [v0.1.0](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.1.0) : archive
 > `TLD-Vibe-Loader-v0.1.0.zip`, exécutable `TLD-Vibe-Loader-Manager.exe` et `SHA256SUMS.txt`.
 
 Il s'installe **100 % côté utilisateur**, dans le dossier de données du jeu `%APPDATA%\TLD`
@@ -692,9 +693,10 @@ métadonnées enrichies dans `mod.json`, journaux par mod.
   `attach_everything`, réécrit en GDScript pour Godot 4.8 (aucun code Unity embarqué).
   Remerciements à Kuri ; voir [CREDITS.md](CREDITS.md).
 - **The Long Drive** — jeu et scripts décompilés appartiennent à leurs auteurs. TLD Vibe-Loader
-  est un projet **non officiel et non affilié** ; le dépôt est **privé**. Les scripts décompilés
-  présents dans `examples\demo_override\src\` (ex. `addons\alapok_human\humans.gd`) et décrits dans
-  `docs\` ne servent qu'à l'étude et à l'interopérabilité et ne doivent pas être diffusés.
+  est un projet **non officiel et non affilié**. Les scripts décompilés présents dans
+  `examples\demo_override\src\` (ex. `addons\alapok_human\humans.gd`) et décrits dans `docs\`
+  restent soumis aux droits de leurs auteurs et ne sont présents dans ce dépôt qu'à des fins
+  d'étude et d'interopérabilité.
 - **Auteur** — Chris (`ChrisM-Pek`), 2026.
 
 Crédits détaillés (versions, licences et rôle exact de chaque composant) :
