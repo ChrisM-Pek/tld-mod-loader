@@ -1,0 +1,28 @@
+BOOT client t=4.8s engine=4.8-stable (official) pid=2696 headless=true user=C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD args=["--rocket-client"]
+INFO settings: net/port=17895 net/player_name=Client skip_main_menu=false
+INFO client Net.join err=0 (OK)
+PASS C0.join Net.join("127.0.0.1:17895", "lan", "") err=0 OK
+PASS C0.world scene=TldWorld path=res://addons/tld_items/tld_world.tscn nodes=["Items", "StartItems", "Firearm", "Needs"] things=27 tld_things=true online=true my_id=1462779164 player_node=N15
+INFO client world ready: scene=TldWorld path=res://addons/tld_items/tld_world.tscn start_items=(0.000, 10.959, 0.000) arena O=(40.000, 45.959, 40.000) things=27
+INFO setup_client: begin t=11.3s
+INFO setup_client: gun=NetClientGun class=RigidBody3D parent=Items ammo=30 mag=true
+PASS C0.client_gun_held Firearm._held()==NetClientGun: true (held=NetClientGun:<RigidBody3D#1507348981681>) ammo=30
+INFO client ready, serving commands t=11.5s
+INFO prepare_shot: cam=(40.000, 57.429, 40.000) dir=(-0.000, -0.000, -1.000) target=(40.000, 57.429, 28.000) dummy=(40.000, 57.429, 28.000) held=true ammo=30 health=100.000 re_equipped=false player=(40.000, 55.937, 40.000)
+PASS C1.client_fire_local local rocket node found=true ghost=false rid=1462779164:16989:1
+PASS C1.client_fire_rid rid=1462779164:16989:1 (must start with '1462779164:' = my peer id)
+PASS C1.client_fire_ammo fa_ammo 30 -> 29 (30 -> 29 expected)
+PASS C1.client_fire_held Firearm._held()==NetClientGun: true
+INFO fire_now: cam=(40.000, 57.397, 40.000) dir=(-0.000, -0.000, -1.000) target=(40.000, 57.429, 28.000) rid=1462779164:16989:1 ammo 30->29 ok=true
+PASS C1.client_local_seen client local rocket instances for rid=1462779164:16989:1: 1 (>= 1 expected)
+PASS C1.client_no_ghost client ghost rocket instances for own shot rid=1462779164:16989:1: 0 (0 expected: shooter ignores its own fire RPC)
+PASS C1.client_one_blast client blast FX instances for rid=1462779164:16989:1: 1 (1 expected: local FX + host broadcast deduped)
+PASS C1.client_ghost_gone client ghost_live for rid=1462779164:16989:1: 0, total=0 (0 expected)
+PASS C1.client_ammo_after client gun fa_ammo 30 -> 29 (30 -> 29 expected, not overwritten by host sync)
+PASS C1.client_health_unchanged client Needs.health 100.0 -> 100.0 (own blast ~12 m ahead; unchanged expected)
+INFO verify_client_shot: blast pos=(40.000, 57.397, 28.600) target=(40.000, 57.429, 28.000) dist=0.601 m ghost_live=0 totals={ "local_live": 0, "ghost_live": 0, "blast_live": 0 }
+PASS C1.client_blast_near_target client blast pos (40.000, 57.397, 28.600) vs ClientDummy target (40.000, 57.429, 28.000): distance=0.601 m (<= 1.0 expected)
+INFO verify_client_shot: { "ok": true, "rid": "1462779164:16989:1", "local_instances": 1, "ghost_instances": 0, "blasts": 1, "ghost_live": 0, "ammo_before": 30, "ammo_after": 29, "health_before": 100.0, "health_after": 100.0, "blast_positions": [(40.0, 57.39684, 28.6)], "target_world": (40.0, 57.42855, 28.0) }
+INFO bye received from host at t=24.0s
+CLIENT RESULT: 14/14 PASS, 0 FAIL
+DONE

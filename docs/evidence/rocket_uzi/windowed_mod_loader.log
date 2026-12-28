@@ -1,0 +1,29 @@
+[23:42:41] [INFO] ============================================================
+[23:42:41] [INFO] TLD Vibe-Loader 0.2.1 — Godot 4.8-stable (official)
+[23:42:41] [INFO] Dossier des mods : C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_sp_user/TLD/mods
+[23:42:41] [INFO] Date : 2026-12-28 23:42:41
+[23:42:41] [INFO] ============================================================
+[23:42:41] [INFO] Analyse de 4 dossier(s) de mods dans C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_sp_user/TLD/mods
+[23:42:41] [INFO] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[23:42:41] [INFO] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[23:42:41] [INFO] Mod 'rocket_uzi' trouvé : 'Rocket Uzi' v1.0.0 (load_order=30, dépendances : aucune, entrée : main.gd)
+[23:42:41] [INFO] Mod 'rocket_uzi_test' trouvé : 'Rocket Uzi Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[23:42:41] [INFO] Ordre de chargement résolu : grip_menu, attach_everything, rocket_uzi, rocket_uzi_test
+[23:42:41] [INFO] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[23:42:41] [INFO] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_sp_user/TLD/mods/grip_menu/mod.pck)
+[23:42:41] [INFO] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[23:42:41] [INFO] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_sp_user/TLD/mods/attach_everything/mod.pck)
+[23:42:41] [INFO] Mod 'rocket_uzi' : PCK découverts automatiquement : mod.pck
+[23:42:41] [INFO] Mod 'rocket_uzi' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_sp_user/TLD/mods/rocket_uzi/mod.pck)
+[23:42:42] [INFO] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[23:42:42] [INFO] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [1/4]
+[23:42:42] [INFO] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/4]
+[23:42:42] [INFO] Mod 'rocket_uzi' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi')
+[23:42:42] [INFO] Mod 'rocket_uzi' (Rocket Uzi v1.0.0) chargé [3/4]
+[23:42:42] [INFO] Mod 'rocket_uzi_test' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi_test')
+[23:42:42] [INFO] Mod 'rocket_uzi_test' (Rocket Uzi Test v1.0.0) chargé [4/4]
+[23:42:43] [INFO] Rocket Uzi: mod charge, attente de la maison de depart.
+[23:42:43] [INFO] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[23:42:43] [INFO] 4 mod(s) chargé(s) sur 4 dossier(s)
+[23:42:47] [INFO] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods
+[23:42:51] [INFO] Rocket Uzi: arme + chargeurs ajoutes dans la maison de depart (3 objets, StartItems frame (0.0, 10.94879, 0.0)).

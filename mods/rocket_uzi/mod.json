@@ -1,0 +1,9 @@
+{
+  "name": "Rocket Uzi",
+  "version": "1.0.0",
+  "author": "Chris",
+  "description": "Ajoute un Uzi a roquettes dans The Long Drive : arme automatique tiree depuis la maison de depart (30 roquettes par chargeur, 2 chargeurs de rechange sur la table, une fois par sauvegarde). Chaque roquette est un projectile rapide qui explose au premier impact ou au bout de 4 s : rayon 5 m, degats 300 avec attenuation, casse les vitres et les objets cassables, projette objets et vehicules, tue ou blesse les creatures. Recharge avec les chargeurs geppityu_ammo (R en visant un chargeur). Surcharge tld_firearm.gd via mod.pck.",
+  "enabled": true,
+  "load_order": 30,
+  "entry": "main.gd"
+}

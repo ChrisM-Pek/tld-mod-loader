@@ -8,7 +8,7 @@
 - **Pure GDScript mods**: a folder with `mod.json` + `main.gd`, no PCK.
 - **PCK mods**: override game files (scripts, data, resources) with `ProjectSettings.load_resource_pack`, mounted **before** the game loads its autoloads.
 - **Native Mods menu**: a **Mods** button in the main menu and the pause menu. Not a mod: it lists the mods that expose a settings page (e.g. Grip Menu), registered with `ModLoader.register_mod_page(...)` — see [Native Mods menu](#native-mods-menu).
-- **Bundled mods**: `grip_menu` (Grip Menu 1.1.0), `attach_everything` (1.3.4) and three example mods — see [Bundled mods and examples](#bundled-mods-and-examples).
+- **Bundled mods**: `grip_menu` (Grip Menu 1.1.0), `attach_everything` (1.3.4), `rocket_uzi` (Rocket Uzi 1.0.0) and three example mods — see [Bundled mods and examples](#bundled-mods-and-examples).
 - **Logging**: `%APPDATA%\TLD\logs\mod_loader.log` and `godot.log`.
 - **TLD Vibe-Loader Manager**: native Windows GUI (Rust) to enable/disable and reorder mods, read loader status and logs, install/uninstall the loader and example mods, launch the game; UI in French for now (English planned) — see [TLD Vibe-Loader Manager](#tld-vibe-loader-manager).
 
@@ -202,7 +202,7 @@ A file in a PCK **at the same `res://` path as a game file replaces it** (PCKs m
 4. Restart the game: PCKs mount at startup, in load order; later mods override earlier ones.
 
 ## Bundled mods and examples
-Two full mods ship with the repository; three small example mods are installed by `-WithExamples` (or the Manager's **« Installer les mods d'exemple »** button). **`-WithExamples` installs the three examples only**: `attach_everything` and `grip_menu` must be copied by hand into `%APPDATA%\TLD\mods\`.
+Three full mods ship with the repository; three small example mods are installed by `-WithExamples` (or the Manager's **« Installer les mods d'exemple »** button). **`-WithExamples` installs the three examples only**: `attach_everything`, `grip_menu` and `rocket_uzi` must be copied by hand into `%APPDATA%\TLD\mods\`.
 
 ### `attach_everything` 1.3.4 — PCK mod
 **Attach Everything** (`mods\attach_everything\`, `load_order: 20`) is a GDScript port of Kuri's Unity mod *Mount Anything Everywhere*: **any object** becomes attachable like the pallet (raklap), by overriding `tld_start_items.gd`, `tld_attach.gd` and `tld_attachable.gd` (`.gdc` + `.gd.remap`).
@@ -216,6 +216,10 @@ Two full mods ship with the repository; three small example mods are installed b
 - **79 settings**: *Surfaces* (12 surfaces × 5 parameters: grip, side grip, spin grip, rolling resistance, spray), *Sable & dérive* (speed-dependent sand firmness, drift, burnout), *Véhicules & pneus* (per-vehicle multipliers, `dig_in_sand` / `power_oversteer` modes, tire wear). Applied immediately, saved in `%APPDATA%\TLD\settings.cfg` under `[grip]`.
 - **Opening**: **Mods** → **« Grip & surfaces »**, from the main menu or the pause menu (**Esc**); needs loader **0.2.0+**, with loader 0.1.0 it falls back to its old direct pause-menu page (`Menu.add_page("grip", …, 15, Menu.IN_GAME)`).
 - **Page strings are French**: tabs `Surfaces`, `Sable & dérive`, `Véhicules & pneus`; footer button **« Réinitialiser Grip »** (*Reset Grip* — click once, confirm within 3 s). Details: `mods\grip_menu\README.md`, `docs\grip-menu.md`; tests: `docs\grip-menu-test.md`.
+
+### `rocket_uzi` 1.0.0 - GDScript + PCK mod
+**Rocket Uzi** (`mods\rocket_uzi\`, `load_order: 30`) adds an automatic **Uzi that fires rockets**, spawned directly in the starting house: the gun (30-rocket magazine loaded) and 2 full spare magazines appear on the start-house table once per save (key `RocketUziStart` in `tld_things`, no override of `tld_start_items.gd`). Compact blue-steel procedural model (92 built-in meshes, red rocket tip and barrel band), reload with `geppityu_ammo` magazines (look at a magazine, press **R**). Rockets fly at 55 m/s (4 s lifetime) and explode on impact: **5 m radius**, 300 falloff damage to creatures, breakables, glass, prop/vehicle impulses, **no player damage**. Its `mod.pck` overrides only `res://addons/tld_items/tld_firearm.gd` (item kind `rocket_uzi` + network layer). **Multiplayer sync**: shooter-authoritative ghost rockets for other peers, host-authoritative blast effects and deduplicated explosion FX on every peer (RPCs `_rocket_fire_remote`, `_rocket_exploded_request`, `_rocket_blast_remote` on `Firearm`). Tested in real game: solo 79/79 headless + 85/85 windowed, two-process multiplayer 62/62 host + 14/14 client (two identical runs).
+- Details, tests and evidence: `docs\rocket-uzi.md`, `docs\evidence\rocket_uzi\`, `mods\rocket_uzi\README.md`.
 
 ### Example mods
 | Mod | Kind | What it shows |
@@ -252,6 +256,7 @@ tld-mod-loader\
 ├─ mods\
 │  ├─ attach_everything\      # bundled PCK mod (mod.json, mod.pck, src\, README.md)
 │  ├─ grip_menu\              # bundled GDScript + PCK mod: Grip & surfaces page
+│  ├─ rocket_uzi\              # bundled GDScript + PCK mod: Rocket Uzi (start house + multiplayer sync)
 │  ├─ hello_world\            # example mod, plain GDScript
 │  └─ hello_menu\             # example mod: "Hello World" label in the main menu
 ├─ examples\demo_override\    # example PCK mod overriding a game script
@@ -310,6 +315,7 @@ Detailed documentation is in **French** (`docs\`):
 - [docs/loader-tests.md](docs/loader-tests.md) — loader unit tests (headless mock project).
 - [docs/grip-menu.md](docs/grip-menu.md) — Grip Menu: PCK overrides, page, 79 settings, physics.
 - [docs/grip-menu-test.md](docs/grip-menu-test.md) — Grip Menu in-game test report (v1.0.0 page placement; settings unchanged in 1.1.0).
+- [docs/rocket-uzi.md](docs/rocket-uzi.md) - Rocket Uzi: weapon, start-house spawn, explosion, multiplayer sync (host + client tests, evidence).
 - [docs/attach-everything.md](docs/attach-everything.md) — Attach Everything: original Unity mod analysis, attach system, patched scripts, history.
 - [docs/attach-everything-test.md](docs/attach-everything-test.md), [docs/attach-everything-repro.md](docs/attach-everything-repro.md) — in-game tests and bug reproduction notes.
 - [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager: interface, configuration, tests.
@@ -318,7 +324,7 @@ Detailed documentation is in **French** (`docs\`):
 - [docs/reverse-engineering.md](docs/reverse-engineering.md) — binary and script reverse engineering.
 - [docs/test-report.md](docs/test-report.md) — overall integration test report.
 - [docs/releases/v0.2.1.md](docs/releases/v0.2.1.md) — release notes (previous: [v0.2.0](docs/releases/v0.2.0.md), [v0.1.0](docs/releases/v0.1.0.md)).
-- [docs/evidence/](docs/evidence/) — test evidence (integration logs/captures, `manager-*.png`, `attach_ev/`, `grip_ev/`, `grip_order_ev/` (0.2.1 in-game PCK order test), `mods_ev/`).
+- [docs/evidence/](docs/evidence/) — test evidence (integration logs/captures, `manager-*.png`, `attach_ev/`, `grip_ev/`, `grip_order_ev/` (0.2.1 in-game PCK order test), `mods_ev/`, `rocket_uzi/`).
 
 ## Credits and license
 - **GodotModLoader** ([GodotModding/godot-mod-loader](https://github.com/GodotModding/godot-mod-loader), CC0 1.0) — conceptual inspiration (JSON manifest per mod folder, dependencies, load order, entry script); **no source code was copied**.

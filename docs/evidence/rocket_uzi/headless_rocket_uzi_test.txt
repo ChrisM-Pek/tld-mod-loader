@@ -1,0 +1,106 @@
+BOOT t=3.1s engine=4.8-stable (official) display=headless headless=true pid=29316 os=Windows
+PASS T0.display DisplayServer=headless headless=true
+PASS T0.loader autoload /root/ModLoader present=true
+INFO T0 mods=["grip_menu(v1.1.0,lo=15,ord=0)", "attach_everything(v1.3.4,lo=20,ord=1)", "rocket_uzi(v1.0.0,lo=30,ord=2)", "rocket_uzi_test(v1.0.0,lo=100,ord=3)"]
+PASS T0.mods_grip_menu present=true
+PASS T0.mods_attach present=true
+PASS T0.mods_rocket_uzi present=true
+PASS T0.rocket_uzi_version version=1.0.0
+PASS T0.rocket_uzi_order ordres grip_menu=0 attach_everything=1 rocket_uzi=2 (total mods=4)
+PASS T0.rocket_uzi_pck pck=["mod.pck"] entry=main.gd
+PASS T0.mods_test present=true
+PASS T0.world apres 1.0s tld_things=true bodies=32 scene=true monde_pret=true
+INFO T0 monde pret t=6.9s scene=TldWorld(Node3D) bodies=32 stabilisation 3s
+PASS T0.log_pck ligne 'Mod rocket_uzi : PCK monte' presente=true (log 2820 octets)
+PASS T0.log_entry ligne 'entree main.gd chargee' presente=true
+PASS T0.log_order ordre resolu contient rocket_uzi avant rocket_uzi_test ; ligne=[23:38:48] [INFO] Ordre de chargement résolu : grip_menu, attach_everything, rocket_uzi, rocket_uzi_test
+PASS T0.log_spawn log du mod (ajout maison de depart) present=true
+INFO T0 mod_loader.log: 0 ligne(s) [ERROR] (autres mods/ignorees=0) []
+PASS T0.log_no_error aucune ligne [ERROR] mentionnant rocket_uzi/rocket dans mod_loader.log (autres=0, nous=[])
+PASS T0.actors player=true interactor=true Firearm=true(sond=res://addons/tld_items/tld_firearm.gd) camera=true Needs=true
+INFO T0 entree clavier/souris du Firearm desactivee pour le test (set_process_input(false))
+PASS T1.start_items StartItems=true origine=(0.0000,10.9581,0.0000)
+PASS T1.gun_count corps thing=res://assets/items/pickupable/firearm/rocket_uzi/rocket_uzi.tscn dans Items: 1 ["RocketUzi"]
+INFO T1 fusil nom=RocketUzi global=(0.0154,11.9004,-3.1545) local(StartItems)=(0.0154,0.9423,-3.1545) attendu=(0.0200,0.9300,-3.1600) ecart=0.014 m mass=5.422 freeze=false enfants=["RocketUzi[rocket_uzi.tscn]", "Shape0[CollisionShape3D]", "SaveTransform[Node]", "Attachable[Node]", "NetEntity[Node]"]
+PASS T1.gun_scene_root racine de scene enfant=res://assets/items/pickupable/firearm/rocket_uzi/rocket_uzi.tscn
+PASS T1.gun_zone local=(0.0154,0.9423,-3.1545) (zone table: x -0.45..0.45, y 0.85..1.35, z -3.7..-2.6)
+INFO T1 Shape0: BoxShape3D size=(0.0900,0.3165,0.6345)
+PASS T1.gun_pos_expected ecart=0.014 m a l'attendu (0.0200,0.9300,-3.1600) (tolerance 0.6)
+PASS T1.kind_of Firearm.kind_of(fusil)=rocket_uzi
+PASS T1.weapon_schema schema: kind=rocket_uzi automatic=true min_shoot_time=0.25 ammo_max=30 ammo_type=4 mag_swap=true rocket=true
+PASS T1.metas fa_mag=true fa_ammo=30 fa_cond_ammo=30
+PASS T1.mass mass=5.422 kg
+INFO T1 chargeurs de rechange (thing=res://assets/items/pickupable/ammo/geppityu_ammo/geppityu_ammo.tscn): total=2 ["RocketUziMag_1", "RocketUziMag_2"] | RocketUziMag_1 local=(0.3400,0.8722,-2.8200) fa_rounds=30 d_fusil=0.471 ecart_xz=0.000 (attendu xz 0.34,-2.82) mass=0.200 ; RocketUziMag_2 local=(0.3504,0.9489,-3.4210) fa_rounds=30 d_fusil=0.428 ecart_xz=0.001 (attendu xz 0.35,-3.42) mass=0.200
+PASS T1.spare_mag_names noms presents: ["RocketUziMag_1", "RocketUziMag_2"] (tous: ["RocketUziMag_1", "RocketUziMag_2"])
+PASS T1.spare_mag_rounds fa_rounds == 30 sur les deux chargeurs
+PASS T1.spare_mag_positions chargeurs a moins de 0.3 m (plan xz) de leur position attendue (0.34,-2.82) / (0.35,-3.42)
+PASS T1.spare_mag_near distance locale au fusil < 0.8 m pour les deux chargeurs
+PASS T1.may_fill_done may_fill(RocketUziStart)=false is_done=true
+PASS T1.no_duplicate apres +1.5 s: 1 fusil(s)
+PASS T2.scene_exists ResourceLoader.exists(fusil)=true
+PASS T2.item_scenes item_scenes contient le fusil=true (total 348 scenes)
+INFO T2 things.record -> id=RocketUzi s=res://assets/items/pickupable/firearm/rocket_uzi/rocket_uzi.tscn m={ "fa_ammo": 30, "fa_mag": true, "fa_cond_ammo": 30 }
+PASS T2.record_scene rec.s == scene du fusil: true
+PASS T2.record_id rec.id=RocketUzi
+PASS T2.record_meta rec.m fa_mag=true fa_ammo=30 fa_cond_ammo=30
+INFO T2 enfant Attachable (attach_everything)=true
+INFO T3 ecran: fusil projete a (321,644) px sur (1152.0, 1152.0) | cam.pos=(1.0000,12.4495,-0.3000) cam.dir=(-0.0000,-0.0998,-0.9950) fov=75.0
+INFO T3 ecran: chargeur RocketUziMag_1 projete a (383,683) px
+INFO T3 ecran: chargeur RocketUziMag_2 projete a (422,630) px
+PASS T3.held interactor.held == fusil: true (RocketUzi)
+PASS T3.held_mode held_mode=1 (FIXED=1)
+PASS T3.fa_held Firearm._held() == fusil: true
+PASS T3.wants_click wants_click=true
+INFO T3 prompt_text=[[LMB]  Fire (30)]
+PASS T3.prompt prompt non vide avec Fire et 30
+PASS T3.mag_visible Recoil/Magazine visible=true
+INFO T3 RHPos position=(1.1700,12.2365,-0.5198) | repere camera: (0.1700,-0.1900,-0.2400) ecart=0.0000 m | repere carry: (0.1700,-0.1900,-0.2400) ecart=0.0000 m | attendu=(0.1700,-0.1900,-0.2400) | angle(cam,carry)=0.00 deg | cam=(1.0000,12.4495,-0.3000) eye=(1.0000,12.4495,-0.3000)
+PASS T3.rhpos_carry_frame RHPos dans le repere de port (carry_basis/eye): (0.1700,-0.1900,-0.2400) ecart=0.0000 m (tolerance 0.05)
+PASS T3.rhpos_camera_frame RHPos dans le repere camera: (0.1700,-0.1900,-0.2400) ecart=0.0000 m (attendu (0.1700,-0.1900,-0.2400), tolerance 0.15)
+PASS T3.hand_anchor hand_anchor[1] == fusil: true ([RocketUzi:<RigidBody3D#1042368445013>, RocketUzi:<RigidBody3D#1042368445013>])
+INFO T4 vue au tir: yaw=0.000 pitch=-0.100 cam.dir=(-0.0000,-0.0998,-0.9950) cam.pos=(1.0000,12.4495,-0.3000)
+PASS T4.shot_ammo fa_ammo 30 -> 29
+PASS T4.shot_mag fa_mag=true
+PASS T4.no_leftover blasts=0 rockets=0 presents avant T5
+INFO T4 explosion: premier_blast=0.115s fin_blast=1.999s duree_horloge=1.884s duree_jeu=1.910s liberation_horloge=1.999s liberation_jeu=2.008s blasts_max=1 rockets_max=1 total_blasts+=1 total_rockets+=1
+PASS T4.blast_seen au moins un noeud rocket_uzi_blast cree (1)
+PASS T4.blast_lifetime duree de vie du blast (horloge de jeu)=1.910s, horloge murale=1.884s (attendu ~1.9 s, bornes 1.4..2.6)
+PASS T4.rocket_and_blast_freed roquette + blast liberes a 2.008s horloge de jeu (1.999s horloge murale) apres le tir
+PASS T4.no_self_damage Needs.health 100.0 -> 100.0 (joueur a ~5.5 m de l'explosion)
+PASS T4.player_not_pushed_far joueur deplace de 0.002 m (tolerance 1.0, les objets de la table peuvent le heurter)
+INFO T5 arene=(40.0000,45.9581,40.0000) (origine StartItems=(0.0000,10.9581,0.0000), offset=(40.0000,35.0000,40.0000))
+PASS T5.rocket1_created roquette 1 creee
+INFO T5 roquette1 (12 m, +X): impact a 0.205s hits=1 last_amount=284.35 last_cut=1.00 |push|=11.37 last_push=(10.8942,3.2683,0.0000) | vitesse=21.89 m/s deplacement=1.096 m | blasts_presents=1 rockets_presents=0
+PASS T5.r1_hit_once hits=1 (attendu 1)
+PASS T5.r1_damage last_amount=284.35 (attendu 150..300)
+PASS T5.r1_cut last_cut=1.000 (attendu >= 0.999)
+PASS T5.r1_push vitesse apres impulsion=21.89 m/s (attendu > 2.0)
+PASS T5.r1_far_untouched dummy eloigne (30 m au-dessus) hits=0
+PASS T5.r1_blast_present blast present juste apres impact: 1
+INFO T5 roquette1: blasts/rockets revenus a 0 apres 1.843s (mesure depuis ~impact+3 frames), rocket is_instance_valid=false
+PASS T5.r1_blast_freed blast libere apres 1.843s (attendu ~1.9 s)
+PASS T5.r1_rocket_freed noeud roquette libere (is_instance_valid=false)
+INFO T5 roquette2 (tank, 12 m, +X): impact a 0.216s hurt_calls=1 shot_calls=1 last_damage=11.374 health=-4747.0
+PASS T5.r2_tank_hurt hurt_calls=1
+PASS T5.r2_tank_shot shot_calls=1
+PASS T5.r2_tank_damage last_damage=11.374 health=-4747.0 (baisse > 60, finisher shot invoque)
+PASS T5.r3_lifetime explosion en vol a 4.013s (attendu ~4.0 s, bornes 3.7..4.7)
+INFO T6 joueur place: eye=(40.0000,45.9247,40.0000) (cible (40.0000,45.9581,40.0000)) dir_cam=(0.9806,0.1961,0.0000) tenu=true
+INFO T6 rafale 0.85 s: fa_ammo 29 -> 25 (4 tirs, attendu 3-4 a 0.25 s) | roquettes presentes max=4 premier tir a 0.008s total_rockets+=4
+PASS T6.burst_shots tirs=4 (attendu 2..5, typique 3-4)
+PASS T6.burst_rocket_nodes roquettes creees=4 presentes max=4
+PASS T6.still_held Firearm._held()==fusil: true interactor.held==fusil: true
+INFO T7 chargeur: en_vue=true tentatives=3 ammo_avant=25 drops_before=2 mag=geppityu_ammo_m1_1798497553_1 fa_rounds=30 pos=(40.9000,50.6749,40.0000) cam=(40.0000,50.6703,40.0000)
+PASS T7.mag_in_view Firearm._box_in_view(fusil) == chargeur cree (tentatives=3)
+PASS T7.ammo_restored fa_ammo 25 -> 30, fa_mag=true
+PASS T7.mag_consumed chargeur vise libere/invalide=true
+PASS T7.dropped_mag_added chargeurs dans Items: 2 -> 3 (drops_before + 1 attendu), nouveau=geppityu_ammo_m1_1798497553_2
+PASS T7.dropped_mag_rounds fa_rounds du chargeur lache=25 (ammo avant rechargement=25)
+PASS T7.dropped_mag_at_magpos distance du chargeur lache au MagPos du fusil=0.015 m (tolerance 0.5)
+PASS T7.prompt_after prompt_text=[[LMB]  Fire (30)]
+PASS T8.held_cleared interactor.held=null
+PASS T8.fa_held_cleared Firearm._held()=<null>
+PASS T8.gun_in_items parent=Items groupe_thing=true freeze=false
+INFO fin t=23.8s checks=79 fails=0
+RESULT: 79/79 PASS, 0 FAIL
+DONE

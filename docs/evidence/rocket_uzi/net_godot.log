@@ -1,0 +1,157 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.2.1 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 23:37:41
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 4 dossier(s) de mods dans C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'rocket_uzi' trouvé : 'Rocket Uzi' v1.0.0 (load_order=30, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'rocket_uzi_net_test' trouvé : 'Rocket Uzi Net Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : grip_menu, attach_everything, rocket_uzi, rocket_uzi_net_test
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD/mods/grip_menu/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'rocket_uzi' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'rocket_uzi' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD/mods/rocket_uzi/mod.pck)
+[TLD Vibe-Loader] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[TLD Vibe-Loader] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [1/4]
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/4]
+[TLD Vibe-Loader] Mod 'rocket_uzi' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi')
+[TLD Vibe-Loader] Mod 'rocket_uzi' (Rocket Uzi v1.0.0) chargé [3/4]
+[TLD Vibe-Loader] Mod 'rocket_uzi_net_test' : entrée 'main.gd' chargée (nœud 'Mod_rocket_uzi_net_test')
+[TLD Vibe-Loader] Mod 'rocket_uzi_net_test' (Rocket Uzi Net Test v1.0.0) chargé [4/4]
+[TLD Vibe-Loader] Rocket Uzi: mod charge, attente de la maison de depart.
+[TLD Vibe-Loader] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[TLD Vibe-Loader] 4 mod(s) chargé(s) sur 4 dossier(s)
+[TLD Vibe-Loader] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods
+[ru_net_client] BOOT client t=4.8s engine=4.8-stable (official) pid=2696 headless=true user=C:/Users/Chris/AppData/Local/Temp/opencode/tld_ru_net_user/TLD args=["--rocket-client"]
+[ru_net_client] INFO settings: net/port=17895 net/player_name=Client skip_main_menu=false
+Net: Connecting to 127.0.0.1:17895...
+[ru_net_client] INFO client Net.join err=0 (OK)
+[ru_net_client] PASS C0.join Net.join("127.0.0.1:17895", "lan", "") err=0 OK
+Net: Joining...
+Net: Loading...
+ERROR: Node not found: "TldWorld/Fluids" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Parameter "node" is null.
+   at: process_simplify_path (modules/multiplayer/scene_cache_interface.cpp:118)
+ERROR: Node not found: "TldWorld/Fluids" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Failed to get path from RPC: TldWorld/Fluids.
+   at: _process_get_node (modules/multiplayer/scene_rpc_interface.cpp:148)
+ERROR: Invalid packet received. Requested node was not found.
+   at: process_rpc (modules/multiplayer/scene_rpc_interface.cpp:211)
+ERROR: Node not found: "TldWorld/Puddles" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Parameter "node" is null.
+   at: process_simplify_path (modules/multiplayer/scene_cache_interface.cpp:118)
+ERROR: Node not found: "TldWorld/Puddles" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Failed to get path from RPC: TldWorld/Puddles.
+   at: _process_get_node (modules/multiplayer/scene_rpc_interface.cpp:148)
+ERROR: Invalid packet received. Requested node was not found.
+   at: process_rpc (modules/multiplayer/scene_rpc_interface.cpp:211)
+ERROR: Node not found: "TldWorld/Weather" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Parameter "node" is null.
+   at: process_simplify_path (modules/multiplayer/scene_cache_interface.cpp:118)
+ERROR: Node not found: "TldWorld/Weather" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Failed to get path from RPC: TldWorld/Weather.
+   at: _process_get_node (modules/multiplayer/scene_rpc_interface.cpp:148)
+ERROR: Invalid packet received. Requested node was not found.
+   at: process_rpc (modules/multiplayer/scene_rpc_interface.cpp:211)
+ERROR: Node not found: "TldWorld/Wasps" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Parameter "node" is null.
+   at: process_simplify_path (modules/multiplayer/scene_cache_interface.cpp:118)
+ERROR: Node not found: "TldWorld/Wasps" (relative to "/root").
+   at: get_node (scene/main/node.cpp:1993)
+ERROR: Failed to get path from RPC: TldWorld/Wasps.
+   at: _process_get_node (modules/multiplayer/scene_rpc_interface.cpp:148)
+ERROR: Invalid packet received. [ru_net_host] PASS T0.client_joined players=[1, 1462779164] client_peer=1462779164 (waited up to 60 s)
+[ru_net_host] PASS T0.client_player Net.player_node(1462779164) before=null after=true
+[ru_net_host] PASS T0.client_ping reply=pong
+[ru_net_host] INFO client info: { "role": "client", "peer": 1462779164, "arena": (40.0, 45.9588, 40.0), "player_pos": (1.848528, 10.9688, 0.548528), "player_vel": (0.0, 0.0, 0.0), "cam_pos": (1.848528, 12.4488, 0.548528), "cam_dir": (0.0, 0.0, -1.0), "health": 100.0, "gun_found": false, "gun_ammo": -1, "gun_pos": (0.0, 0.0, 0.0), "scene": "TldWorld", "things": 141 }
+[ru_net_host] PASS T0.client_setup reply={ "ok": true, "gun": "NetClientGun", "ammo": 30, "held": "NetClientGun", "player_pos": (40.0, 55.50891, 40.0), "arena": (40.0, 45.9588, 40.0), "health": 100.0, "cam_pos": (40.0, 56.99001, 40.0), "cam_dir": (0.0, 0.0, -1.0) }
+[ru_net_host] INFO ===== H1: host fires at HostDummy1 (host applies damage + 1 FX on each peer) =====
+[ru_net_host] PASS H1.player host local player=Player:<CharacterBody3D#738096848537>
+[ru_net_host] INFO host gun: name=NetHostGun class=RigidBody3D parent=Items thing=["res://assets/items/pickupable/firearm/rocket_uzi/rocket_uzi.tscn", ""] ammo=30 mag=true
+[ru_net_host] PASS H1.gun NetHostGun=NetHostGun:<RigidBody3D#1851130922468>
+[ru_net_host] PASS H1.equipped Firearm._held()=NetHostGun:<RigidBody3D#1851130922468> expected NetHostGun
+[ru_net_host] INFO H1 setup: cam_from=(40.000, 47.413, 40.000) dir=(-0.000, -0.100, -0.995) T_H1=(40.000, 46.215, 28.060) player=(40.000, 45.925, 40.000) dummy=(40.000, 46.215, 28.060) far=(40.000, 76.215, 28.060)
+[ru_net_host] INFO H1 firing: cam_from=(40.000, 47.404, 40.000) dir=(-0.000, -0.100, -0.995) (camera shift since target=0.0092 m) ammo_before=30 health=100.000
+[ru_net_host] PASS H1.rid rid=1:24328:1 (host-fired rocket id must start with '1:')
+[ru_net_host] PASS H1.ammo fa_ammo 30 -> 29, fa_mag=true (30 -> 29 expected)
+[ru_net_host] PASS H1.dummy_hit HostDummy1.hits=1 after waiting up to 3 s
+[ru_net_host] INFO H1 host events for rid=1:24328:1: local=1 ghost=0 blasts=1 local_live=0 ghost_live=0 blast_live=1 pos=[(40.0, 46.26572, 28.65995)] | totals={ "local_live": 0, "ghost_live": 0, "blast_live": 1 } raw(local=0 ghost=0 blast=1)
+[ru_net_host] PASS H1.host_local_seen host local rocket instances=1 (>= 1 expected)
+[ru_net_host] PASS H1.host_no_ghost host ghost instances=0 ghost_live=0 (0 expected)
+[ru_net_host] PASS H1.host_one_blast host blast FX instances=1 (1 expected)
+[ru_net_host] PASS H1.host_ghost_live_zero host total ghosts live=0 (0 expected)
+[ru_net_host] PASS H1.dummy_hits HostDummy1.hits=1 (1 expected)
+[ru_net_host] PASS H1.dummy_amount HostDummy1.last_amount=268.58 (150..300 expected)
+[ru_net_host] PASS H1.dummy_cut HostDummy1.last_cut=1.000 (>= 0.999 expected for a direct hit)
+[ru_net_host] PASS H1.dummy_far_untouched HostDummyFar.hits=0 (0 expected; +30 m above target)
+[ru_net_host] PASS H1.needs_unchanged host Needs.health 100.0 -> 100.0 (host ~12 m from blast; unchanged expected)
+[ru_net_host] INFO H1 host blast pos=(40.000, 46.266, 28.660) T_H1=(40.000, 46.215, 28.060) dist=0.602 m
+[ru_net_host] INFO H1 client events for rid=1:24328:1: local=0 ghost=1 blasts=1 local_live=0 ghost_live=0 blast_live=1 pos=[(40.0, 46.26572, 28.65995)] | totals={ "local_live": 0, "ghost_live": 0, "blast_live": 1 } raw(local=0 ghost=0 blast=1)
+[ru_net_host] PASS H1.client_ghost_seen client ghost instances=1 (>= 1 expected) [client rids=["1:24328:1"]]
+[ru_net_host] PASS H1.client_no_local client local rocket instances=0 for host-fired rid (0 expected)
+[ru_net_host] PASS H1.client_one_blast client blast FX instances=1 (1 expected)
+[ru_net_host] PASS H1.client_ghost_gone client ghost_live for rid=0, total=0 (0 expected)
+[ru_net_host] INFO H1 blast positions: client=(40.000, 46.266, 28.660) host=(40.000, 46.266, 28.660) T_H1=(40.000, 46.215, 28.060) | client-host=0.0000 m client-target=0.602 m host-target=0.602 m
+[ru_net_host] PASS H1.client_blast_same_spot client blast pos (40.000, 46.266, 28.660) vs host blast pos (40.000, 46.266, 28.660): distance=0.0000 m (<= 0.1 expected)
+[ru_net_host] PASS H1.client_blast_near_target client blast pos (40.000, 46.266, 28.660) vs target T_H1 (40.000, 46.215, 28.060): distance=0.602 m (<= 1.0 expected)
+[ru_net_host] INFO ===== C1: client fires at ClientDummy (host applies damage to HostDummyClient + 1 FX per peer) =====
+[ru_net_host] PASS C1.prepare client prepare_shot reply={ "ok": true, "target_world": (40.0, 57.42855, 28.0), "cam_pos": (40.0, 57.42855, 40.0), "dir": (0.0, 0.0, -1.0), "held": true, "ammo": 30, "dummy_pos": (40.0, 57.42855, 28.0), "player_pos": (40.0, 55.93658, 40.0), "re_equipped": false }
+[ru_net_host] INFO C1 target: client world=(40.000, 57.429, 28.000) host local=(40.000, 57.429, 28.000) client cam=(40.000, 57.429, 40.000) dir=(-0.000, -0.000, -1.000) host origin offset=(0.000, 0.000, 0.000)
+[ru_net_host] INFO C1 client fire_now reply: { "ok": true, "rid": "1462779164:16989:1", "ammo_before": 30, "ammo_after": 29, "cam_pos": (40.0, 57.39684, 40.0), "dir": (0.0, 0.0, -1.0), "target_world": (40.0, 57.42855, 28.0), "ghost": false, "found": true, "held": true, "player_pos": (40.0, 55.91436, 40.0) }
+[ru_net_host] PASS C1.client_fire client fire_now ok=true rid=1462779164:16989:1
+[ru_net_host] PASS C1.rid rid=1462779164:16989:1 (client-fired rocket id must start with '1462779164:')
+[ru_net_host] PASS C1.dummy_hit HostDummyClient.hits=1 after waiting up to 3 s (host ghost seen=true)
+[ru_net_host] INFO C1 client verify reply: { "ok": true, "rid": "1462779164:16989:1", "local_instances": 1, "ghost_instances": 0, "blasts": 1, "ghost_live": 0, "ammo_before": 30, "ammo_after": 29, "health_before": 100.0, "health_after": 100.0, "blast_positions": [(40.0, 57.39684, 28.6)], "target_world": (40.0, 57.42855, 28.0) }
+[ru_net_host] PASS C1.client_verify client verify_client_shot ok=true rid=1462779164:16989:1
+[ru_net_host] INFO C1 host events for rid=1462779164:16989:1: local=0 ghost=1 blasts=1 local_live=0 ghost_live=0 blast_live=0 pos=[(40.0, 57.39684, 28.6)] | totals={ "local_live": 0, "ghost_live": 0, "blast_live": 0 } raw(local=0 ghost=0 blast=0)
+[ru_net_host] PASS C1.dummy_hits HostDummyClient.hits=1 (1 expected: host applies the client-fired blast exactly once)
+[ru_net_host] PASS C1.dummy_amount HostDummyClient.last_amount=268.65 (150..300 expected)
+[ru_net_host] PASS C1.dummy_cut HostDummyClient.last_cut=1.000 (>= 0.999 expected for a direct hit)
+[ru_net_host] PASS C1.dummy1_untouched HostDummy1.hits 1 -> 1 (unchanged; ~10 m from the C1 blast)
+[ru_net_host] PASS C1.host_ghost_seen host ghost instances=1 (>= 1 expected for the client-fired rocket)
+[ru_net_host] PASS C1.host_one_blast host blast FX instances=1 (1 expected)
+[ru_net_host] PASS C1.host_no_local host local rocket instances=0 for client-fired rid (0 expected)
+[ru_net_host] PASS C1.host_ghost_gone host ghost_live for rid=0, total=0 (0 expected)
+[ru_net_host] INFO C1 host blast pos=(40.000, 57.397, 28.600) target=(40.000, 57.429, 28.000) dist=0.601 m
+[ru_net_host] PASS C1.host_blast_near_target host blast pos (40.000, 57.397, 28.600) vs target (40.000, 57.429, 28.000): distance=0.601 m (<= 1.0 expected)
+[ru_net_host] PASS C1.host_gun_copy_ammo host copy NetClientGun fa_ammo=29 (29Rescue: Bed put right (frozen)
+[ru_net_client] INFO setup_client: begin t=11.3s
+[ru_net_client] INFO setup_client: gun=NetClientGun class=RigidBody3D parent=Items ammo=30 mag=true
+[ru_net_client] PASS C0.client_gun_held Firearm._held()==NetClientGun: true (held=NetClientGun:<RigidBody3D#1507348981681>) ammo=30
+[ru_net_client] INFO client ready, serving commands t=11.5s
+[ru_net_client] INFO prepare_shot: cam=(40.000, 57.429, 40.000) dir=(-0.000, -0.000, -1.000) target=(40.000, 57.429, 28.000) dummy=(40.000, 57.429, 28.000) held=true ammo=30 health=100.000 re_equipped=false player=(40.000, 55.937, 40.000)
+[ru_net_client] PASS C1.client_fire_local local rocket node found=true ghost=false rid=1462779164:16989:1
+[ru_net_client] PASS C1.client_fire_rid rid=1462779164:16989:1 (must start with '1462779164:' = my peer id)
+[ru_net_client] PASS C1.client_fire_ammo fa_ammo 30 -> 29 (30it)
+[ru_net_host] INFO H2 host events for rid=1:29520:2: local=1 ghost=0 blasts=1 local_live=0 ghost_live=0 blast_live=1 pos=[(40.0, 234.4776, -128.6476)] | totals={ "local_live": 0, "ghost_live": 0, "blast_live": 1 } raw(local=0 ghost=0 blast=1)
+[ru_net_host] PASS H2.host_local_seen host local rocket instances=1 (>= 1 expected)
+[ru_net_host] PASS H2.host_no_ghost host ghost instances=0 ghost_live=0 (0 expected)
+[ru_net_host] PASS H2.host_one_blast host blast FX instances=1 (1 expected)
+[ru_net_host] PASS H2.host_live_zero host live ghosts=0 live rockets=0 after the explosion (0 expected)
+[ru_net_host] INFO H2 host blast pos=(40.000, 234.478, -128.648) (252.9 m from arena O)
+[ru_net_host] INFO H2 client events for rid=1:29520:2: local=0 ghost=1 blasts=1 local_live=0 ghost_live=0 blast_live=1 pos=[(40.0, 234.4776, -128.6476)] | totals={ "local_live": 0, "ghost_live": 0, "blast_live": 1 } raw(local=0 ghost=0 blast=1)
+[ru_net_host] PASS H2.client_ghost_seen client ghost instances=1 (>= 1 expected) [client rids=["1:29520:2"]]
+[ru_net_host] PASS H2.client_no_local client local rocket instances=0 for host-fired rid (0 expected)
+[ru_net_host] PASS H2.client_one_blast client blast FX instances=1 (1 expected)
+[ru_net_host] PASS H2.client_ghost_gone client ghost_live for rid=0, total ghost=0 local=0 (0 expected)
+[ru_net_host] INFO H2 blast positions: client=(40.000, 234.478, -128.648) host=(40.000, 234.478, -128.648) | client-host=0.0000 m
+[ru_net_host] PASS H2.client_blast_same_spot client blast pos (40.000, 234.478, -128.648) vs host blast pos (40.000, 234.478, -128.648): distance=0.0000 m (<= 0.1 expected)
+[ru_net_host] INFO bye reply=bye
+[ru_net_host] INFO client log: CLIENT RESULT: 14/14 PASS, 0 FAIL | PASS=14 FAIL=0 DONE=true | FAIL lines:
+[ru_net_host] HOST RESULT: 62/62 PASS, 0 FAIL
+[ru_net_host] DONE
+0 FAIL
+[ru_net_client] DONE
