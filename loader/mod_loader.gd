@@ -25,10 +25,15 @@ extends Node
 ## Ce fichier est autonome : aucune dépendance à d'autres scripts, aucune référence au jeu.
 
 signal mods_loaded(mods: Array)
+signal mod_pages_changed()
 
-const LOADER_VERSION := "0.1.0"
+const LOADER_VERSION := "0.2.0"
 const MODS_DIR := "user://mods"
 const LOG_PATH := "user://logs/mod_loader.log"
+
+const MODS_MENU_ID := "mods"
+const MODS_MENU_TITLE := "Mods"
+const MODS_MENU_ORDER := 20
 
 const LEVEL_INFO := "INFO"
 const LEVEL_WARN := "WARN"
@@ -37,6 +42,7 @@ const LEVEL_ERROR := "ERROR"
 # État interne (l'API publique renvoie toujours des copies).
 var _mods: Array = []
 var _mods_by_id: Dictionary = {}
+var _mod_pages: Dictionary = {}
 var _log_file: FileAccess = null
 var _scanned_dirs: int = 0
 
@@ -55,7 +61,9 @@ func _init() -> void:
 func _ready() -> void:
 	# Le _ready() de nos enfants (entrées des mods) vient de s'exécuter. Les autoloads du
 	# jeu sont déjà dans l'arbre (_enter_tree fait) mais leur _ready() n'a pas encore tourné.
-	# On écrit le résumé, on referme le journal et on émet le signal.
+	# On installe la page native « Mods » du menu du jeu, puis on écrit le résumé, on
+	# referme le journal et on émet le signal.
+	_install_mods_menu()
 	self.log("%d mod(s) chargé(s) sur %d dossier(s)" % [_mods.size(), _scanned_dirs])
 	if _log_file != null:
 		_log_file.flush()
@@ -100,6 +108,154 @@ func is_mod_loaded(id: String) -> bool:
 
 func get_mod_count() -> int:
 	return _mods.size()
+
+
+func register_mod_page(mod_id: String, title: String, builder: Callable, options: Dictionary = {}) -> bool:
+	# Enregistre (ou remplace) la page de réglages d'un mod chargé. La page est listée dans
+	# la page native « Mods » du menu du jeu ; le builder est appelé sans argument et doit
+	# retourner un Control. Fonctionne même sans menu du jeu (projets de test).
+	var id := mod_id.strip_edges()
+	if id.is_empty():
+		self.log("Menu Mods : register_mod_page() refusé — identifiant de mod vide", LEVEL_WARN)
+		return false
+	if not _mods_by_id.has(id):
+		self.log("Mod '%s' : register_mod_page() refusé — mod inconnu ou non chargé" % id, LEVEL_WARN)
+		return false
+	if not builder.is_valid():
+		self.log("Mod '%s' : register_mod_page() refusé — builder invalide" % id, LEVEL_WARN)
+		return false
+	var info: Dictionary = _mods_by_id[id]
+	var page_title := title.strip_edges()
+	if page_title.is_empty():
+		page_title = str(info.get("name", id)).strip_edges()
+		if page_title.is_empty():
+			page_title = id
+	var description := str(info.get("description", ""))
+	if options.has("description") and options["description"] != null:
+		var dv: Variant = options["description"]
+		if dv is String:
+			description = dv
+		else:
+			self.log("Mod '%s' : page de réglages, 'description' doit être une chaîne (reçue %s) — description du manifeste utilisée" % [id, type_string(typeof(dv))], LEVEL_WARN)
+	var page_order := 50.0
+	if options.has("order") and options["order"] != null:
+		var ov: Variant = options["order"]
+		if ov is int or ov is float:
+			page_order = float(ov)
+		elif ov is String:
+			var s: String = (ov as String).strip_edges()
+			if s.is_valid_float():
+				self.log("Mod '%s' : page de réglages, 'order' fourni en chaîne ('%s') converti en nombre" % [id, s], LEVEL_WARN)
+				page_order = s.to_float()
+			else:
+				self.log("Mod '%s' : page de réglages, 'order' doit être un nombre (reçu %s) — 50 utilisé" % [id, type_string(typeof(ov))], LEVEL_WARN)
+		else:
+			self.log("Mod '%s' : page de réglages, 'order' doit être un nombre (reçu %s) — 50 utilisé" % [id, type_string(typeof(ov))], LEVEL_WARN)
+	# Une seule page par mod : un nouvel enregistrement remplace l'ancien.
+	_mod_pages[id] = {
+		"mod_id": id,
+		"title": page_title,
+		"description": description,
+		"order": page_order,
+		"builder": builder,
+	}
+	self.log("Mod '%s' : page de réglages '%s' enregistrée pour le menu Mods" % [id, page_title])
+	mod_pages_changed.emit()
+	return true
+
+
+func unregister_mod_page(mod_id: String) -> bool:
+	var id := mod_id.strip_edges()
+	if not _mod_pages.has(id):
+		return false
+	_mod_pages.erase(id)
+	self.log("Mod '%s' : page de réglages retirée du menu Mods" % id)
+	mod_pages_changed.emit()
+	return true
+
+
+func has_mod_page(mod_id: String) -> bool:
+	return _mod_pages.has(mod_id.strip_edges())
+
+
+func get_mod_pages() -> Array:
+	# Copie de chaque page (sans le builder), triée par ordre, titre puis mod_id.
+	var pages: Array = []
+	for id in _mod_pages:
+		var e: Dictionary = _mod_pages[id]
+		var info: Dictionary = _mods_by_id.get(id, {})
+		var mod_name := str(info.get("name", id))
+		if mod_name.strip_edges().is_empty():
+			mod_name = str(id)
+		var mod_version := str(info.get("version", "0.0.0"))
+		if mod_version.strip_edges().is_empty():
+			mod_version = "0.0.0"
+		pages.append({
+			"mod_id": str(id),
+			"title": str(e["title"]),
+			"description": str(e["description"]),
+			"order": _normalize_number(float(e["order"])),
+			"mod_name": mod_name,
+			"mod_version": mod_version,
+		})
+	pages.sort_custom(_compare_mod_pages)
+	return pages
+
+
+# ---------------------------------------------------------------------------
+# Pages de réglages des mods et menu Mods natif
+# ---------------------------------------------------------------------------
+
+func _get_mod_page(mod_id: String) -> Dictionary:
+	# Copie de l'entrée interne, builder inclus (réservé à la page native Mods).
+	var id := mod_id.strip_edges()
+	if not _mod_pages.has(id):
+		return {}
+	var e: Dictionary = _mod_pages[id]
+	return {
+		"mod_id": str(e["mod_id"]),
+		"title": str(e["title"]),
+		"description": str(e["description"]),
+		"order": float(e["order"]),
+		"builder": e["builder"],
+	}
+
+
+func _compare_mod_pages(a: Dictionary, b: Dictionary) -> bool:
+	# Ordre croissant sur order, puis titre (insensible à la casse), puis mod_id.
+	var oa: float = float(a["order"])
+	var ob: float = float(b["order"])
+	if oa != ob:
+		return oa < ob
+	var ta := str(a["title"]).to_lower()
+	var tb := str(b["title"]).to_lower()
+	if ta != tb:
+		return ta < tb
+	return str(a["mod_id"]) < str(b["mod_id"])
+
+
+func _install_mods_menu() -> void:
+	# Ajoute la page native « Mods » au menu du jeu (/root/Menu, autoload alapok_menu)
+	# s'il existe. Sans ce menu (projet de test), on se contente d'une ligne INFO.
+	var menu := get_node_or_null("/root/Menu")
+	if menu == null:
+		self.log("Autoload Menu introuvable : bouton Mods natif non installé")
+		return
+	if not menu.has_method("add_page"):
+		self.log("Menu du jeu : méthode add_page() introuvable — page native « Mods » non installée", LEVEL_WARN)
+		return
+	var both := 3
+	var menu_script: Variant = menu.get_script()
+	if menu_script is Script:
+		var consts: Dictionary = (menu_script as Script).get_script_constant_map()
+		if consts.has("IN_GAME") and consts.has("IN_MAIN"):
+			both = int(consts["IN_GAME"]) | int(consts["IN_MAIN"])
+	menu.call("add_page", MODS_MENU_ID, MODS_MENU_TITLE, Callable(self, "_build_mods_page"), MODS_MENU_ORDER, both)
+	self.log("Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)")
+
+
+func _build_mods_page() -> Control:
+	return ModsPage.new(self)
 
 
 # ---------------------------------------------------------------------------
@@ -610,3 +766,237 @@ func _sanitize_node_name(id: String) -> String:
 		else:
 			out += ch
 	return out
+
+
+# ---------------------------------------------------------------------------
+# Page native « Mods » (contenu ajouté au menu du jeu par _install_mods_menu)
+# ---------------------------------------------------------------------------
+
+class ModsPage extends VBoxContainer:
+	## Contenu de la page native « Mods ». Liste les mods ayant enregistré une page de
+	## réglages via ModLoader.register_mod_page() et affiche la page du mod choisi.
+	## Uniquement des Controls Godot standard + variations de thème du jeu (MenuHeading,
+	## MenuHint) : aucune dépendance à un script du jeu.
+
+	var _loader = null
+	var _open_id: String = ""
+
+	var _list_view: VBoxContainer
+	var _intro_label: Label
+	var _scroll: ScrollContainer
+	var _list: VBoxContainer
+	var _count_label: Label
+	var _page_view: VBoxContainer
+	var _back_button: Button
+	var _page_title: Label
+	var _page_host: VBoxContainer
+
+	func _init(loader) -> void:
+		_loader = loader
+		name = "ModsPage"
+		size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+		# Vue liste.
+		_list_view = VBoxContainer.new()
+		_list_view.name = "ModsListView"
+		_list_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_list_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		add_child(_list_view)
+
+		_intro_label = Label.new()
+		_intro_label.name = "ModsIntro"
+		_intro_label.theme_type_variation = "MenuHint"
+		_intro_label.text = "Choisissez un mod pour ouvrir ses réglages."
+		_intro_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_intro_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_list_view.add_child(_intro_label)
+
+		_scroll = ScrollContainer.new()
+		_scroll.name = "ModListScroll"
+		_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		_scroll.follow_focus = true
+		_list_view.add_child(_scroll)
+
+		_list = VBoxContainer.new()
+		_list.name = "ModList"
+		_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_scroll.add_child(_list)
+
+		_count_label = Label.new()
+		_count_label.name = "ModsCount"
+		_count_label.theme_type_variation = "MenuHint"
+		_list_view.add_child(_count_label)
+
+		# Vue page de mod.
+		_page_view = VBoxContainer.new()
+		_page_view.name = "ModPageView"
+		_page_view.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_page_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_page_view.visible = false
+		add_child(_page_view)
+
+		var header := HBoxContainer.new()
+		header.name = "ModPageHeader"
+		_page_view.add_child(header)
+
+		_back_button = Button.new()
+		_back_button.name = "BackButton"
+		_back_button.text = "← Retour"
+		_back_button.pressed.connect(_on_back_pressed)
+		header.add_child(_back_button)
+
+		_page_title = Label.new()
+		_page_title.name = "ModPageTitle"
+		_page_title.theme_type_variation = "MenuHeading"
+		_page_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_page_title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		header.add_child(_page_title)
+
+		_page_host = VBoxContainer.new()
+		_page_host.name = "ModPageHost"
+		_page_host.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_page_host.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_page_view.add_child(_page_host)
+
+
+	func _ready() -> void:
+		if _loader != null and _loader.has_signal("mod_pages_changed"):
+			var cb := Callable(self, "_on_pages_changed")
+			if not _loader.is_connected("mod_pages_changed", cb):
+				_loader.connect("mod_pages_changed", cb)
+		_rebuild_list()
+
+
+	func on_shown() -> void:
+		# Appelé par le menu du jeu chaque fois que la page est affichée : retour à la liste.
+		_show_list()
+
+
+	func _on_pages_changed() -> void:
+		# Un mod a enregistré, remplacé ou retiré sa page de réglages.
+		if _open_id != "":
+			var entry: Dictionary = _loader._get_mod_page(_open_id)
+			if entry.is_empty():
+				_show_list()
+			elif is_instance_valid(_page_title):
+				_page_title.text = str(entry["title"])
+		else:
+			_rebuild_list()
+
+
+	func _on_back_pressed() -> void:
+		_show_list(_open_id)
+
+
+	func _safe_id(mod_id: String) -> String:
+		# Caractères interdits dans un nom de Node (. : @ / " %) et espaces remplacés par '_'.
+		var out := ""
+		for i in range(mod_id.length()):
+			var ch := mod_id.substr(i, 1)
+			if ch == "." or ch == ":" or ch == "@" or ch == "/" or ch == "\"" or ch == "%" or ch.strip_edges().is_empty():
+				out += "_"
+			else:
+				out += ch
+		return out
+
+
+	func _clear_children(node: Node) -> void:
+		# remove_child puis queue_free : les noms sont immédiatement réutilisables.
+		if not is_instance_valid(node):
+			return
+		for child in node.get_children():
+			node.remove_child(child)
+			child.queue_free()
+
+
+	func _rebuild_list() -> void:
+		if not is_instance_valid(_list):
+			return
+		_clear_children(_list)
+		var pages: Array = _loader.get_mod_pages()
+		var has_pages := not pages.is_empty()
+		if is_instance_valid(_intro_label):
+			_intro_label.visible = has_pages
+		if not has_pages:
+			var empty := Label.new()
+			empty.name = "ModsEmpty"
+			empty.theme_type_variation = "MenuHint"
+			empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			empty.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			empty.text = "Aucun mod avec des réglages pour le moment.\nLes mods qui ajoutent une page de réglages via ModLoader.register_mod_page() apparaissent ici automatiquement."
+			_list.add_child(empty)
+		else:
+			for page in pages:
+				var entry: Dictionary = page
+				var mod_id := str(entry["mod_id"])
+				var safe := _safe_id(mod_id)
+				var btn := Button.new()
+				btn.name = "Entry_" + safe
+				btn.text = str(entry["title"])
+				btn.tooltip_text = str(entry["description"])
+				btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				btn.set_meta(&"mod_id", mod_id)
+				btn.pressed.connect(_open_page.bind(mod_id))
+				_list.add_child(btn)
+				var info := Label.new()
+				info.name = "EntryInfo_" + safe
+				info.theme_type_variation = "MenuHint"
+				info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				info.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				var info_text := "%s v%s" % [str(entry["mod_name"]), str(entry["mod_version"])]
+				var desc := str(entry["description"])
+				if not desc.is_empty():
+					info_text += " — " + desc
+				info.text = info_text
+				_list.add_child(info)
+		if is_instance_valid(_count_label):
+			_count_label.text = "%d mod(s) avec réglages sur %d chargé(s)" % [pages.size(), _loader.get_mod_count()]
+
+
+	func _open_page(mod_id: String) -> void:
+		var entry: Dictionary = _loader._get_mod_page(mod_id)
+		if entry.is_empty():
+			_rebuild_list()
+			return
+		_clear_children(_page_host)
+		var builder: Callable = entry["builder"]
+		var content: Variant = null
+		if builder.is_valid():
+			content = builder.call()
+		if content is Control:
+			var control: Control = content
+			control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			control.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			_page_host.add_child(control)
+			if control.has_method("on_shown"):
+				control.call("on_shown")
+		else:
+			var err_label := Label.new()
+			err_label.name = "ModPageError"
+			err_label.theme_type_variation = "MenuHint"
+			err_label.text = "Ce mod n'a pas pu ouvrir sa page de réglages."
+			_page_host.add_child(err_label)
+			_loader.log("Menu Mods : le builder de réglages de '%s' n'a pas retourné un Control" % mod_id, "WARN")
+		_page_title.text = str(entry["title"])
+		_open_id = str(entry["mod_id"])
+		_list_view.visible = false
+		_page_view.visible = true
+		if is_instance_valid(_back_button):
+			_back_button.grab_focus.call_deferred()
+
+
+	func _show_list(return_focus_id := "") -> void:
+		_clear_children(_page_host)
+		_open_id = ""
+		_page_view.visible = false
+		_list_view.visible = true
+		_rebuild_list()
+		if return_focus_id != "":
+			var btn := _list.get_node_or_null("Entry_" + _safe_id(return_focus_id))
+			if btn is Control:
+				(btn as Control).grab_focus.call_deferred()

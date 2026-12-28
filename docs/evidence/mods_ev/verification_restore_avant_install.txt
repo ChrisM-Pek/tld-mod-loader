@@ -1,0 +1,37 @@
+﻿=== restauration mods_ev - 2026-12-28T21:58:14.6746696+01:00 ===
+supprime: mods\mods_menu_test
+de-parque: attach_everything -> C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything
+de-parque: grip_menu -> C:\Users\Chris\AppData\Roaming\TLD\mods\grip_menu
+supprime log: mods_test.txt
+supprime capture: mods_ev_empty.png
+supprime capture: mods_ev_test.png
+
+--- saves: comparaison au backup (recursif) ---
+saves actuels=20 attendus=20 identiques_SHA256=20 ecarts=0 manquants=0
+
+--- settings.cfg ---
+settings.cfg sha256=40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc backup=40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc identique=True taille=636 contient_skip_main_menu=False contient_[grip]=False
+
+--- override.cfg ---
+override.cfg sha256=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a backup=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a identique=True taille=65
+
+--- mods ---
+sous-dossiers mods: attach_everything, grip_menu
+fichiers a la racine de mods: grip_menu.zip
+parked restant: 
+678f6378c6cb832c9c7df08e440765f7426ee0219d384c7cf3aad7bc2949effd  1799  attach_everything\mod.json
+ece0552c7f58e3b64955c5f340a193f37d87d976147bde2897223bbc284450a7  51028  attach_everything\mod.pck
+3749965d030ab7eb8dfb19a6fa8c0fb57ef5fe6d23436150da251c92a35a0312  16327  attach_everything\README.md
+e7736e0cbbba90cee984aa52542738081e74f67a019e3fd67a1a1a60f5723a2a  12175  attach_everything\src\addons\tld_items\tld_attach.gd
+8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  24404  attach_everything\src\addons\tld_items\tld_attachable.gd
+daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  21380  attach_everything\src\addons\tld_items\tld_start_items.gd
+8cc487375cde2036ee3fa73d9e52503d4960d3b711e2936e2a2bab150d440828  115822  grip_menu.zip
+d792165e06d3881776f39db180cd6217da8e843244ed8b6e2086bd6d33d56c6f  32228  grip_menu\main.gd
+2b45d97ed087562fa8cad2bfe0a0ba8c14fdb55d4685f8376998411bb539d47b  585  grip_menu\mod.json
+c7315c746b969d3422c5ba15b86449053822b90f5640a90355751b74263d3ed3  106764  grip_menu\mod.pck
+
+--- logs ---
+fichiers dans logs: godot.log, godot2026-12-28T21.56.25.log, godot2026-12-28T21.56.47.log, godot2026-12-28T21.57.24.log, godot2026-12-28T21.57.43.log, mod_loader.log
+
+--- processus ---
+processus TheLongDrive restants: 0

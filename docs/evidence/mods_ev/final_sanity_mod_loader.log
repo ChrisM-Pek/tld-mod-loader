@@ -1,0 +1,20 @@
+[21:58:25] [INFO] ============================================================
+[21:58:25] [INFO] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
+[21:58:25] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[21:58:25] [INFO] Date : 2026-12-28 21:58:25
+[21:58:25] [INFO] ============================================================
+[21:58:25] [INFO] Entrée ignorée dans user://mods : 'grip_menu.zip' n'est pas un dossier
+[21:58:25] [INFO] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[21:58:25] [INFO] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[21:58:25] [INFO] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[21:58:25] [INFO] Ordre de chargement résolu : grip_menu, attach_everything
+[21:58:25] [INFO] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[21:58:25] [INFO] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[21:58:25] [INFO] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[21:58:25] [INFO] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [1/2]
+[21:58:25] [INFO] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[21:58:25] [INFO] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[21:58:25] [INFO] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/2]
+[21:58:26] [INFO] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[21:58:26] [INFO] 2 mod(s) chargé(s) sur 2 dossier(s)
+[21:58:30] [INFO] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods

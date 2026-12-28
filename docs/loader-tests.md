@@ -1,9 +1,11 @@
 # TLD Vibe-Loader — Rapport de tests du loader
 
 Date : 2026-12-28
-Version testée : **TLD Vibe-Loader 0.1.0** (`loader/mod_loader.gd`, 612 lignes, autoload `ModLoader`)
+Version testée : **TLD Vibe-Loader 0.2.0** (`loader/mod_loader.gd`, 1002 lignes, autoload `ModLoader`)
 Moteur : Godot 4.8.stable.official.6b1d9928 (binaire console `E:\godot\godotengine\Godot_v4.8-stable_win64_console.exe`, mode `--headless`)
-Résultat global : **143 vérifications PASS, 0 FAIL** (4 scénarios, ~2 s)
+Résultat global : **218 vérifications PASS, 0 FAIL** (5 scénarios, ~2.6 s)
+
+> Historique : la suite a d'abord été écrite pour le loader **0.1.0** (143 vérifications, 4 scénarios A–D). Elle a été étendue pour le loader **0.2.0** (+75 vérifications : scénario E « pages de réglages / API du menu Mods » et mises à jour des attentes de version et de la ligne INFO d'absence de menu). Les scénarios A–D testent toujours les mêmes comportements.
 
 ---
 
@@ -11,11 +13,11 @@ Résultat global : **143 vérifications PASS, 0 FAIL** (4 scénarios, ~2 s)
 
 | Élément | Chemin |
 |---|---|
-| Loader testé | `E:\godot\tld-mod-loader\loader\mod_loader.gd` |
-| Projet Godot mock | `E:\godot\work\loader_unit\` (`project.godot`, `main.tscn`, `main.gd`, `autoload/game_first.gd`, `autoload/game_second.gd`, `mock_override.txt`) |
+| Loader testé | `E:\godot\tld-mod-loader\loader\mod_loader.gd` (**0.2.0**, 1002 lignes, autoload `ModLoader`) |
+| Projet Godot mock | `E:\godot\work\loader_unit\` (`project.godot`, `main.tscn`, `main.gd`, `autoload/game_first.gd`, `autoload/game_second.gd`, `mock_override.txt`) — inchangé pour 0.2.0 |
 | Générateur de PCK de test | `E:\godot\work\pckgen\` (`project.godot`, `make_pck.gd`, script `SceneTree` + `PCKPacker`) |
-| Harnais de test | `E:\godot\work\loader_unit\run_tests.js` (Node.js ; régénère tous les fixtures et lance les 4 scénarios) |
-| Sorties archivées | `E:\godot\work\loader_unit\out\{A,B,C,D}.{stdout,stderr,mod_loader}.txt` (écrasées à chaque exécution) |
+| Harnais de test | `E:\godot\work\loader_unit\run_tests.js` (Node.js ; régénère tous les fixtures et lance les 5 scénarios A–E) |
+| Sorties archivées | `E:\godot\work\loader_unit\out\{A,B,C,D,E}.{stdout,stderr,mod_loader}.txt` (écrasées à chaque exécution) |
 | Dossier utilisateur de test | `%APPDATA%\TLDLoaderUnit\` (dédié, nettoyé avant chaque scénario) |
 
 Le projet mock déclare :
@@ -54,7 +56,7 @@ Fabrication d'un PCK de test (un ou plusieurs couples `res://chemin=fichier_sour
 & "E:\godot\godotengine\Godot_v4.8-stable_win64_console.exe" --headless --path E:\godot\work\pckgen --script res://make_pck.gd -- <sortie.pck> "res://modtest/added.txt=<source>"
 ```
 
-Suite complète (fixtures + 4 scénarios + assertions) :
+Suite complète (fixtures + 5 scénarios + assertions) :
 
 ```powershell
 node E:\godot\work\loader_unit\run_tests.js
@@ -124,6 +126,37 @@ API : `get_mod_count()=8`, `is_mod_loaded("__unknown__")=false`, `get_mod("__unk
 
 Résultat : 6 mods chargés sur 10 dossiers, 8 ERROR, ordre `badentry_missing, badentry_refcounted, badentry_syntax, badentry_escape, pck_as_string, dot.id`.
 
+### Scénario E — pages de réglages des mods / API du menu Mods (75 vérifications)
+
+Ajouté pour le loader 0.2.0. Fixtures : `pageman` (`name="Page Man"`, `version="2.1.0"`, `description="Description du manifeste"`, `load_order=1`) et `zpage` (`name="Zed Page"`, `version="0.3.0"`, `load_order=2`), deux mods avec script d'entrée `main.gd` qui appellent l'API dans leur `_ready()` et tracent des lignes `MOCK PAGES …` (dont des vidages JSON de `get_mod_pages()`). Le projet mock **n'a pas d'autoload `/root/Menu`** : cette suite couvre l'API et le registre des pages uniquement (la page native `ModsPage` elle-même relève du rapport de test en jeu `docs/mods-menu-test.md`).
+
+| # | Vérification | Attendu / observé |
+|---|---|---|
+| 1 | Avant tout enregistrement | `get_mod_pages()` vide, `has_mod_page("pageman")` faux, `unregister_mod_page("pageman")` faux ; les mods sans page sont chargés normalement : `get_mod_count()=2`, `get_mods()` = `pageman, zpage`, aucune entrée d'id `mods` (`is_mod_loaded("mods")` faux) — la page native n'est pas un mod |
+| 2 | Surface publique | `has_method("register_mod_page"/"unregister_mod_page"/"has_mod_page"/"get_mod_pages")` vrais, signal `mod_pages_changed` présent ; constantes `MODS_MENU_ID="mods"`, `MODS_MENU_TITLE="Mods"`, `MODS_MENU_ORDER=20`, `LOADER_VERSION="0.2.0"` |
+| 3 | Enregistrement valide, titre vide | `register_mod_page("pageman", "", Callable(self, "_build_plain"))` → `true` ; titre replié sur le nom du manifeste « Page Man » ; `has_mod_page` vrai (y compris id entouré d'espaces, `strip_edges`) |
+| 4 | Forme de la page | 1 seule entrée ; clés exactes `description, mod_id, mod_name, mod_version, order, title` ; valeurs `title="Page Man"`, `order=50` (int), `description="Description du manifeste"`, `mod_name="Page Man"`, `mod_version="2.1.0"`, `mod_id="pageman"` |
+| 5 | Copies | muter le dictionnaire/tableau renvoyé par `get_mod_pages()` (titre, ordre, clé ajoutée, entrée ajoutée) ne change pas l'état interne ; `_get_mod_page("inconnu")` → `{}` |
+| 6 | Page interne / builder | `_get_mod_page("pageman")` contient `builder` (clés `builder, description, mod_id, order, title`), builder valide appelable → `Control` nommé `PagePerso` ; le builder est absent des copies publiques |
+| 7 | Appels rejetés | `register_mod_page("inconnu", …)` faux + WARN « mod inconnu ou non chargé » ; `register_mod_page("", …)` et `register_mod_page("   ", …)` faux + WARN « identifiant de mod vide » ; `register_mod_page("pageman", "X", Callable())` faux + WARN « builder invalide » ; état inchangé (1 page, titre « Page Man »), aucun signal émis |
+| 8 | Options et remplacement | `register_mod_page("pageman", "  Page Perso  ", …, {"order": "7.5", "description": "Desc perso", "inconnu": 1})` → `true`, titre épuré « Page Perso », `order=7.5`, description « Desc perso », toujours une seule entrée (remplacement, pas de doublon), WARN « 'order' fourni en chaîne ('7.5') converti en nombre », option inconnue ignorée silencieusement |
+| 9 | Options invalides | `{"order": "abc", "description": 42}` → `true`, titre « Bad options », `order=50` (défaut) + WARN « 'order' doit être un nombre (reçu String) — 50 utilisé », description repliée sur celle du manifeste + WARN « 'description' doit être une chaîne (reçue int) — description du manifeste utilisée » |
+| 10 | Tri | ordre croissant sur `order` puis titre insensible à la casse puis `mod_id` : pageman(`order=5`, « Page Man ») avant zpage(`order=50`, « Zed ») ; zpage(`order=5`, « Alpha ») avant pageman(`order=5`, « Page Man ») ; égalité order+titre → `pageman` avant `zpage` |
+| 11 | Signal `mod_pages_changed` | compteur connecté depuis `pageman._ready()` : exactement 1 émission par enregistrement accepté et par retrait réussi (10 au total sur le scénario), aucune pour les appels rejetés (unknown, id vide, builder invalide, retrait d'un mod sans page) |
+| 12 | Désenregistrement | `unregister_mod_page("pageman")` → `true` puis `false` ; `has_mod_page("pageman")` faux ; `get_mod_pages()` ne contient plus que zpage puis devient vide après retrait de zpage ; `unregister_mod_page("inconnu")` faux ; `get_mod_count()` reste 2, `get_mods()` = `pageman, zpage`, toujours pas d'entrée `mods` |
+| 13 | Journal — INFO | 8 lignes `Mod '<id>' : page de réglages '<titre>' enregistrée pour le menu Mods` (pageman « Page Man » ×3, « Page Perso » ×1, « Bad options » ×1, « Alpha » ×1 ; zpage « Zed » ×1, « Alpha » ×1) et 2 lignes `Mod '<id>' : page de réglages retirée du menu Mods` (pageman, zpage) |
+| 14 | Journal — WARN / ERROR | 7 WARN exactement (mod inconnu ×1, id vide ×2, builder invalide ×1, order chaîne ×1, order invalide ×1, description invalide ×1) ; 0 ERROR ; aucun message sur stderr |
+| 15 | Menu absent | `Autoload Menu introuvable : bouton Mods natif non installé` (INFO) présent exactement une fois, avant le résumé, dans stdout comme dans le journal ; aucune ligne `[TLD Vibe-Loader]` après `2 mod(s) chargé(s) sur 2 dossier(s)` |
+| 16 | Parité stdout / journal | suite exacte des messages INFO/WARN identique entre stdout et journal (y compris les logs émis pendant les `_ready()` des mods), format `[HH:MM:SS] [NIVEAU] message` respecté, ordre stdout complet vérifié, code de sortie 0 |
+
+Total du scénario E : **74 vérifications** (dont le format du journal) + **1 nouvelle vérification en scénario A** (ligne INFO d'absence de Menu unique avant le résumé) = **+75 vérifications** par rapport à la suite 0.1.0 (143 → 218).
+
+Mises à jour des attentes existantes pour 0.2.0 (scénarios A–D) :
+
+- **Scénario A** : marqueur de séquence et bannière du journal `TLD Vibe-Loader 0.1.0` → `TLD Vibe-Loader 0.2.0` (2 assertions).
+- **Scénario A** : nouvelle vérification de la ligne INFO `Autoload Menu introuvable : bouton Mods natif non installé` (une seule occurrence, avant le résumé) — le journal et stdout la contiennent désormais dans tous les scénarios.
+- **Scénarios A–D** : tout le reste est inchangé et passe (parité stdout/journal, format du journal, dernier message loader = résumé, comptes ERROR/WARN du scénario A : 6 ERROR / 9 WARN) ; aucune assertion n'a été relâchée.
+
 ## 4. Ordre d'exécution observé (précis)
 
 Trace stdout du scénario A, dans cet ordre exact :
@@ -132,7 +165,7 @@ Trace stdout du scénario A, dans cet ordre exact :
 2. `GameFirst._init`, `GameSecond._init` (instanciation des autoloads du jeu, dans l'ordre).
 3. `GameFirst._enter_tree`, `GameSecond._enter_tree` (tous les `_enter_tree` des autoloads sont émis avant le moindre `_ready` d'autoload).
 4. `_ready()` des entrées des mods, dans l'ordre de chargement (`zbase`, `adep`, `pckmod`, `pckoverride1`, `pckoverride2`), chacun sous `/root/ModLoader/Mod_<id>`.
-5. `ModLoader._ready()` : ligne de résumé `8 mod(s) chargé(s) sur 16 dossier(s)`, fermeture du journal, émission de `mods_loaded` (le handler connecté dans `zbase._ready` s'exécute ici).
+5. `ModLoader._ready()` : tentative d'installation de la page native « Mods » dans `/root/Menu` (en 0.2.0 ; le projet mock n'a pas de Menu, donc ligne INFO `Autoload Menu introuvable : bouton Mods natif non installé`), ligne de résumé `8 mod(s) chargé(s) sur 16 dossier(s)`, fermeture du journal, émission de `mods_loaded` (le handler connecté dans `zbase._ready` s'exécute ici).
 6. `GameFirst._ready`, `GameSecond._ready`.
 7. `_ready()` de la scène principale, puis `get_tree().quit(0)`.
 
@@ -162,13 +195,14 @@ Conséquences vérifiées :
 
 ```text
 [15:52:33] [INFO] ============================================================
-[15:52:33] [INFO] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[15:52:33] [INFO] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
 [15:52:33] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLDLoaderUnit/mods
 [15:52:33] [INFO] Date : 2026-12-28 15:52:33
 [15:52:33] [INFO] ============================================================
 ```
 
 - Console : préfixe `[TLD Vibe-Loader] ` ; INFO/WARN sur stdout (`print`), ERROR sur stderr (`printerr`). Parité vérifiée : la suite exacte des messages INFO/WARN du journal est identique à celle de stdout, et le nombre de lignes ERROR du journal est égal au nombre de lignes `[TLD Vibe-Loader]` sur stderr (6 en scénario A).
+- En 0.2.0, dans le projet mock (pas de `/root/Menu`), chaque boot émet en INFO `Autoload Menu introuvable : bouton Mods natif non installé` juste avant la ligne de résumé ; elle est vérifiée présente exactement une fois, avant le résumé, dans stdout et dans le journal.
 - Un `log()` tardif (après `_ready()`, journal refermé) rouvre le fichier en ajout ; un `log()` émis depuis un `_ready()` d'entrée de mod (avant `ModLoader._ready()`) atterrit bien dans le journal.
 - Tout ce qui explique un échec est dans le journal seul : dossier analysé, mod trouvé (nom, version, load_order, dépendances, entrée), raison de chaque rejet (manifeste manquant/invalide/non-objet, désactivé, dépendance introuvable/désactivée/en échec/cycle, PCK introuvable/invalide/échec de montage, entrée introuvable/invalide/non-GDScript/non instanciable/non-Node), ordre résolu, chaque montage PCK avec son résultat, chaque entrée chargée, résumé final.
 
@@ -208,6 +242,7 @@ Autres points :
 4. Les dépendances ne sont pas versionnées (`dependencies` = ids uniquement, pas de contraintes de version).
 5. Un mod dont le manifeste est illisible n'a pas d'id exploitable au-delà de son nom de dossier ; ses dépendants sont diagnostiqués via ce nom de dossier.
 6. `get_mods()` / `get_mod()` ne reflètent que les mods chargés avec succès (pas de liste des mods découverts ou en échec dans l'API ; le journal contient ces informations).
+7. La page native « Mods » (`ModsPage`, installation dans `/root/Menu`, rendu et navigation) n'est **pas** couverte par cette suite : le projet mock n'a pas d'autoload Menu. Le harnais couvre uniquement l'API et le registre des pages de réglages (`register_mod_page`, `unregister_mod_page`, `has_mod_page`, `get_mod_pages`, `_get_mod_page`, signal `mod_pages_changed`, constantes). La page elle-même relève du rapport de test en jeu `docs/mods-menu-test.md`.
 
 ## 9. Nettoyage
 

@@ -1,0 +1,97 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 21:56:25
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Entrée ignorée dans user://mods : 'grip_menu.zip' n'est pas un dossier
+[TLD Vibe-Loader] Analyse de 3 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'grip_menu' trouvé : 'Grip Menu' v1.1.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'mods_menu_test' trouvé : 'Mods Menu Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : grip_menu, attach_everything, mods_menu_test
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[TLD Vibe-Loader] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[TLD Vibe-Loader] Mod 'grip_menu' (Grip Menu v1.1.0) chargé [1/3]
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/3]
+[TLD Vibe-Loader] Mod 'mods_menu_test' : entrée 'main.gd' chargée (nœud 'Mod_mods_menu_test')
+[TLD Vibe-Loader] Mod 'mods_menu_test' (Mods Menu Test v1.0.0) chargé [3/3]
+[TLD Vibe-Loader] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[TLD Vibe-Loader] 3 mod(s) chargé(s) sur 3 dossier(s)
+[TLD Vibe-Loader] Mod 'grip_menu' : page de réglages 'Grip & surfaces' enregistrée pour le menu Mods
+[mods_test] INFO BOOT engine=4.8-stable (official) display=headless scene=TldWorld ModLoader=true
+[mods_test] PASS boot scene TldWorld + autoloads Menu/Settings/ModLoader
+[mods_test] INFO MODE FULL (grip_menu charge=true, display=headless)
+[mods_test] INFO captures d'ecran ignorees (mode headless)
+[mods_test] PASS api.version ModLoader.LOADER_VERSION == 0.2.0
+[mods_test] PASS api.consts MODS_MENU_ID 'mods', MODS_MENU_TITLE 'Mods', MODS_MENU_ORDER 20, signal mod_pages_changed
+[mods_test] PASS a1 get_mods(): 3 mods grip_menu, attach_everything, mods_menu_test
+[mods_test] PASS a2 versions: Grip Menu v1.1.0, attach_everything present, Mods Menu Test v1.0.0
+[mods_test] PASS a3 aucun mod d'id 'mods' dans get_mods() ni get_mod('mods')
+[mods_test] PASS a4 get_mod_count() == 3 (nombre de vrais mods, hors page native)
+[mods_test] PASS a5 get_mod_pages() initial: exactement 1 page, mod_id 'grip_menu', has_mod_page('grip_menu')
+[mods_test] PASS a6 page grip_menu: titre 'Grip & surfaces', order 15, Grip Menu v1.1.0, description non vide, cles completes
+[mods_test] PASS b1 Menu._entry('mods'): non vide, order 20, menus 3, page Callable valide
+[mods_test] PASS b2 Menu._entry('grip') vide (grip n'est plus un bouton racine)
+[mods_test] PASS c1 Menu.open() en jeu: ouvert, layout present et visible
+[mods_test] PASS c2 nav en jeu: Button 'mods' texte 'Mods', aucun Button 'grip'
+[mods_test] PASS c3 pression nav 'mods' -> current_page 'mods' et Menu.get_page('mods') existante
+[mods_test] PASS c4 racine de page: VBoxContainer nommee ModsPage
+[mods_test] PASS c5 structure: ModsListView visible > ModListScroll (ScrollContainer) > ModList (VBox); ModPageView cachee
+[mods_test] PASS c6 ModsIntro visible (au moins une page enregistree)
+[mods_test] PASS c7 ModsCount == '1 mod(s) avec réglages sur 3 chargé(s)'
+[mods_test] PASS c8 Entry_grip_menu: Button texte 'Grip & surfaces'
+[mods_test] PASS c9 EntryInfo_grip_menu contient 'Grip Menu v1.1.0' et la description
+[mods_test] PASS c10 ModList: un seul bouton d'entree (Entry_grip_menu), pas de ModsEmpty
+[mods_test] PASS d1 page Grip ouverte: ModPageView visible, ModsListView cachee
+[mods_test] PASS d2 ModPageTitle == 'Grip & surfaces' et BackButton present (texte avec 'Retour')
+[mods_test] PASS d3 ModPageHost (VBox) contient un unique enfant GripPage
+[mods_test] PASS d4 GripPage/Tabs: TabContainer a 3 onglets
+[mods_test] PASS d5 ligne grip_surf_sand_grip presente avec HSlider (row.input.get_child(0))
+[mods_test] PASS d6 slider sand/grip = 0.85 -> Settings == 0.85 et VehicleSurfaces.info('sand').grip == 0.85
+[mods_test] PASS d7 Settings.reset('grip/surf/sand/grip') -> Settings == 0.36 et info('sand').grip == 0.36
+[mods_test] PASS d8 current_page reste 'mods' sur la page Grip
+[mods_test] PASS e1 Back -> ModsListView visible, ModPageView cachee
+[mods_test] PASS e2 ModPageHost vide apres Back
+[mods_test] PASS e3 Entry_grip_menu present apres retour liste
+[mods_test] PASS e4 nouvelle ouverture -> nouvelle instance GripPage construite
+[mods_test] PASS e5 Back (2e) -> retour liste
+[mods_test] PASS f1 has_mod_page('mods_menu_test') == false avant enregistrement
+[TLD Vibe-Loader] Mod 'inconnu_xyz' : register_mod_page() refusé — mod inconnu ou non chargé
+[mods_test] PASS f2 register_mod_page id inconnu ('inconnu_xyz') refuse, pages inchangees
+[TLD Vibe-Loader] Mod 'mods_menu_test' : register_mod_page() refusé — builder invalide
+[mods_test] PASS f3 register_mod_page avec Callable() vide refuse, pages inchangees
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages 'Réglages de test' enregistrée pour le menu Mods
+[mods_test] PASS f4 register_mod_page('mods_menu_test', 'Réglages de test', order 90) -> true, has_mod_page true
+[mods_test] PASS f5 signal mod_pages_changed emis a l'enregistrement
+[mods_test] PASS f6 get_mod_pages(): 2 pages triees (grip order 15 puis test order 90), champs complets
+[mods_test] PASS f7 get_mod_pages() renvoie des copies (muter le resultat ne change pas l'etat)
+[mods_test] PASS f8 liste mise a jour: Entry_mods_menu_test 'Réglages de test', info 'Mods Menu Test v1.0.0' + description, ordre grip puis test, ModsCount 2/3, sans ModsEmpty
+[mods_test] PASS f9 page de test ouverte: ModPageView visible, titre 'Réglages de test', TestPage/TestPageLabel 'PAGE_TEST_OK'
+[mods_test] PASS f10 Back depuis page de test -> liste visible, ModPageHost vide
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages retirée du menu Mods
+[mods_test] PASS f11 unregister: 1er appel true, 2e false, has_mod_page false, get_mod_pages().size() == 1
+[mods_test] PASS f12 signal mod_pages_changed emis au desenregistrement
+[mods_test] PASS f13 liste apres desenregistrement: plus de Entry_mods_menu_test, Entry_grip_menu present, ModsCount 1/3, ModsIntro visible
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages 'Réglages de test' enregistrée pour le menu Mods
+[mods_test] PASS f14 re-enregistrement: true, signal emis, Entry_mods_menu_test de retour
+[mods_test] PASS f15 page de test rouverte (TestPageLabel present) avant desenregistrement a chaud
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages retirée du menu Mods
+[mods_test] PASS f16 desenregistrement pendant que sa page est ouverte -> retour auto a la liste (liste visible, page cachee, host vide, entree retiree, current_page 'mods')
+[mods_test] PASS f17 etat final des pages: 1 seule page (grip_menu)
+[mods_test] PASS f18 signal mod_pages_changed: au moins 4 emissions cumulees
+[mods_test] PASS g1 Menu.open_main_menu(): ouvert, mode menu principal, layout visible
+[mods_test] PASS g2 nav menu principal: Button 'mods' texte 'Mods', 'settings' et 'start' presents, pas de 'grip'
+[mods_test] PASS g3 nav 'mods' en mode menu principal -> current_page 'mods', page ModsPage, Entry_grip_menu presente
+[mods_test] PASS g4 Menu.close(false) apres menu principal: ferme, _main remis a false, layout cache, arbre non en pause
+[mods_test] PASS g5 reouverture en jeu: nav 'mods' presente, pas de bouton 'start' (_main bien false)
+[mods_test] PASS h1 mod_loader.log contient 'TLD Vibe-Loader 0.2.0'
+[mods_test] PASS h2 mod_loader.log contient 'page native'
+[mods_test] PASS h3 mod_loader.log contient "Mod 'grip_menu'"
+[mods_test] PASS h4 mod_loader.log sans ligne "Mod 'mods'" (page native hors mods)
+[mods_test] RESULT: 61/61 PASS, 0 FAIL
+[mods_test] DONE

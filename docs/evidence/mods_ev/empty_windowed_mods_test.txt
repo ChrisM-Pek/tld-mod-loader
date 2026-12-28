@@ -1,0 +1,30 @@
+INFO BOOT engine=4.8-stable (official) display=Windows scene=TldWorld ModLoader=true
+PASS boot scene TldWorld + autoloads Menu/Settings/ModLoader
+INFO MODE EMPTY (grip_menu charge=false, display=Windows)
+INFO ecran de chargement du jeu disparu=true
+PASS api.version ModLoader.LOADER_VERSION == 0.2.0
+PASS api.consts MODS_MENU_ID 'mods', MODS_MENU_TITLE 'Mods', MODS_MENU_ORDER 20, signal mod_pages_changed
+PASS m1 get_mods(): seul mods_menu_test (Mods Menu Test v1.0.0)
+PASS m2 aucun mod 'mods'; get_mod_count() == 1
+PASS m3 get_mod_pages() vide; has_mod_page(grip_menu) et has_mod_page(mods_menu_test) faux
+PASS m4 Menu._entry('mods') valide (order 20, menus 3, page Callable) et _entry('grip') vide
+PASS m5 Menu.open() en jeu: ouvert, layout visible, nav 'mods' texte 'Mods', pas de 'grip'
+PASS m6 nav 'mods' -> current_page 'mods', page VBox ModsPage
+PASS m7 structure: ModsListView visible > ModListScroll (ScrollContainer) > ModList (VBox); ModPageView cachee
+PASS m8 ModsEmpty present, texte commence par 'Aucun mod avec des réglages'
+PASS m9 ModsIntro cachee, ModsCount == '0 mod(s) avec réglages sur 1 chargé(s)'
+PASS m10 ModList sans bouton d'entree
+PASS i1 capture mods_ev_empty.png (fichier > 10 Ko, non noire)
+PASS m11 register_mod_page -> true, signal emis, 1 page (test: order 90, Mods Menu Test v1.0.0, description)
+PASS m12 liste: Entry_mods_menu_test 'Réglages de test' + info, ModsEmpty disparue, ModsIntro visible, ModsCount 1/1
+PASS m13 page de test ouverte: ModPageView visible, titre 'Réglages de test', TestPage/TestPageLabel 'PAGE_TEST_OK'
+PASS i2 capture mods_ev_test.png (fichier > 10 Ko, non noire)
+PASS m14 Back -> liste visible, ModPageHost vide
+PASS m15 unregister: true, signal emis, 2e appel false, has false, get_mod_pages() vide
+PASS m16 retour etat vide: ModsEmpty de retour, plus d'entree, ModsIntro cachee, ModsCount 0/1
+PASS m17 Menu.close(false): ferme, arbre non en pause
+PASS m18 menu principal: nav 'mods' -> page ModsPage en etat vide (ModsEmpty)
+PASS m19 close(false) apres menu principal: ferme, _main false, layout cache
+PASS m20 mod_loader.log: 0.2.0 + Mod 'mods_menu_test' + 'page native', sans Mod 'mods' ni Mod 'grip_menu'
+RESULT: 25/25 PASS, 0 FAIL
+DONE

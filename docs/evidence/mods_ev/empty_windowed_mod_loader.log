@@ -1,0 +1,15 @@
+[21:57:44] [INFO] ============================================================
+[21:57:44] [INFO] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
+[21:57:44] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[21:57:44] [INFO] Date : 2026-12-28 21:57:44
+[21:57:44] [INFO] ============================================================
+[21:57:44] [INFO] Entrée ignorée dans user://mods : 'grip_menu.zip' n'est pas un dossier
+[21:57:44] [INFO] Analyse de 1 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[21:57:44] [INFO] Mod 'mods_menu_test' trouvé : 'Mods Menu Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[21:57:44] [INFO] Ordre de chargement résolu : mods_menu_test
+[21:57:44] [INFO] Mod 'mods_menu_test' : entrée 'main.gd' chargée (nœud 'Mod_mods_menu_test')
+[21:57:44] [INFO] Mod 'mods_menu_test' (Mods Menu Test v1.0.0) chargé [1/1]
+[21:57:45] [INFO] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[21:57:45] [INFO] 1 mod(s) chargé(s) sur 1 dossier(s)
+[21:57:55] [INFO] Mod 'mods_menu_test' : page de réglages 'Réglages de test' enregistrée pour le menu Mods
+[21:57:57] [INFO] Mod 'mods_menu_test' : page de réglages retirée du menu Mods

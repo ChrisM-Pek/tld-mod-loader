@@ -1,0 +1,48 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4080
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.2.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 21:57:44
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Entrée ignorée dans user://mods : 'grip_menu.zip' n'est pas un dossier
+[TLD Vibe-Loader] Analyse de 1 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'mods_menu_test' trouvé : 'Mods Menu Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : mods_menu_test
+[TLD Vibe-Loader] Mod 'mods_menu_test' : entrée 'main.gd' chargée (nœud 'Mod_mods_menu_test')
+[TLD Vibe-Loader] Mod 'mods_menu_test' (Mods Menu Test v1.0.0) chargé [1/1]
+[TLD Vibe-Loader] Menu du jeu : page native « Mods » ajoutée (id 'mods', ordre 20, menu principal + pause)
+[TLD Vibe-Loader] 1 mod(s) chargé(s) sur 1 dossier(s)
+[mods_test] INFO BOOT engine=4.8-stable (official) display=Windows scene=TldWorld ModLoader=true
+[mods_test] PASS boot scene TldWorld + autoloads Menu/Settings/ModLoader
+[mods_test] INFO MODE EMPTY (grip_menu charge=false, display=Windows)
+[mods_test] INFO ecran de chargement du jeu disparu=true
+[mods_test] PASS api.version ModLoader.LOADER_VERSION == 0.2.0
+[mods_test] PASS api.consts MODS_MENU_ID 'mods', MODS_MENU_TITLE 'Mods', MODS_MENU_ORDER 20, signal mod_pages_changed
+[mods_test] PASS m1 get_mods(): seul mods_menu_test (Mods Menu Test v1.0.0)
+[mods_test] PASS m2 aucun mod 'mods'; get_mod_count() == 1
+[mods_test] PASS m3 get_mod_pages() vide; has_mod_page(grip_menu) et has_mod_page(mods_menu_test) faux
+[mods_test] PASS m4 Menu._entry('mods') valide (order 20, menus 3, page Callable) et _entry('grip') vide
+[mods_test] PASS m5 Menu.open() en jeu: ouvert, layout visible, nav 'mods' texte 'Mods', pas de 'grip'
+[mods_test] PASS m6 nav 'mods' -> current_page 'mods', page VBox ModsPage
+[mods_test] PASS m7 structure: ModsListView visible > ModListScroll (ScrollContainer) > ModList (VBox); ModPageView cachee
+[mods_test] PASS m8 ModsEmpty present, texte commence par 'Aucun mod avec des réglages'
+[mods_test] PASS m9 ModsIntro cachee, ModsCount == '0 mod(s) avec réglages sur 1 chargé(s)'
+[mods_test] PASS m10 ModList sans bouton d'entree
+[mods_test] PASS i1 capture mods_ev_empty.png (fichier > 10 Ko, non noire)
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages 'Réglages de test' enregistrée pour le menu Mods
+[mods_test] PASS m11 register_mod_page -> true, signal emis, 1 page (test: order 90, Mods Menu Test v1.0.0, description)
+[mods_test] PASS m12 liste: Entry_mods_menu_test 'Réglages de test' + info, ModsEmpty disparue, ModsIntro visible, ModsCount 1/1
+[mods_test] PASS m13 page de test ouverte: ModPageView visible, titre 'Réglages de test', TestPage/TestPageLabel 'PAGE_TEST_OK'
+[mods_test] PASS i2 capture mods_ev_test.png (fichier > 10 Ko, non noire)
+[mods_test] PASS m14 Back -> liste visible, ModPageHost vide
+[TLD Vibe-Loader] Mod 'mods_menu_test' : page de réglages retirée du menu Mods
+[mods_test] PASS m15 unregister: true, signal emis, 2e appel false, has false, get_mod_pages() vide
+[mods_test] PASS m16 retour etat vide: ModsEmpty de retour, plus d'entree, ModsIntro cachee, ModsCount 0/1
+[mods_test] PASS m17 Menu.close(false): ferme, arbre non en pause
+[mods_test] PASS m18 menu principal: nav 'mods' -> page ModsPage en etat vide (ModsEmpty)
+[mods_test] PASS m19 close(false) apres menu principal: ferme, _main false, layout cache
+[mods_test] PASS m20 mod_loader.log: 0.2.0 + Mod 'mods_menu_test' + 'page native', sans Mod 'mods' ni Mod 'grip_menu'
+[mods_test] RESULT: 25/25 PASS, 0 FAIL
+[mods_test] DONE

@@ -1,11 +1,11 @@
 # TLD Vibe-Loader — mod loader pour The Long Drive (version Godot 4.8)
 
 **TLD Vibe-Loader** est un chargeur de mods au démarrage pour *The Long Drive* (Godot 4.8.stable,
-PCK embarqué dans l'exécutable). Version **0.1.0**.
+PCK embarqué dans l'exécutable). Version **0.2.0**.
 
 > Dépôt GitHub : [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release
-> [v0.1.0](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.1.0) : archive
-> `TLD-Vibe-Loader-v0.1.0.zip`, exécutable `TLD-Vibe-Loader-Manager.exe` et `SHA256SUMS.txt`.
+> [v0.2.0](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.0) : archive
+> `TLD-Vibe-Loader-v0.2.0.zip`, exécutable `TLD-Vibe-Loader-Manager.exe` et `SHA256SUMS.txt`.
 
 Il s'installe **100 % côté utilisateur**, dans le dossier de données du jeu `%APPDATA%\TLD`
 (`user://`) : le dossier Steam du jeu n'est **jamais modifié**, aucune sauvegarde ni aucun réglage
@@ -15,8 +15,16 @@ du jeu n'est touché. Toute l'installation tient dans un fichier de configuratio
 - Mods **GDScript pur** : un dossier avec `mod.json` + `main.gd`, sans PCK.
 - Mods **PCK** : surcharge de fichiers du jeu (scripts, données, ressources) avec
   `ProjectSettings.load_resource_pack`, montés **avant** que le jeu ne charge ses propres autoloads.
-- **Mod fourni** : `attach_everything` (PCK) rend tous les objets attachables — voir
-  [Mod fourni — attach_everything](#mod-fourni--attach_everything).
+- **Menu « Mods » natif** : le loader ajoute lui-même un bouton **Mods** au menu du jeu (menu principal
+  et menu pause) qui ouvre la liste des mods fournissant des réglages (ex. Grip Menu) et leurs pages.
+  Ce n'est pas un mod : il n'apparaît pas dans la liste des mods (`get_mods()`). Un mod enregistre sa
+  page avec `ModLoader.register_mod_page(...)` — voir [Écrire un mod](#écrire-un-mod) et
+  `docs\mods-menu.md`.
+- **Mods fournis** : `attach_everything` (PCK) rend tous les objets attachables — voir
+  [Mod fourni — attach_everything](#mod-fourni--attach_everything) ; `grip_menu` (GDScript + PCK)
+  fournit la page « Grip & surfaces » (grip des surfaces, sable, véhicules, pneus), accessible par le
+  bouton **Mods** du menu principal ou du menu pause — voir
+  [Mod fourni — Grip Menu](#mod-fourni--grip-menu-grip_menu).
 - Journalisation claire dans `%APPDATA%\TLD\logs\mod_loader.log` et `godot.log`.
 - **Gestionnaire graphique (Rust)** : *TLD Vibe-Loader Manager* (`dist\TLD-Vibe-Loader-Manager.exe`),
   application Windows native pour activer/désactiver les mods, régler leur ordre de chargement,
@@ -35,10 +43,11 @@ du jeu n'est touché. Toute l'installation tient dans un fichier de configuratio
 7. [Écrire un mod](#écrire-un-mod)
 8. [Les mods d'exemple](#les-mods-dexemple)
 9. [Mod fourni — attach_everything](#mod-fourni--attach_everything)
-10. [Journaux et dépannage](#journaux-et-dépannage)
-11. [Limites connues et suite](#limites-connues-et-suite)
-12. [Sources, crédits et remerciements](#sources-crédits-et-remerciements)
-13. [Licence](#licence)
+10. [Mod fourni — Grip Menu (`grip_menu`)](#mod-fourni--grip-menu-grip_menu)
+11. [Journaux et dépannage](#journaux-et-dépannage)
+12. [Limites connues et suite](#limites-connues-et-suite)
+13. [Sources, crédits et remerciements](#sources-crédits-et-remerciements)
+14. [Licence](#licence)
 
 ---
 
@@ -80,9 +89,21 @@ du jeu n'est touché. Toute l'installation tient dans un fichier de configuratio
    Les PCK étant montés dès `ModLoader._init()`, un script `.gdc` fourni par un PCK (avec son
    `.gd.remap`) remplace celui du jeu **avant** que le jeu ne le charge : on peut donc surcharger
    aussi bien du contenu que des scripts, y compris des autoloads du jeu.
+5. **Page native « Mods » du menu du jeu.** À la fin de son `_ready()` — après le `_ready()` des
+   scripts d'entrée des mods, mais **avant** le `_ready()` des autoloads du jeu — ModLoader ajoute au
+   menu du jeu (autoload `Menu`, `/root/Menu`), s'il existe, une page native :
+   `Menu.add_page("mods", "Mods", builder, 20, BOTH)` (masque `IN_GAME | IN_MAIN` lu dans les
+   constantes du script du menu, `3` par défaut ; ordre `20`, juste après Réglages). Le bouton
+   **Mods** apparaît dans le menu principal et dans le menu pause ; il liste les mods qui y ont
+   enregistré une page de réglages via `ModLoader.register_mod_page(id, titre, builder, options)`
+   (ex. `grip_menu` → « Grip & surfaces »). La liste peut rester vide (message « Aucun mod avec des
+   réglages pour le moment. »). Dans un projet sans menu du jeu (`/root/Menu` absent), rien n'est
+   ajouté : une simple ligne INFO est journalisée. Le signal `mods_loaded` est émis **après** cette
+   installation.
 
 En résumé : `override.cfg` → `[autoload_prepend]` → `ModLoader` avant les autoloads du jeu →
-montage des PCK → scripts d'entrée des mods. **Aucun fichier du jeu n'est modifié.**
+montage des PCK → scripts d'entrée des mods → page native « Mods » ajoutée au menu du jeu.
+**Aucun fichier du jeu n'est modifié.**
 
 > **Cohabitation de `override.cfg` avec le jeu.** Le jeu utilise aussi ce fichier pour ses réglages de
 > projet (renderer / `rendering_method`, pilote graphique : `addons/alapok_core/settings.gd`, fonction
@@ -195,11 +216,13 @@ accidentelle.
 ## Gestionnaire graphique — TLD Vibe-Loader Manager
 
 **TLD Vibe-Loader Manager** est une application Windows native écrite en Rust (sources dans `manager\`,
-exécutable fourni dans l'archive de la release `v0.1.0` et son asset :
-`dist\TLD-Vibe-Loader-Manager.exe`). C'est le compagnon graphique de TLD Vibe-Loader : il travaille
-sur le dossier utilisateur `%APPDATA%\TLD` (ou sur celui passé en `--root`).
+version **0.2.0** ; exécutable fourni dans l'archive de la release `v0.2.0` et son asset :
+`dist\TLD-Vibe-Loader-Manager.exe` ; la release `v0.1.0` fournissait le gestionnaire 0.1.0). C'est le
+compagnon graphique de TLD Vibe-Loader : il travaille sur le dossier utilisateur `%APPDATA%\TLD` (ou
+sur celui passé en `--root`).
 
-L'exécutable est **autonome** : le loader (`mod_loader.gd`) et les trois mods d'exemple
+L'exécutable est **autonome** : le loader (`mod_loader.gd`, version 0.2.0 dans le gestionnaire 0.2.0)
+et les trois mods d'exemple
 (`hello_world`, `hello_menu`, `demo_override`) sont embarqués dans l'exe. Aucun `install.ps1` ni
 PowerShell n'est requis pour installer, réinstaller ou désinstaller le loader, ni pour installer les
 mods d'exemple ; l'exécutable peut être placé n'importe où.
@@ -220,9 +243,9 @@ Ce qu'il permet :
 - **Régler l'ordre de chargement** avec les boutons `[−]` / `[+]` (clé `load_order` du `mod.json`),
   et afficher l'**ordre effectif calculé** avec les **avertissements de dépendances** et le **statut**
   de chaque mod : `Chargé #N`, `Désactivé`, `Ignoré : raison`.
-- **État et installation du loader** : badge `Actif v0.1.0` ou bandeau orange « Loader inactif ».
+- **État et installation du loader** : badge `Actif v0.2.0` ou bandeau orange « Loader inactif ».
   - Loader inactif : bouton **« Installer le loader »** toujours disponible (loader embarqué) ;
-  - loader actif : ligne « Loader actif (embarqué v0.1.0). » avec les boutons **« Réinstaller le
+  - loader actif : ligne « Loader actif (embarqué v0.2.0). » avec les boutons **« Réinstaller le
     loader »** et **« Désinstaller le loader »** (retire la ligne `ModLoader` de `override.cfg`,
     supprime `mod_loader\`, conserve `mods\` et `logs\`) ;
   - rapport texte de l'opération dans le panneau « Sortie de la dernière installation ».
@@ -275,6 +298,13 @@ tld-mod-loader\
 │  │  ├─ src\addons\tld_items\tld_start_items.gd
 │  │  ├─ src\addons\tld_items\tld_attach.gd
 │  │  └─ src\addons\tld_items\tld_attachable.gd
+│  ├─ grip_menu\               # mod fourni : page « Grip & surfaces » du menu Mods (GDScript + PCK)
+│  │  ├─ mod.json
+│  │  ├─ main.gd
+│  │  ├─ mod.pck
+│  │  ├─ README.md
+│  │  ├─ src\addons\alapok_vehicle\vehicle_surfaces.gd
+│  │  └─ src\addons\alapok_vehicle\vehicle.gd
 │  ├─ hello_world\             # mod d'exemple en GDScript pur
 │  │  ├─ mod.json
 │  │  └─ main.gd
@@ -292,7 +322,8 @@ tld-mod-loader\
 │  └─ pck_packer.gd            # helper Godot (PCKPacker)
 ├─ docs\                       # documentation technique (voir Sources, crédits et remerciements)
 │  ├─ manager.md               # TLD Vibe-Loader Manager : interface, configuration, tests
-│  ├─ releases\                # notes de release (ex. v0.1.0)
+│  ├─ mods-menu.md             # menu « Mods » natif et pages de réglages des mods
+│  ├─ releases\                # notes de release (v0.1.0, v0.2.0)
 │  └─ ...
 ├─ CREDITS.md                  # sources, crédits et remerciements
 ├─ LICENSE                     # licence CC BY-NC-SA 4.0
@@ -300,9 +331,10 @@ tld-mod-loader\
 ```
 
 > **Sorties de build non versionnées** : `dist\` (dont `dist\TLD-Vibe-Loader-Manager.exe`, fourni
-> dans l'archive de la release `v0.1.0` et son asset) et `manager\target\` ne sont pas suivis par
-> git ; l'exécutable se reconstruit avec `manager\build.ps1` ou `cargo build --release --locked`
-> puis se copie dans `dist\`.
+> dans l'archive de la release v0.2.0 et son asset : gestionnaire 0.2.0 ; la release `v0.1.0`
+> fournissait le gestionnaire 0.1.0) et `manager\target\` ne sont pas suivis par git ; l'exécutable
+> se reconstruit avec `manager\build.ps1` ou `cargo build --release --locked` puis se copie dans
+> `dist\`.
 
 ### Le dossier utilisateur `%APPDATA%\TLD\` (= `user://`)
 
@@ -410,17 +442,69 @@ utilisez `call_deferred()` / `get_tree().process_frame`.
 | `_enter_tree()` | Quand le nœud entre dans l'arbre. | Oui | Les autoloads du jeu ne sont pas encore prêts. |
 | `_ready()` | **Avant** le `_ready()` des autoloads du jeu et avant la scène principale. | Oui | Moment recommandé pour utiliser l'API et écrire/lire des fichiers `user://`. |
 
+### Ajouter une page de réglages au menu Mods
+
+Un mod chargé peut enregistrer une page de réglages qui apparaîtra dans le bouton **Mods** du menu
+du jeu (menu principal et menu pause) :
+
+```gdscript
+ModLoader.register_mod_page("mon_mod", "Mon mod", Callable(self, "_build_page"), {
+	"order": 50,
+	"description": "Réglages de mon mod.",
+})
+
+func _build_page() -> Control:
+	var box := VBoxContainer.new()
+	# ... contrôles du jeu (SettingRow, etc.) ou contrôles Godot standard ...
+	return box
+```
+
+- Seuls les **mods chargés** peuvent enregistrer une page : `mod_id` est l'id du mod (nom de son
+  dossier, celui de `get_mods()` / `get_mod(id)`).
+- `builder` est appelé **sans argument** à chaque ouverture de la page et doit retourner un
+  `Control` ; le hub ajoute lui-même le titre de la page et le bouton **« ← Retour »**. S'il ne
+  retourne pas un `Control`, la page affiche « Ce mod n'a pas pu ouvrir sa page de réglages. » et une
+  ligne `WARN` est journalisée. Si le `Control` retourné définit `on_shown()`, cette méthode est
+  appelée à l'ouverture.
+- **Une seule page par mod** : un nouvel appel de `register_mod_page` pour le même id remplace la page
+  précédente (titre, description, ordre, builder).
+- `options` (facultatif) :
+  - `order` : nombre, défaut `50` — ordre d'affichage dans la liste (croissant) ; à ordre égal, tri
+    par titre (insensible à la casse) puis par `mod_id` ;
+  - `description` : chaîne, défaut la `description` du manifeste — affichée sous le titre dans la
+    liste et en infobulle.
+- `title` vide → `name` du manifeste (puis l'id à défaut).
+- La page est listée dans la page Mods ; un clic sur l'entrée ouvre la page **dans** la page Mods
+  (`Menu.current_page()` reste `"mods"`).
+- Un mod qui n'enregistre rien n'apparaît pas dans la liste ; la page native « Mods » n'est
+  elle-même jamais un mod.
+- Pour une page dynamique : `ModLoader.unregister_mod_page(mod_id)` retire la page et le signal
+  `ModLoader.mod_pages_changed` permet aux abonnés de réagir. L'enregistrement peut se faire dès le
+  `_ready()` du mod ou plus tard : la liste est rafraîchie à chaque émission de `mod_pages_changed`
+  et à chaque affichage de la page Mods.
+- L'API de registre fonctionne même sans `/root/Menu` (projets de test) : rien n'est affiché, mais
+  `register_mod_page` / `has_mod_page` / `get_mod_pages` restent utilisables.
+- Exemple complet dans le vrai jeu : `mods\grip_menu\main.gd` (`_register_page`).
+
+Documentation technique : `docs\mods-menu.md`.
+
 ### API du singleton `ModLoader`
 
 | Membre | Rôle |
 |---|---|
-| `ModLoader.LOADER_VERSION` | Version du loader (`"0.1.0"`). |
+| `ModLoader.LOADER_VERSION` | Version du loader (`"0.2.0"`). |
+| `ModLoader.MODS_MENU_ID`, `MODS_MENU_TITLE`, `MODS_MENU_ORDER` | Id (`"mods"`), titre (`"Mods"`) et ordre (`20`) de la page native ajoutée au menu du jeu (menu principal et pause). |
 | `ModLoader.log(message: String, level: String = "INFO")` | Écrit une ligne dans `user://logs/mod_loader.log` (format `[HH:MM:SS] [NIVEAU] message`) et l'affiche sur la console (`[TLD Vibe-Loader] ...`). Niveaux : `"INFO"`, `"WARN"`, `"ERROR"`. |
 | `ModLoader.get_mods() -> Array` | Liste (copie) des fiches des mods chargés, dans l'ordre de chargement. |
 | `ModLoader.get_mod(id: String) -> Dictionary` | Fiche d'un mod chargé, ou `{}` s'il est absent. |
 | `ModLoader.is_mod_loaded(id: String) -> bool` | Vrai si le mod est chargé. |
 | `ModLoader.get_mod_count() -> int` | Nombre de mods chargés. |
-| `signal mods_loaded(mods: Array)` | Émis par `ModLoader` à la fin de son `_ready()`, une fois tous les mods chargés (et après le `_ready()` de leurs scripts d'entrée). |
+| `ModLoader.register_mod_page(mod_id: String, title: String, builder: Callable, options: Dictionary = {}) -> bool` | Enregistre (ou remplace) la page de réglages de `mod_id` (mod chargé) dans le menu Mods. `options` : `order` (nombre, défaut `50`) et `description` (chaîne, défaut : description du manifeste) ; `title` vide → nom du manifeste. `builder` est appelé sans argument et doit retourner un `Control`. Retourne `false` (avec `WARN`) si l'id est vide, le mod inconnu/non chargé ou le builder invalide. Émet `mod_pages_changed`. |
+| `ModLoader.unregister_mod_page(mod_id: String) -> bool` | Retire la page du mod ; `true` si elle existait (émet `mod_pages_changed`), `false` sinon. |
+| `ModLoader.has_mod_page(mod_id: String) -> bool` | Vrai si le mod a enregistré une page. |
+| `ModLoader.get_mod_pages() -> Array` | Copie de la liste des pages enregistrées, sans le builder : `mod_id`, `title`, `description`, `order`, `mod_name`, `mod_version` ; triée par `order` croissant, puis `title` (insensible à la casse), puis `mod_id`. |
+| `signal mods_loaded(mods: Array)` | Émis par `ModLoader` à la fin de son `_ready()`, une fois tous les mods chargés (et après le `_ready()` de leurs scripts d'entrée), **après** l'installation de la page native « Mods » dans le menu du jeu. |
+| `signal mod_pages_changed()` | Émis quand une page de réglages est enregistrée, remplacée ou retirée. |
 
 Champs d'une fiche de mod (retour de `get_mod`, argument de `mod_loaded`, éléments de `get_mods`) :
 
@@ -485,9 +569,10 @@ Détails complets (compilation GDRE, bytecode 4.8, remaps, limites) : `docs\pack
 
 Installés par `-WithExamples`, via le bouton « Installer les mods d'exemple » du gestionnaire
 (`--install-loader --with-examples` en ligne de commande), ou copiez leur dossier à la main dans
-`%APPDATA%\TLD\mods\`. Le mod fourni `attach_everything` n'est **pas** copié par `-WithExamples`
-ni par le bouton « Installer les mods d'exemple » : voir
-[Mod fourni — attach_everything](#mod-fourni--attach_everything).
+`%APPDATA%\TLD\mods\`. Les mods fournis `attach_everything` et `grip_menu` ne sont **pas** copiés
+par `-WithExamples` ni par le bouton « Installer les mods d'exemple » : voir
+[Mod fourni — attach_everything](#mod-fourni--attach_everything) et
+[Mod fourni — Grip Menu](#mod-fourni--grip-menu-grip_menu).
 
 ### `hello_world` — mod GDScript pur
 
@@ -632,13 +717,102 @@ Everywhere* de Kuri (aucun code Unity embarqué).
 
 ---
 
+## Mod fourni — Grip Menu (`grip_menu`)
+
+**Grip Menu** (`mods\grip_menu\`, version 1.1.0, `load_order: 15`) est un **mod GDScript + PCK**
+fourni avec le dépôt, mais **non installé par `-WithExamples`** : pour l'utiliser, copiez le dossier
+`mods\grip_menu\` à la main dans `%APPDATA%\TLD\mods\` (ou activez-le depuis le gestionnaire s'il
+est déjà copié). Il enregistre auprès du loader une page **« Grip & surfaces »** (réglages à chaud du
+comportement des surfaces et des véhicules, sans redémarrage), accessible par le bouton **Mods** du
+menu du jeu (menu principal ou menu pause).
+
+- **Ce qu'il fait** : le PCK `mod.pck` surcharge **deux** scripts du jeu (`.gdc` + `.gd.remap`) :
+  - `res://addons/alapok_vehicle/vehicle_surfaces.gd` : la table d'origine devient `const VANILLA`
+    (lecture seule) et une copie mutable `static var KINDS` est remplie au chargement par
+    `_static_init()` (`VANILLA.duplicate(true)`) ; `info()`, `at()`, `DEFAULT` et `LAYERS` sont
+    inchangés — la table des 12 surfaces est ainsi modifiable à chaud ;
+  - `res://addons/alapok_vehicle/vehicle.gd` : **13 constantes passent en `static var`** (mêmes
+    noms, mêmes valeurs) : `STAND_GAIN` 0.3, `STAND_GRIP` 0.9, `FIRM_GROUNDS` `["sand"]`,
+    `FIRM_FROM` 35 km/h, `FIRM_AT` 100 km/h, `FIRM_AGAIN` 0.3 s, `LOOSE_TAIL` 0.45, `LOOSE_SPRAY`
+    0.3, `TAIL_STEER` `(0.5, 0.9)`, `TAIL_GAS` `(0.3, 0.8)`, `TAIL_BUILD` 0.6 s, `TAIL_GONE`
+    0.25 s, `BURNOUT_K` 0.55. Aucune autre modification (`worn_loss` et `bare_loss` étaient déjà
+    des `static var`).
+- **La page** est enregistrée dans le menu **Mods** natif (loader 0.2.0+) par
+  `ModLoader.register_mod_page("grip_menu", "Grip & surfaces", builder, {order = 15, description = …})` :
+  elle est accessible par **Mods** → **« Grip & surfaces »** depuis le menu principal comme depuis le
+  menu pause (ordre 15 dans la liste). Avec un loader 0.1.0 (sans `register_mod_page`), le mod retombe
+  sur `Menu.add_page("grip", "Grip & surfaces", builder, 15, Menu.IN_GAME)`, une page directe du menu
+  pause. La page comporte **3 onglets** :
+  - **Surfaces** : sélecteur des 12 surfaces (Asphalte, Béton, Bois, Métal, Roche, Gravier, Terre,
+    Herbe, Sable, Boue, Neige, Glace ; Sable par défaut) et 5 réglages par surface — Grip (0–3),
+    Grip latéral (0–3), Grip en patinage (0–1), Résistance au roulement (0–0.3), Projection/spray
+    (0–1.5). Le grip est l'adhérence de la surface, le latéral son multiplicateur latéral, le
+    patinage la part du grip conservée en wheelspin, le roulement un frein moteur proportionnel à la
+    charge, et la projection (spray) la poussière/projection ainsi que le seuil de surface meuble
+    (à partir de 0.3) ;
+  - **Sable & dérive** : fermeté du sable (début 35 km/h, complète 100 km/h, redevient meuble après
+    0.3 s), grip à l'arrêt minimum (0.9), seuil de surface meuble (0.3), dérive au gaz : grip
+    latéral en dérive (0.45), braquage mini (0.5), gaz mini (0.3), montée (0.6 s), retour (0.25 s),
+    seuil de burnout (0.55) ;
+  - **Véhicules & pneus** : multiplicateurs pour tous les véhicules (Grip ×, Grip latéral ×, Frein à
+    main ×, Plancher de grip), modes `dig_in_sand` et `power_oversteer` (D'origine / Activé /
+    Désactivé), perte de grip pneu usé (0.3) et jante nue (0.6), bornées à 0–0.9 comme dans
+    Developer > Tyres et relayées vers les réglages du jeu `dev/tyre_worn_loss` /
+    `dev/tyre_bare_loss` (le nœud `Tyres` réécrit sinon `Vehicle.worn_loss` / `bare_loss`).
+- **Pied de page** : bouton **« Réinitialiser Grip »** (double clic de confirmation dans les 3 s) et
+  mention « Appliqué immédiatement · sauvegardé dans settings.cfg ».
+- **Réglages et persistance** : les **79 clés** (60 surfaces = 12 × 5, 11 sable & dérive, 8
+  véhicules) sont déclarées dans l'autoload `Settings` (`Settings.define(clé, défaut, {hidden = true,
+  page = "Grip", …})`) sous le préfixe `grip/` → section **`[grip]`** de
+  `%APPDATA%\TLD\settings.cfg` (ex. `surf/sand/grip=0.85`, `sand/firm_from=60.0`,
+  `car/grip_mult=1.5`, `car/dig_mode=2`). Défauts = valeurs d'origine du jeu ; les clés restées par
+  défaut ne sont pas écrites dans `settings.cfg` ; la réinitialisation passe par `Settings.reset`.
+  Les définitions sont `hidden` (aucun onglet parasite dans la page Réglages) ; les valeurs sont
+  réappliquées à chaque démarrage même sans ouvrir le menu.
+- **Mécanismes réglés** :
+  - le sable (`sand`) devient **ferme à vitesse** (interpolation linéaire de 35 à 100 km/h : le grip
+    rejoint 1.0 et le latéral revient de 1.2 à 1.0), sauf si `loose_t` > 0 (0.3 s remis à zéro par
+    un patinage `slip > 0.2`, un freinage fort, une roue bloquée ou une glissade latérale
+    > 1.5 m/s) ;
+  - la **dérive au gaz** (`power_oversteer`, propulsions) réduit la fermeté et multiplie le grip
+    latéral par `LOOSE_TAIL` sur les surfaces meubles (`spray` ≥ seuil) ;
+  - les **multiplicateurs par véhicule** s'appliquent aux valeurs d'origine mémorisées à la première
+    vue de chaque véhicule (méta `grip_menu_base`) : voiture 1.15 / 1.0 / 0.5, moto 1.6 / 2.5 / 0.5
+    avec plancher 0.62, chariot élévateur 1.7 / 1.8 ; le bus articulé garde son `side_k` de 0.5 sur
+    les roues arrière ; plancher appliqué en `max(base, plancher)` ; application immédiate à chaque
+    changement et re-balayage toutes les 0.25 s.
+- **Installation** : copiez `mods\grip_menu\` (`mod.json`, `main.gd`, `mod.pck`) dans
+  `%APPDATA%\TLD\mods\grip_menu\`, lancez le jeu, puis **Échap → Mods → « Grip & surfaces »** (ou,
+  depuis le menu principal : **Mods → « Grip & surfaces »** ; avec un loader 0.1.0 : **Échap →
+  « Grip & surfaces »** directement, page du menu pause).
+- **Compatibilité et limites** :
+  - la page dans le menu Mods demande **TLD Vibe-Loader 0.2.0** ou plus (`register_mod_page`) ; avec
+    un loader 0.1.0, repli automatique sur la page directe du menu pause (ordre 15) ;
+  - la surcharge de `vehicle.gd` et `vehicle_surfaces.gd` entre en conflit avec tout autre mod qui
+    surcharge ces scripts (selon l'ordre de chargement) ; compatible avec `attach_everything`
+    (scripts différents, `load_order: 20`) ;
+  - la surcharge PCK est calée sur la version de jeu `2026/12/25` : une mise à jour du jeu peut la
+    rendre obsolète ;
+  - réglages locaux, non synchronisés en multijoueur ;
+  - `dig_in_sand` n'agit que sur le visuel et le son (rotation de roue, poussière) ;
+  - si `mod.pck` est retiré, le mod se désactive proprement (message d'erreur dans
+    `mod_loader.log`, aucune page ajoutée).
+- **Documentation et tests** : `docs\grip-menu.md`, le `README.md` du mod, le rapport de test
+  `docs\grip-menu-test.md` (28/12/2026 : smoke 18/18, headless 72/72, persistance 16/16, fenêtré
+  75/75, sanity 2 mods sur 2) et les preuves dans `docs\evidence\grip_ev\` (27 fichiers, dont 3
+  captures 3440×1440 de la page). Ces tests portent sur la version **1.0.0** (page directe du menu
+  pause) : la 1.1.0 ne change que l'enregistrement de la page (menu Mods) et `mod.json` ; réglages,
+  interface et physique sont inchangés.
+
+---
+
 ## Journaux et dépannage
 
 ### Où regarder
 
 | Fichier | Contenu |
 |---|---|
-| `%APPDATA%\TLD\logs\mod_loader.log` | Journal de TLD Vibe-Loader et des mods (via `ModLoader.log`). **Réécrit à chaque démarrage du jeu.** Lignes `[HH:MM:SS] [NIVEAU] message` : bannière et version du loader, dossier des mods, analyse des dossiers, mods trouvés/désactivés/ignorés avec la raison, ordre de chargement résolu, PCK montés, entrées chargées, résumé final. |
+| `%APPDATA%\TLD\logs\mod_loader.log` | Journal de TLD Vibe-Loader et des mods (via `ModLoader.log`). **Réécrit à chaque démarrage du jeu.** Lignes `[HH:MM:SS] [NIVEAU] message` : bannière et version du loader, dossier des mods, analyse des dossiers, mods trouvés/désactivés/ignorés avec la raison, ordre de chargement résolu, PCK montés, entrées chargées, installation de la page native « Mods » dans le menu du jeu, pages de réglages enregistrées/retirées, résumé final. |
 | `%APPDATA%\TLD\logs\godot.log` | Journal du moteur Godot : sortie console (dont les `print()` des mods et les lignes `[TLD Vibe-Loader] ...`), erreurs de script, erreurs de chargement éventuelles du loader. |
 
 ### Questions fréquentes
@@ -685,9 +859,11 @@ C'est normal s'il n'y a aucun sous-dossier de mod valide dans `mods\`. Installez
 
 ## Limites connues et suite
 
-- **Pas de menu in-game** pour l'instant : activer/désactiver un mod se fait en éditant `mod.json`
-  (`enabled`) ou en déplaçant son dossier ; l'installation et la désinstallation passent par
-  `install.ps1`.
+- **Menu in-game limité aux réglages des mods** : le bouton **Mods** (menu principal et pause) liste
+  les pages de réglages enregistrées par les mods (ex. Grip Menu), mais n'active/désactive pas les
+  mods et ne change pas leur ordre de chargement : cela se fait en éditant `mod.json` (`enabled`,
+  `load_order`), avec le gestionnaire, ou en déplaçant le dossier du mod ; l'installation et la
+  désinstallation passent par `install.ps1` ou le gestionnaire.
 - **Surcharges de scènes et de ressources importées non automatisées** : `pack_mod.ps1` compile les
   scripts `.gd` en `.gdc` + `.gd.remap`, mais n'effectue aucune conversion pour les scènes
   (`.tscn`/`.scn` exportés), textures, shaders ou `.import` ; ils sont emballés tels quels. Les
@@ -766,6 +942,22 @@ Crédits détaillés (versions, licences et rôle exact de chaque composant) :
   `attach_everything` (passes v1.0.0, v1.1.0, v1.2.0, v1.3.0, v1.3.1–v1.3.3 et v1.3.4).
 - [docs/attach-everything-repro.md](docs/attach-everything-repro.md) — reproduction du bug de pose
   des objets attachés aux ouvrants (v1.3.0), non-reproduction du décollage à l'arrêt.
+- [docs/mods-menu.md](docs/mods-menu.md) — menu « Mods » natif et pages de réglages des mods
+  (loader 0.2.0) : page native ajoutée au menu du jeu, API `register_mod_page`,
+  `unregister_mod_page`, `has_mod_page`, `get_mod_pages`, signal `mod_pages_changed`, page
+  `ModsPage`, intégration Grip Menu 1.1.0, cycle de vie et limites.
+- [docs/mods-menu-test.md](docs/mods-menu-test.md) — rapport de test en jeu du menu Mods natif et
+  des pages de réglages (28/12/2026 : FULL headless 61/61, FULL fenêtré 64/64, EMPTY headless
+  23/23, EMPTY fenêtré 25/25 — 173/173 vérifications PASS ; sanity finale 2 mods sur 2).
+- [docs/grip-menu.md](docs/grip-menu.md) — mod fourni `grip_menu` : surcharge `vehicle_surfaces.gd`
+  et `vehicle.gd`, page « Grip & surfaces » du menu Mods, mécanique de la physique, 79 clés
+  (`[grip]` de `settings.cfg`), relais de l'usure des pneus (`dev/tyre_*`), garde-fou et limites.
+- [docs/grip-menu-test.md](docs/grip-menu-test.md) — rapport de test en jeu du mod `grip_menu`
+  (28/12/2026 : smoke 18/18, headless 72/72, persistance 16/16, fenêtré 75/75, sanity 2 mods/2 ;
+  tests de la version 1.0.0, page directe du menu pause — réglages inchangés en 1.1.0).
+- [docs/releases/v0.2.0.md](docs/releases/v0.2.0.md) — notes de la version 0.2.0 (menu Mods natif,
+  API `register_mod_page`, Grip Menu 1.1.0, Manager 0.2.0) ; [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md)
+  — notes de la release publiée v0.1.0.
 - [docs/evidence/](docs/evidence/) — captures et journaux du test d'intégration réel (capture du menu principal : [integration-windowed.png](docs/evidence/integration-windowed.png)).
 - [docs/evidence/manager-windowed.png](docs/evidence/manager-windowed.png) — capture du gestionnaire graphique TLD Vibe-Loader Manager.
 - [docs/evidence/attach_ev/](docs/evidence/attach_ev/) — preuves du test en jeu du mod
@@ -773,6 +965,13 @@ Crédits détaillés (versions, licences et rôle exact de chaque composant) :
   passe v1.0.0 à la racine, passes v1.1.0 dans `v11/`, v1.2.0 dans `v12/`, v1.3.0 dans `v13/`,
   v1.3.1–v1.3.3 dans `v133/`, v1.3.4 dans `v134/`, repro dans `repro/`, v1.4.0 rejetée (archive)
   dans `v140/`.
+- [docs/evidence/grip_ev/](docs/evidence/grip_ev/) — preuves du test en jeu du mod `grip_menu` :
+  sorties de test, journaux, 3 captures 3440×1440 de la page et vérification de nettoyage
+  (27 fichiers ; rapport : [docs/grip-menu-test.md](docs/grip-menu-test.md)).
+- [docs/evidence/mods_ev/](docs/evidence/mods_ev/) — preuves du test en jeu du menu Mods natif :
+  sorties des 4 runs (FULL headless/fenêtré, EMPTY headless/fenêtré), journaux, 5 captures 3440×1440,
+  sanity finale, restauration et hashes (`final_hashes.txt`, `state_after.txt`) — 32 fichiers ;
+  rapport : [docs/mods-menu-test.md](docs/mods-menu-test.md).
 
 ---
 

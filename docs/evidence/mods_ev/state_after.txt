@@ -1,0 +1,34 @@
+=== etat final de %APPDATA%\TLD apres tests mods_ev et sanity ===
+date: 2026-12-28T21:59:13+01:00
+TLD = C:\Users\Chris\AppData\Roaming\TLD
+
+== dossiers/fichiers dans mods ==
+d----- attach_everything
+d----- grip_menu
+-a---- grip_menu.zip (115822 octets, 8cc487375cde2036ee3fa73d9e52503d4960d3b711e2936e2a2bab150d440828)
+(mods_menu_test absent)
+
+== mod_loader ==
+-a---- 37616 mod_loader.gd (sha256 1fe493774ee4a3aee8f786a0522bab3aba45d19f2fdb8a7d6e37c7c872020dee)
+
+== settings.cfg / override.cfg ==
+settings.cfg  636 octets  sha256 40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc  (= backup, sans skip_main_menu, sans section [grip])
+override.cfg  65 octets   sha256 84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a  (= backup, [autoload_prepend] ModLoader)
+
+== saves ==
+20 fichiers, 20/20 identiques SHA-256 au manifeste backup (ecarts=0, manquants=0)
+
+== logs (etat final) ==
+2780  godot.log                          2026-12-28T21:58:34 (derniere execution: sanity)
+9439  godot2026-12-28T21.56.47.log        (rotation: full_windowed)
+8862  godot2026-12-28T21.57.24.log        (rotation: empty_headless)
+4677  godot2026-12-28T21.57.43.log        (rotation: empty_windowed)
+4543  godot2026-12-28T21.58.25.log        (rotation: final sanity)
+1791  mod_loader.log                     2026-12-28T21:58:30 (derniere execution: sanity, 2 mods charges, 0 erreur)
+(mods_test.txt absent, aucune capture mods_ev_*.png dans logs)
+
+== divers ==
+parked/ : absent (vide, supprime apres verification; aucun mod deplace)
+mods_menu_test dans mods : absent
+processus TheLongDrive : 0
+processus Manager : aucun

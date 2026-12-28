@@ -1,0 +1,69 @@
+INFO BOOT engine=4.8-stable (official) display=Windows scene=TldWorld ModLoader=true
+PASS boot scene TldWorld + autoloads Menu/Settings/ModLoader
+INFO MODE FULL (grip_menu charge=true, display=Windows)
+INFO ecran de chargement du jeu disparu=true
+PASS api.version ModLoader.LOADER_VERSION == 0.2.0
+PASS api.consts MODS_MENU_ID 'mods', MODS_MENU_TITLE 'Mods', MODS_MENU_ORDER 20, signal mod_pages_changed
+PASS a1 get_mods(): 3 mods grip_menu, attach_everything, mods_menu_test
+PASS a2 versions: Grip Menu v1.1.0, attach_everything present, Mods Menu Test v1.0.0
+PASS a3 aucun mod d'id 'mods' dans get_mods() ni get_mod('mods')
+PASS a4 get_mod_count() == 3 (nombre de vrais mods, hors page native)
+PASS a5 get_mod_pages() initial: exactement 1 page, mod_id 'grip_menu', has_mod_page('grip_menu')
+PASS a6 page grip_menu: titre 'Grip & surfaces', order 15, Grip Menu v1.1.0, description non vide, cles completes
+PASS b1 Menu._entry('mods'): non vide, order 20, menus 3, page Callable valide
+PASS b2 Menu._entry('grip') vide (grip n'est plus un bouton racine)
+PASS c1 Menu.open() en jeu: ouvert, layout present et visible
+PASS c2 nav en jeu: Button 'mods' texte 'Mods', aucun Button 'grip'
+PASS c3 pression nav 'mods' -> current_page 'mods' et Menu.get_page('mods') existante
+PASS c4 racine de page: VBoxContainer nommee ModsPage
+PASS c5 structure: ModsListView visible > ModListScroll (ScrollContainer) > ModList (VBox); ModPageView cachee
+PASS c6 ModsIntro visible (au moins une page enregistree)
+PASS c7 ModsCount == '1 mod(s) avec réglages sur 3 chargé(s)'
+PASS c8 Entry_grip_menu: Button texte 'Grip & surfaces'
+PASS c9 EntryInfo_grip_menu contient 'Grip Menu v1.1.0' et la description
+PASS c10 ModList: un seul bouton d'entree (Entry_grip_menu), pas de ModsEmpty
+PASS i1 capture mods_ev_list.png (fichier > 10 Ko, non noire)
+PASS d1 page Grip ouverte: ModPageView visible, ModsListView cachee
+PASS d2 ModPageTitle == 'Grip & surfaces' et BackButton present (texte avec 'Retour')
+PASS d3 ModPageHost (VBox) contient un unique enfant GripPage
+PASS d4 GripPage/Tabs: TabContainer a 3 onglets
+PASS d5 ligne grip_surf_sand_grip presente avec HSlider (row.input.get_child(0))
+PASS i2 capture mods_ev_grip.png (fichier > 10 Ko, non noire)
+PASS d6 slider sand/grip = 0.85 -> Settings == 0.85 et VehicleSurfaces.info('sand').grip == 0.85
+PASS d7 Settings.reset('grip/surf/sand/grip') -> Settings == 0.36 et info('sand').grip == 0.36
+PASS d8 current_page reste 'mods' sur la page Grip
+PASS e1 Back -> ModsListView visible, ModPageView cachee
+PASS e2 ModPageHost vide apres Back
+PASS e3 Entry_grip_menu present apres retour liste
+PASS e4 nouvelle ouverture -> nouvelle instance GripPage construite
+PASS e5 Back (2e) -> retour liste
+PASS f1 has_mod_page('mods_menu_test') == false avant enregistrement
+PASS f2 register_mod_page id inconnu ('inconnu_xyz') refuse, pages inchangees
+PASS f3 register_mod_page avec Callable() vide refuse, pages inchangees
+PASS f4 register_mod_page('mods_menu_test', 'Réglages de test', order 90) -> true, has_mod_page true
+PASS f5 signal mod_pages_changed emis a l'enregistrement
+PASS f6 get_mod_pages(): 2 pages triees (grip order 15 puis test order 90), champs complets
+PASS f7 get_mod_pages() renvoie des copies (muter le resultat ne change pas l'etat)
+PASS f8 liste mise a jour: Entry_mods_menu_test 'Réglages de test', info 'Mods Menu Test v1.0.0' + description, ordre grip puis test, ModsCount 2/3, sans ModsEmpty
+PASS f9 page de test ouverte: ModPageView visible, titre 'Réglages de test', TestPage/TestPageLabel 'PAGE_TEST_OK'
+PASS i3 capture mods_ev_test.png (fichier > 10 Ko, non noire)
+PASS f10 Back depuis page de test -> liste visible, ModPageHost vide
+PASS f11 unregister: 1er appel true, 2e false, has_mod_page false, get_mod_pages().size() == 1
+PASS f12 signal mod_pages_changed emis au desenregistrement
+PASS f13 liste apres desenregistrement: plus de Entry_mods_menu_test, Entry_grip_menu present, ModsCount 1/3, ModsIntro visible
+PASS f14 re-enregistrement: true, signal emis, Entry_mods_menu_test de retour
+PASS f15 page de test rouverte (TestPageLabel present) avant desenregistrement a chaud
+PASS f16 desenregistrement pendant que sa page est ouverte -> retour auto a la liste (liste visible, page cachee, host vide, entree retiree, current_page 'mods')
+PASS f17 etat final des pages: 1 seule page (grip_menu)
+PASS f18 signal mod_pages_changed: au moins 4 emissions cumulees
+PASS g1 Menu.open_main_menu(): ouvert, mode menu principal, layout visible
+PASS g2 nav menu principal: Button 'mods' texte 'Mods', 'settings' et 'start' presents, pas de 'grip'
+PASS g3 nav 'mods' en mode menu principal -> current_page 'mods', page ModsPage, Entry_grip_menu presente
+PASS g4 Menu.close(false) apres menu principal: ferme, _main remis a false, layout cache, arbre non en pause
+PASS g5 reouverture en jeu: nav 'mods' presente, pas de bouton 'start' (_main bien false)
+PASS h1 mod_loader.log contient 'TLD Vibe-Loader 0.2.0'
+PASS h2 mod_loader.log contient 'page native'
+PASS h3 mod_loader.log contient "Mod 'grip_menu'"
+PASS h4 mod_loader.log sans ligne "Mod 'mods'" (page native hors mods)
+RESULT: 64/64 PASS, 0 FAIL
+DONE

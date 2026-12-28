@@ -1,0 +1,60 @@
+=== hashes finaux - harnais mods_ev ===
+date: 2026-12-28T21:59:13+01:00 (releve)
+TLD = C:\Users\Chris\AppData\Roaming\TLD
+repo = E:\godot\tld-mod-loader
+backup = E:\godot\work\mods_ev\backup
+
+--- fichiers installes dans TLD ---
+sha256                                                            bytes   chemin
+1fe493774ee4a3aee8f786a0522bab3aba45d19f2fdb8a7d6e37c7c872020dee  37616   mod_loader/mod_loader.gd
+d792165e06d3881776f39db180cd6217da8e843244ed8b6e2086bd6d33d56c6f  32228   mods/grip_menu/main.gd
+2b45d97ed087562fa8cad2bfe0a0ba8c14fdb55d4685f8376998411bb539d47b  585     mods/grip_menu/mod.json
+c7315c746b969d3422c5ba15b86449053822b90f5640a90355751b74263d3ed3  106764  mods/grip_menu/mod.pck
+678f6378c6cb832c9c7df08e440765f7426ee0219d384c7cf3aad7bc2949effd  1799    mods/attach_everything/mod.json
+ece0552c7f58e3b64955c5f340a193f37d87d976147bde2897223bbc284450a7  51028   mods/attach_everything/mod.pck
+3749965d030ab7eb8dfb19a6fa8c0fb57ef5fe6d23436150da251c92a35a0312  16327   mods/attach_everything/README.md
+e7736e0cbbba90cee984aa52542738081e74f67a019e3fd67a1a1a60f5723a2a  12175   mods/attach_everything/src/addons/tld_items/tld_attach.gd
+8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  24404   mods/attach_everything/src/addons/tld_items/tld_attachable.gd
+daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  21380   mods/attach_everything/src/addons/tld_items/tld_start_items.gd
+8cc487375cde2036ee3fa73d9e52503d4960d3b711e2936e2a2bab150d440828  115822  mods/grip_menu.zip
+40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc  636     settings.cfg
+84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a  65      override.cfg
+
+--- comparaison avec le repo (E:\godot\tld-mod-loader) ---
+loader/mod_loader.gd   repo=1fe493774ee4a3aee8f786a0522bab3aba45d19f2fdb8a7d6e37c7c872020dee  installe=1fe493774ee4a3aee8f786a0522bab3aba45d19f2fdb8a7d6e37c7c872020dee  identique=True
+mods/grip_menu/main.gd repo=d792165e06d3881776f39db180cd6217da8e843244ed8b6e2086bd6d33d56c6f  installe=d792165e06d3881776f39db180cd6217da8e843244ed8b6e2086bd6d33d56c6f  identique=True
+mods/grip_menu/mod.json repo=2b45d97ed087562fa8cad2bfe0a0ba8c14fdb55d4685f8376998411bb539d47b  installe=2b45d97ed087562fa8cad2bfe0a0ba8c14fdb55d4685f8376998411bb539d47b  identique=True
+mods/grip_menu/mod.pck repo=c7315c746b969d3422c5ba15b86449053822b90f5640a90355751b74263d3ed3  installe=c7315c746b969d3422c5ba15b86449053822b90f5640a90355751b74263d3ed3  identique=True
+
+--- comparaison avec le backup (work/mods_ev/backup) ---
+settings.cfg  backup=40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc  actuel=40a4bc3a4e1468dd397a5e1e4847e24d3f0c4581c445d8bcf542562bf0c636cc  identique=True  (contient skip_main_menu=False, [grip]=False)
+override.cfg  backup=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a  actuel=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a  identique=True
+saves: attendues=20  actuelles=20  identiques_SHA256=20  ecarts=0  manquants=0
+
+--- attach_everything et grip_menu.zip vs backup/mods_before ---
+attach_everything : 6/6 fichiers identiques a backup/mods_before/attach_everything (mod.json, mod.pck, README.md, src/addons/tld_items/{tld_attach,tld_attachable,tld_start_items}.gd)
+grip_menu.zip     : identique a backup/mods_before/grip_menu.zip (8cc487375cde2036ee3fa73d9e52503d4960d3b711e2936e2a2bab150d440828)
+grip_menu (installe) : 1.1.0 du repo (avant test: 1.0.0, sauvegarde dans backup/mods_before/grip_menu)
+mod_loader.gd (installe) : 0.2.0 du repo (avant test: 0.1.0 cda8a581f80f1e0bb6b9410138b90b181b978f6dfb1280e8955272420877d72a, sauvegarde dans backup/mod_loader_before)
+
+--- saves (20 fichiers, identiques au manifeste backup) ---
+adaa30dc80e57f2d0812c90c132f139a3c30d1769e396322298fdf25ad20768d  16493  saves/2026-12-26-1224.jpg
+08d1019fe0ac0267aa0805902d00f91e68909330a980cb95554425ee3a0f28de  88296  saves/2026-12-26-1224.save
+7cdea23664978534a29d013965849680715acbafd9e53ae84ce4491e49120a44  11962  saves/2026-12-28-1654.jpg
+5fe279967e8ba1bba62a58f46de1e75411551e9d8d1e615df0bbe780cb343e98  30996  saves/2026-12-28-1654.save
+38a22c7824d01fddd94bfd566256448d19f7a6d8a6b407831a2b55966de7f6be  11784  saves/2026-12-28-1747.jpg
+8108462090bc72d1f875cdcae5c1497eed91f788f88f7c0c7dbd5983359d80f5  30436  saves/2026-12-28-1747.save
+8fe22b17539e6fcfdb361bdec4c390279f759cb2df465adc69916c6318d3544e  11161  saves/2026-12-28-1851.jpg
+da23f0106bcd5ba87ab9960fc60353ea96c7000e04826e80e1df8ae941c15f78  29556  saves/2026-12-28-1851.save
+78eb0f1aabadac886193d4d878fc343c1c62a70cec4f29d1352c3a9d8db17459  12358  saves/2026-12-28-1911.jpg
+82b6bd793e2e1e8c399d5174ed97f82246a5a96ab002904c8c2d4180be25cd23  31304  saves/2026-12-28-1911.save
+a734c61584365b12e4565a4e5bc96857be0a04aa65fde4efbc7009edf38b3cb1  16941  saves/Autosave 2026-12-26-1222.jpg
+a0ffec81d5e861678090d56d2676ae9b6555cc89e6285c8f74692a6919a21386  79224  saves/Autosave 2026-12-26-1222.save
+99168b1bbaa001cc24a95b90ff2d72752c93bd727732a542438baabd0bdf3d4a  13089  saves/Autosave 2026-12-26-1228.jpg
+8c900fbd364f8a18c351c24c70c62565ea3bc9e826dd09e81f5c512f270deb1f  74308  saves/Autosave 2026-12-26-1228.save
+0fe7c6f749bfcb72585e9b6438fd81dcaaea8b9714257386420da83c3ebb917c  11952  saves/Autosave 2026-12-26-1231.jpg
+fdc2c535a4eddf8847887d9fdb858c0789003a93063d717830e8c9d7c2b69f8c  77628  saves/Autosave 2026-12-26-1231.save
+82e22a47990a5951c2faf58b23f56a82d54d280e37da91ce2bf8484cc249eb86  12657  saves/Autosave 2026-12-28-1750.jpg
+499308c0e089463d31ee4f7e4cb521c249a6b892b944533a3ddd0a771c9b27be  35940  saves/Autosave 2026-12-28-1750.save
+afa66927390072b317de5a5054a6786e2a6623a3e1bbcc3b013a7645a347e0cd  13137  saves/Autosave 2026-12-28-1753.jpg
+6c5009705c21310eceae3903d591f948ee1bcadf1b907a5954a28a9415995a93  35984  saves/Autosave 2026-12-28-1753.save
