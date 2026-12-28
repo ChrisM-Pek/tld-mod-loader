@@ -534,7 +534,7 @@ qui a servi à construire le PCK). `load_order: 10`, pas de clé `entry`.
 
 ## Mod fourni — attach_everything
 
-**Attach Everything** (`mods\attach_everything\`, version 1.2.0, `load_order: 20`) est un **mod PCK**
+**Attach Everything** (`mods\attach_everything\`, version 1.3.4, `load_order: 20`) est un **mod PCK**
 fourni avec le dépôt, mais **non installé par `-WithExamples`** : pour l'utiliser, copiez le dossier
 `mods\attach_everything\` à la main dans `%APPDATA%\TLD\mods\` (ou activez-le depuis le gestionnaire
 s'il est déjà copié). C'est le portage Godot, réécrit en GDScript, du mod Unity *Mount Anything
@@ -543,12 +543,22 @@ Everywhere* de Kuri (aucun code Unity embarqué).
 - **Ce qu'il fait** : rendre **n'importe quel objet** attachable comme la palette (raklap). Son PCK
   surcharge **trois** scripts du jeu (`.gdc` + `.gd.remap`) :
   - `res://addons/tld_items/tld_start_items.gd` : dans `make_prop`, ajoute un nœud `Attachable`
-    (`rigid = true`, `sits = true`, `flat = false`) à tout corps d'objet qui n'en a pas déjà un ;
+    (`rigid = true`, `sits = true`, `flat = false`) à tout corps d'objet qui n'en a pas déjà un
+    (inchangé depuis la v1.0.0) ;
   - `res://addons/tld_items/tld_attach.gd` : une ligne dans `_switch` pour que **RShift+R** propose
-    toujours **Flat** en plus de Closest point et Origin, même avec `flat = false` ;
-  - `res://addons/tld_items/tld_attachable.gd` : copie du script vanilla avec un seul correctif
-    (v1.2.0), qui empêche un objet attaché à une voiture d'entrer en collision avec le véhicule
-    porteur et d'être vu par ses rayons de roues (voir ci-dessous).
+    toujours **Flat** en plus de Closest point et Origin, même avec `flat = false` (v1.0/v1.1) ;
+    depuis la v1.3.0, l'ancre est résolue par `_opening_of` (si le rayon touche un ouvrant de
+    véhicule, l'objet est attaché à l'ouvrant) ; depuis la v1.3.1, `_reset_snap` remet le snap à
+    Closest point après chaque attache ; depuis la v1.3.4, **mains vides, G détache l'objet attaché
+    le plus proche du centre de l'écran** (`_detach_nearest` / `_detach_from_ray`, portée 2,8 m,
+    cône d'environ 15°) ;
+  - `res://addons/tld_items/tld_attachable.gd` : copie du script vanilla avec les correctifs
+    v1.2.0 (exception de collision avec le véhicule porteur + `_ray_exclude` : `_carrier_vehicle`,
+    `_keep_off`, `_touch_again`), v1.3.0 (`VehicleOpening`, `_keep_off_anchor`), v1.3.2
+    (`_render_target_xf` / `_anchor_track`, suivi fluide des objets attachés aux ouvrants) et
+    v1.3.3 (`_keep_off_tick` / `_ignore_vehicle` : exception véhicule, `_ray_exclude` et gel
+    réaffirmés à chaque tick physique ; métas `no_cargo` / `never_parked` posées à l'attache et
+    retirées au détachement). Le `_reset_snap` de la v1.3.1 est dans `tld_attach.gd`.
 
   Les objets déjà attachables (raklap, szelveny, ornements `attachable0x`, tournevis `Stuck`,
   objets de `ATTACH_AT_START`) sont laissés tels quels ; les véhicules et remorques ne passent pas
@@ -559,18 +569,48 @@ Everywhere* de Kuri (aucun code Unity embarqué).
   **Closest point → Origin → Flat** (Flat = réaligné sur la surface) pour les objets du mod ; les
   objets natifs à `flat = true` (raklap, szelveny) gardent leur cycle d'origine
   Flat → Closest point → Origin.
-- **Correctif v1.2.0 (collision avec le véhicule porteur)** : un objet attaché à une voiture
-  **n'entre plus en collision avec ce véhicule** et **n'est plus vu par les rayons des roues**
-  (raycasts de suspension et de pose), même attaché près d'une roue ou sur une pièce (portière,
-  capot, roue…) — avant, la roue prenait l'objet pour le sol et la voiture s'envolait. L'objet
-  **conserve ses collisions avec tous les autres objets et le monde** (couche `PROPS` inchangée) :
-  seul le véhicule porteur l'ignore. Dans `tld_attachable.gd` : le helper `_carrier_vehicle` remonte
-  la cible jusqu'au `Vehicle` ancêtre, `_keep_off` ajoute le RID du corps attaché au tableau
-  `_ray_exclude` du véhicule et une exception de collision avec la pièce / le véhicule porteur, et
-  `_touch_again` retire les deux au détachement ou au changement de lien ; cela s'applique à tous
-  les `Attachable` `sits` (palettes, étagères, objets génériques du mod).
+- **Historique des versions** :
+  - **v1.2.0 — collision avec le véhicule porteur** : un objet attaché à une voiture **n'entre plus
+    en collision avec ce véhicule** et **n'est plus vu par les rayons des roues** (raycasts de
+    suspension et de pose), même attaché près d'une roue ou sur une pièce (portière, capot, roue…) —
+    avant, la roue prenait l'objet pour le sol et la voiture s'envolait. L'objet **conserve ses
+    collisions avec tous les autres objets et le monde** (couche `PROPS` inchangée) : seul le
+    véhicule porteur l'ignore. Dans `tld_attachable.gd` : le helper `_carrier_vehicle` remonte la
+    cible jusqu'au `Vehicle` ancêtre, `_keep_off` ajoute le RID du corps attaché au tableau
+    `_ray_exclude` du véhicule et une exception de collision avec la pièce / le véhicule porteur, et
+    `_touch_again` retire les deux au détachement ou au changement de lien ; cela s'applique à tous
+    les `Attachable` `sits` (palettes, étagères, objets génériques du mod).
+  - **v1.3.0 — attache aux ouvrants** : viser une porte, un coffre, un capot, un hayon, un toit
+    ouvrant, une trappe… puis **G** attache l'objet à **l'ouvrant lui-même** (`VehicleOpening`,
+    helper `_opening_of`) au lieu de la caisse ; l'objet suit l'ouvrant quand il s'ouvre ou se
+    referme et l'attache reste sauvegardée (chemin de l'ouvrant).
+  - **v1.3.1 — le mode RShift+R ne persiste plus** : pour les objets génériques (`flat = false`), le
+    point d'accroche choisi avec RShift+R ne vaut que pour l'attache en cours ; après **G**,
+    `_reset_snap` remet `_snap[false]` à **Closest point** (les `flat = true`, raklap, gardent leur
+    comportement d'origine).
+  - **v1.3.2 — suivi fluide des ouvrants** : un objet attaché à un ouvrant ne saccade plus quand la
+    voiture roule ; la transform d'affichage est recomposée (transform interpolée du véhicule ×
+    transform locale de l'ouvrant interpolée entre les deux derniers ticks physiques,
+    `_render_target_xf` / `_anchor_track`). La physique ne change pas.
+  - **v1.3.3 — ceinture et bretelles** : tant qu'un objet est attaché à un véhicule (directement ou
+    via un ouvrant), `_keep_off_tick` / `_ignore_vehicle` réaffirment **à chaque tick physique**
+    l'exception de collision avec le véhicule porteur, le RID de l'objet dans `_ray_exclude` et le
+    gel de l'objet ; l'attache pose aussi les métas `no_cargo` / `never_parked` (retirées au
+    détachement) pour que les systèmes cargo et parking du jeu ne reprennent pas l'objet. Vérifié
+    en jeu réel par l'auteur : la voiture ne s'envole plus.
+  - **v1.3.4 — mains vides, G détache** : mains vides, **G** détache l'objet attaché dont la boîte
+    englobante est la plus proche du centre de l'écran (portée 2,8 m, cône d'environ 15°), sans
+    viser exactement et même masqué par la carrosserie ; rien ne se passe s'il n'y a aucun objet
+    attaché dans le cône. Seul `tld_attach.gd` change (`_detach_nearest`, `_detach_from_ray`).
+  - **v1.4.0 — rejetée par l'auteur, archivée** : aim assist sur les objets attachés + action
+    `E Detach` (quatrième script `interactor.gd`), retirée ; conservée pour mémoire dans
+    `docs\attach-everything.md` (§ v1.4.0) et `docs\evidence\attach_ev\v140\`. La v1.3.3 a été
+    sauvegardée côté auteur avant ces essais ; la v1.3.4 (= v1.3.3 + détachement mains vides) est
+    la version publiée ici.
 - **Utilisation en jeu** : ramassez un objet, visez la cible, puis :
-  - **G** : attache l'objet à l'endroit visé (véhicule, mur, sol, autre objet) ;
+  - **G** : attache l'objet à l'endroit visé (véhicule, mur, sol, autre objet) ; **mains vides + G** :
+    détache l'objet attaché le plus proche du centre de l'écran (sans viser exactement, même masqué
+    par la carrosserie ; rien si aucun objet attaché dans le cône et la portée) ;
   - **RShift+R** : change le point d'accroche (`Closest point` → `Origin` → `Flat` par défaut) ;
   - **R** : active ou coupe la collision de l'objet tenu.
 - **Sauvegarde** : l'attache est **sauvegardée et restaurée** avec la partie (le nœud `Attachable`
@@ -579,11 +619,16 @@ Everywhere* de Kuri (aucun code Unity embarqué).
   `addons/tld_items/tld_attach.gd` ou `addons/tld_items/tld_attachable.gd` entre en conflit (selon
   l'ordre de chargement, une seule version du script s'applique).
 - **Documentation et tests** : `docs\attach-everything.md`, `docs\attach-everything-test.md` et le
-  `README.md` du mod ; preuves en jeu dans `docs\evidence\attach_ev\` (passe v1.0.0 : chargement et
-  inventaire — 142 corps, 0 objet sans `Attachable` —, attache véhicule / objet→objet / monde
-  statique et `save_data`/`load_data` : 18/18 vérifications PASS), `docs\evidence\attach_ev\v11\`
-  (passe v1.1.0) et `docs\evidence\attach_ev\v12\` (passe v1.2.0 : 24/24 vérifications PASS, en
-  headless et fenêtré).
+  `README.md` du mod ; preuves en jeu dans `docs\evidence\attach_ev\` : passe v1.0.0 à la racine
+  (chargement et inventaire — 142 corps, 0 objet sans `Attachable` —, attache véhicule /
+  objet→objet / monde statique et `save_data`/`load_data` : 18/18 vérifications PASS), `v11\`
+  (passe v1.1.0), `v12\` (passe v1.2.0 : 24/24 vérifications PASS, en headless et fenêtré), `v13\`
+  (passe v1.3.0 : 23/23 vérifications PASS, headless et fenêtré), `v133\` (v1.3.1–v1.3.3 : pack,
+  roundtrip et script de test ; les trois correctifs ont été vérifiés en jeu réel par l'auteur —
+  la voiture ne s'envole plus), `v134\` (passe v1.3.4 : headless 31/31 PASS, 1 skip — la porte
+  `_unhandled_input` n'est pas simulable en headless), `repro\` (repro du bug de pose des objets
+  attachés aux ouvrants) et `v140\` (v1.4.0 rejetée, archive). Détails et limites :
+  `docs\attach-everything-test.md` et `docs\attach-everything-repro.md`.
 
 ---
 
@@ -714,15 +759,20 @@ Crédits détaillés (versions, licences et rôle exact de chaque composant) :
 - [docs/test-report.md](docs/test-report.md) — rapport de test global du projet.
 - [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager : interface, configuration, tests.
 - [docs/attach-everything.md](docs/attach-everything.md) — mod fourni `attach_everything` : analyse
-  du mod Unity d'origine (Kuri), système d'attache natif, patchs de `tld_start_items.gd`,
-  `tld_attach.gd` et `tld_attachable.gd` (correctif de collision avec le véhicule porteur), preuves.
+  du mod Unity d'origine (Kuri), système d'attache natif, patchs des trois scripts
+  (`tld_start_items.gd`, `tld_attach.gd`, `tld_attachable.gd`), correctifs v1.2.0 → v1.3.4, v1.4.0
+  rejetée (archivée), preuves.
 - [docs/attach-everything-test.md](docs/attach-everything-test.md) — rapport de test en jeu du mod
-  `attach_everything` (passes v1.0.0, v1.1.0 et v1.2.0).
+  `attach_everything` (passes v1.0.0, v1.1.0, v1.2.0, v1.3.0, v1.3.1–v1.3.3 et v1.3.4).
+- [docs/attach-everything-repro.md](docs/attach-everything-repro.md) — reproduction du bug de pose
+  des objets attachés aux ouvrants (v1.3.0), non-reproduction du décollage à l'arrêt.
 - [docs/evidence/](docs/evidence/) — captures et journaux du test d'intégration réel (capture du menu principal : [integration-windowed.png](docs/evidence/integration-windowed.png)).
 - [docs/evidence/manager-windowed.png](docs/evidence/manager-windowed.png) — capture du gestionnaire graphique TLD Vibe-Loader Manager.
 - [docs/evidence/attach_ev/](docs/evidence/attach_ev/) — preuves du test en jeu du mod
   `attach_everything` (chargement, inventaire, attache, sauvegarde/restauration, nettoyage) :
-  passe v1.0.0 à la racine, passe v1.1.0 dans `v11/`, passe v1.2.0 dans `v12/`.
+  passe v1.0.0 à la racine, passes v1.1.0 dans `v11/`, v1.2.0 dans `v12/`, v1.3.0 dans `v13/`,
+  v1.3.1–v1.3.3 dans `v133/`, v1.3.4 dans `v134/`, repro dans `repro/`, v1.4.0 rejetée (archive)
+  dans `v140/`.
 
 ---
 
