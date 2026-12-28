@@ -1,0 +1,113 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4080
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 21:06:48
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 3 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'grip_menu' trouvé : 'Grip Menu' v1.0.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'grip_test' trouvé : 'Grip Menu Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : grip_menu, attach_everything, grip_test
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[TLD Vibe-Loader] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[TLD Vibe-Loader] Mod 'grip_menu' (Grip Menu v1.0.0) chargé [1/3]
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/3]
+[TLD Vibe-Loader] Mod 'grip_test' : entrée 'main.gd' chargée (nœud 'Mod_grip_test')
+[TLD Vibe-Loader] Mod 'grip_test' (Grip Menu Test v1.0.0) chargé [3/3]
+[grip_test] BOOT engine=4.8-stable (official) display=Windows paused=false scene=TldMainMenu
+[TLD Vibe-Loader] 3 mod(s) chargé(s) sur 3 dossier(s)
+[grip_test] INFO 1.1 boot: scene=TldWorld autoloads=true apres 0.0s
+[grip_test] PASS 1.1 scene TldWorld + autoloads Settings/Menu : scene=TldWorld autoloads=true
+[grip_test] PASS 1.2 au moins 1 vehicule dans le groupe vehicle : count=2 apres 0.0s
+[grip_test] INFO 1.3 mod pret: Settings.has(grip/surf/sand/grip)=true apres 1.1s
+[grip_test] PASS 1.3 grip_menu pret (reglages definis, 1 s d'attente) : Settings.has=true
+[grip_test] INFO PHASE 1 (sand=0.36 grip_mult=1.0 firm_from=35.0)
+[grip_test] INFO vehicules: StartCar(grip=1.15 side=1.0 hb=0.5 floor=0.0 dig=true os=false) | Bike01(grip=1.6 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS 2.1 surcharge active: VehicleSurfaces.KINDS non read-only : KINDS.is_read_only=false VANILLA.is_read_only=true
+[grip_test] PASS 2.2 VehicleSurfaces.info(sand).grip attendu 0.36 : obtenu=0.36
+[grip_test] PASS 2.3 VehicleSurfaces.VANILLA[sand][grip] == 0.36 : obtenu=0.36
+[grip_test] PASS 2.4 statiques Vehicle accessibles (FIRM_FROM attendu 9.72222222222222) : FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778 FIRM_AGAIN=0.3 STAND_GAIN=0.3 STAND_GRIP=0.9 LOOSE_TAIL=0.45 LOOSE_SPRAY=0.3 TAIL_STEER=(0.5, 0.9) TAIL_GAS=(0.3, 0.8) TAIL_BUILD=0.6 TAIL_GONE=0.25 BURNOUT_K=0.55 worn_loss=0.3 bare_loss=0.6
+[grip_test] PASS 3.1 79 reglages grip definis, caches (hidden), valeurs par defaut correctes : trouves=79/79 ecarts=0 
+[grip_test] PASS 3.2 options des modes (dig_mode, oversteer_mode) == [D'origine, Activé, Désactivé] : dig=["D\'origine", "Activé", "Désactivé"] oversteer=["D\'origine", "Activé", "Désactivé"]
+[grip_test] PASS 3.3 bornes min/max/step des sliders suffisantes pour tous les tests : anomalies=[] | surf/sand/grip[0.0..3.0 pas 0.01 slider] sand/firm_from[0.0..200.0 pas 1.0 slider] sand/firm_at[0.0..300.0 pas 1.0 slider] sand/firm_again[0.05..2.0 pas 0.05 slider] sand/stand_grip[0.0..3.0 pas 0.01 slider] sand/loose_spray[0.0..1.5 pas 0.05 slider] sand/loose_tail[0.0..1.0 pas 0.05 slider] sand/tail_steer[0.0..0.85 pas 0.05 slider] sand/tail_gas[0.0..0.75 pas 0.05 slider] sand/tail_build[0.05..3.0 pas 0.05 slider] sand/tail_gone[0.05..3.0 pas 0.05 slider] sand/burnout_k[0.0..2.0 pas 0.05 slider] car/grip_mult[0.1..5.0 pas 0.05 slider] car/side_mult[0.1..5.0 pas 0.05 slider] car/handbrake_mult[0.05..4.0 pas 0.05 slider] car/min_grip_floor[0.0..2.0 pas 0.01 slider] car/worn_loss[0.0..0.9 pas 0.05 slider] car/bare_loss[0.0..0.9 pas 0.05 slider]
+[grip_test] PASS 3.4 aucun reglage grip visible dans la page Reglages normale (defs hidden) : visibles=0 pages=["Video", "Audio", "Controls", "Game", "Developer", "Multiplayer", "Character"]
+[grip_test] INFO 4.0 ecran de chargement du jeu (Loading) disparu=true apres 2.0s
+[grip_test] PASS 4.1 Menu.open(grip): ouvert, page courante == grip, arbre en pause : is_open=true current_page='grip' paused=true
+[grip_test] PASS 4.2 Menu.layout existe et bouton nav 'grip' texte 'Grip & surfaces' : layout=true bouton=true texte='Grip & surfaces' 
+[grip_test] PASS 4.3 page grip: menus == Menu.IN_GAME, order 15, builder present : menus=1 (IN_GAME=1) order=15 a_page=true
+[grip_test] PASS 4.4 racine GripPage (VBoxContainer) : name=GripPage class=VBoxContainer
+[grip_test] PASS 4.5 TabContainer Tabs: 3 onglets aux titres exacts : count=3 titres=["Surfaces", "Sable & dérive", "Véhicules & pneus"]
+[grip_test] PASS 4.6 onglet 0: SurfacesScroll (onglet 0) > Rows (VBox) : scroll=true rows=true onglet0=true
+[grip_test] PASS 4.7 SurfaceChoice: OptionButton 12 entrees, sand preselectionne (index 8) : selected=8 items=["Asphalte", "Béton", "Bois", "Métal", "Roche", "Gravier", "Terre", "Herbe", "Sable", "Boue", "Neige", "Glace"]
+[grip_test] PASS 4.8 SurfaceRows: 5 SettingRow (sand), chacune avec HSlider : count=5 noms=["grip_surf_sand_grip", "grip_surf_sand_side", "grip_surf_sand_spin", "grip_surf_sand_roll", "grip_surf_sand_spray"]
+[grip_test] PASS 4.9 lignes Sable & derive (2) et Vehicules (3) presentes dans leurs onglets : trouvees=5 manquantes=[] anomalies=[]
+[grip_test] PASS 4.10 Footer/ResetButton presents : footer=true bouton=true texte='Réinitialiser Grip'
+[grip_test] INFO capture grip_ev_page.png : 3440x1440 err=0 taille=1904788 octets non_noirs=0.954 brillants=0.124 moyenne=0.175
+[grip_test] PASS 12 capture grip_ev_page.png non vide et non noire (>10 Ko, >5% pixels non noirs) : taille=1904788 non_noirs=0.954 brillants=0.124 moyenne=0.175 3440x1440
+[grip_test] INFO capture grip_ev_page_sand.png : 3440x1440 err=0 taille=1949670 octets non_noirs=0.953 brillants=0.128 moyenne=0.177
+[grip_test] PASS 12 capture grip_ev_page_sand.png non vide et non noire (>10 Ko, >5% pixels non noirs) : taille=1949670 non_noirs=0.953 brillants=0.128 moyenne=0.177 3440x1440
+[grip_test] INFO capture grip_ev_page_veh.png : 3440x1440 err=0 taille=2025003 octets non_noirs=0.955 brillants=0.137 moyenne=0.181
+[grip_test] PASS 12 capture grip_ev_page_veh.png non vide et non noire (>10 Ko, >5% pixels non noirs) : taille=2025003 non_noirs=0.955 brillants=0.137 moyenne=0.181 3440x1440
+[grip_test] PASS 5.1 slider sand/grip = 0.8 -> Settings == 0.8 et info(sand).grip == 0.8 (immediat, menu ouvert/en pause) : paused=true Settings=0.8 info.grip=0.8 slider=0.8
+[grip_test] PASS 5.2 slider sand/grip = 0.05 -> Settings == 0.05 et info(sand).grip == 0.05 : Settings=0.05 info.grip=0.05
+[grip_test] PASS 6.1 SurfaceChoice mud (9) + signal: SurfaceRows reconstruit (5 lignes, 1re grip_surf_mud_grip, slider 0.34) : count=5 noms=["grip_surf_mud_grip", "grip_surf_mud_side", "grip_surf_mud_spin", "grip_surf_mud_roll", "grip_surf_mud_spray"] slider=0.34
+[grip_test] PASS 6.2 slider mud/grip = 0.5 -> info(mud).grip == 0.5 : info.grip=0.5 Settings=0.5
+[grip_test] PASS 6.3 retour sand (8) + signal: lignes sand, slider == valeur courante : noms=["grip_surf_sand_grip", "grip_surf_sand_side", "grip_surf_sand_spin", "grip_surf_sand_roll", "grip_surf_sand_spray"] slider=0.05 courant=0.05
+[grip_test] PASS 7.1 firm_from = 50 -> Vehicle.FIRM_FROM ~ 50/3.6 : slider=50.0 FIRM_FROM=13.8888888888889 attendu=13.8888888888889
+[grip_test] PASS 7.2 firm_at = 120 -> Vehicle.FIRM_AT ~ 120/3.6 : slider=120.0 FIRM_AT=33.3333333333333 attendu=33.3333333333333
+[grip_test] PASS 7.3 securite: firm_from = 200 puis firm_at = 100 -> FIRM_AT > FIRM_FROM : FIRM_FROM=55.5555555555556 FIRM_AT=55.8333333333333 (attendu FIRM_AT >= 201/3.6 = 55.8333333333333)
+[grip_test] PASS 7.4 retour firm_from 35 / firm_at 100 -> FIRM_FROM ~ 35/3.6, FIRM_AT ~ 100/3.6 : FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778
+[grip_test] PASS 7.5 firm_again = 0.5 -> Vehicle.FIRM_AGAIN == 0.5 : FIRM_AGAIN=0.5
+[grip_test] PASS 7.6 loose_tail = 0.3 -> Vehicle.LOOSE_TAIL == 0.3 : LOOSE_TAIL=0.3
+[grip_test] PASS 7.7 tail_steer = 0.6 -> TAIL_STEER.x == 0.6 et .y >= 0.9 : TAIL_STEER=(0.6, 0.9)
+[grip_test] PASS 7.8 tail_gas = 0.5 -> TAIL_GAS.x == 0.5 et .y >= 0.8 : TAIL_GAS=(0.5, 0.8)
+[grip_test] PASS 7.9 burnout_k = 0.7 -> Vehicle.BURNOUT_K == 0.7 : BURNOUT_K=0.7
+[grip_test] PASS 7.10 stand_grip = 1.2 -> Vehicle.STAND_GRIP == 1.2 : STAND_GRIP=1.2
+[grip_test] PASS 7.11 loose_spray = 0.4 -> Vehicle.LOOSE_SPRAY == 0.4 : LOOSE_SPRAY=0.4
+[grip_test] PASS 7.12 tail_build = 0.9 / tail_gone = 0.4 -> TAIL_BUILD == 0.9 et TAIL_GONE == 0.4 : TAIL_BUILD=0.9 TAIL_GONE=0.4
+[grip_test] PASS 7.13 reset des 11 cles sable -> statiques Vehicle aux valeurs vanilla : FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778 FIRM_AGAIN=0.3 STAND_GRIP=0.9 LOOSE_SPRAY=0.3 LOOSE_TAIL=0.45 TAIL_STEER=(0.5, 0.9) TAIL_GAS=(0.3, 0.8) TAIL_BUILD=0.6 TAIL_GONE=0.25 BURNOUT_K=0.55
+[grip_test] PASS 8.0 meta &grip_menu_base presente sur chaque vehicule (base d'origine) : vehicules=2 manquants=[]
+[grip_test] PASS 8.1 grip_mult = 2.0 -> chaque vehicule grip == base x 2.0 (immediat) : ecarts=[] ; StartCar(grip=2.3 side=1.0 hb=0.5 floor=0.0 dig=true os=false) | Bike01(grip=3.2 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.2 side_mult = 1.5 -> chaque vehicule side_grip == base x 1.5 : ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=0.5 floor=0.0 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.3 handbrake_mult = 2.0 -> chaque vehicule handbrake_grip == base x 2.0 : ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.0 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.4 min_grip_floor = 0.5 -> chaque vehicule min_ground_grip == max(base, 0.5) (>= 0.5) : ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.5 worn_loss = 0.5 -> Vehicle.worn_loss == 0.5 : worn_loss=0.5
+[grip_test] PASS 8.6 bare_loss = 0.4 -> Vehicle.bare_loss == 0.4 : bare_loss=0.4
+[grip_test] PASS 8.7 dig_mode = 2 (bouton Desactive) -> Settings == 2 et tous dig_in_sand == false : Settings=2 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=false os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.8 dig_mode = 1 (bouton Active) -> Settings == 1 et tous dig_in_sand == true : Settings=1 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=true os=false)
+[grip_test] PASS 8.9 dig_mode = 0 (D'origine) -> Settings == 0 et dig_in_sand == base : Settings=0 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.10 oversteer_mode = 2 (Desactive) -> Settings == 2 et tous power_oversteer == false : Settings=2 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.11 oversteer_mode = 1 (Active) -> Settings == 1 et tous power_oversteer == true : Settings=1 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=true) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=true)
+[grip_test] PASS 8.12 oversteer_mode = 0 (D'origine) -> Settings == 0 et power_oversteer == base : Settings=0 ecarts=[] ; StartCar(grip=2.3 side=1.5 hb=1.0 floor=0.5 dig=true os=false) | Bike01(grip=3.2 side=3.75 hb=1.0 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.13 reset des 8 cles vehicule -> statiques et vehicules aux valeurs d'origine, non chosen : worn_loss=0.3 bare_loss=0.6 ecarts_veh=[] chosen=[] ; StartCar(grip=1.15 side=1.0 hb=0.5 floor=0.0 dig=true os=false) | Bike01(grip=1.6 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS 8.14 Menu.close(false): menu ferme, arbre reprend : is_open=false paused=false
+[grip_test] INFO 9.0 vehicule choisi: StartCar (RigidBody3D) roues=6 montees=6 motrices_montees=4 grip=1.15 mass=10009.5 engine_force=23715.0915995712 top_speed=1319.44444444444 driver=false brakes_when_empty=false handbrake_on=true sleeping=false
+[grip_test] INFO 9.1 recherche de piste: rayon=24 m angle=0 deg essais=1 dessus_plancher=13.097 (hmax=11.097 hmin=10.706 terrain+2.39..+2.00) depart=(5.703, 14.097, 8.941) avant=(1.000, 0, 0.000)
+[grip_test] PASS 9.1 piste degagee trouvee sur le terrain naturel (aucun corps au-dessus du plancher sur 90 m) : rayon=24 m angle=0 deg essais=1 dessus_plancher=13.097 (hmax=11.097 hmin=10.706 terrain+2.39..+2.00) depart=(5.703, 14.097, 8.941) avant=(1.000, 0, 0.000)
+[grip_test] INFO 9.2 plancher: StaticBody3D layer=1 (WORLD=1) mask=0 BoxShape3D=(14.0, 0.5, 90.0) surface=sand centre=(40.70, 12.85, 8.94) dessus_y=13.097 (depart a 10 m du bord arriere, 80 m de piste devant) ; vehicule d'origine a (-18.29662, 11.86246, 8.940973) (24.0 m du depart)
+[grip_test] INFO 9.2 handbrake_on etait true -> mis a false le temps du test (sera restaure)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_bal/car04_bal.tscn': In external resource #0, invalid UID: 'uid://b2i6oh5junp88' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_jobb/car04_jobb.tscn': In external resource #0, invalid UID: 'uid://bl1o6jd6qldmx' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo_001.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_kmh/car04_kmh.tscn': In external resource #0, invalid UID: 'uid://ba2imautb8jec' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/kmhkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+[grip_test] INFO 9.3 apres stabilisation (100 frames): pos=(5.709, 14.049, 8.939) vit=(-0.000, 0.005, 0.000) ang=(0.000, 0.000, 0.005) freeze=false sleeping=false terrain_wait=false handbrake_input=false contact=6/6 sand=6 plancher=6 comp>0=6 | Wheel0[monte=true contact=true surf=sand comp=0.121 slip=0.00 gb=GripTestFloor] Wheel1[monte=true contact=true surf=sand comp=0.125 slip=0.00 gb=GripTestFloor] Wheel2[monte=true contact=true surf=sand comp=0.090 slip=0.00 gb=GripTestFloor] Wheel3[monte=true contact=true surf=sand comp=0.094 slip=0.00 gb=GripTestFloor] Wheel4[monte=true contact=true surf=sand comp=0.091 slip=0.00 gb=GripTestFloor] Wheel5[monte=true contact=true surf=sand comp=0.093 slip=0.00 gb=GripTestFloor]
+[grip_test] INFO 9.3b pose d'equilibre retenue pour les runs: pos=(5.7088, 14.0495, 8.9393)
+[grip_test] PASS 9.4 vehicule pose sur le plancher sand: toutes les roues montees en contact (surface sand, compression > 0), immobile, sans gel, arbre non en pause : contact=6/6 sand=6 plancher=6 comp>0=6 immobile=true (vit=0.005 ang=0.005) freeze=false terrain_wait=false paused=false
+[grip_test] PASS 9.5 reglages run faible via lignes: sand.grip 0.05, firm_from 200, firm_at 250 : sliders: grip=0.05 firm_from=200.0 firm_at=250.0 -> info(sand).grip=0.05 FIRM_FROM=55.5555555555556 FIRM_AT=69.4444444444444 (menu ferme: paused=false)
+[grip_test] INFO 9.5b run FAIBLE (grip 0.05): vitesse=0.355 m/s (1.3 km/h) slip_max=3.000 slip_final=3.000 wheelspin_max=3.00 distance=0.30 m contact_min=6 contact_max=6 | fin: pedales=true gas=1.0 gear=1.0 throttle=0.0 sleeping=false freeze=false terrain_wait=false handbrake_input=false | roues: Wheel0[drv=false contact=true surf=sand slip=0.000 spin=0.00 comp=0.120 speed=0.35] Wheel1[drv=false contact=true surf=sand slip=0.000 spin=0.00 comp=0.122 speed=0.35] Wheel2[drv=true contact=true surf=sand slip=3.000 spin=3.00 comp=0.091 speed=21.35] Wheel3[drv=true contact=true surf=sand slip=3.000 spin=3.00 comp=0.094 speed=21.35] Wheel4[drv=true contact=true surf=sand slip=3.000 spin=3.00 comp=0.092 speed=21.35] Wheel5[drv=true contact=true surf=sand slip=3.000 spin=3.00 comp=0.093 speed=21.35]
+[grip_test] PASS 9.6 reglages run fort via ligne: sand.grip 3.0 (firm 200/250 inchanges) : slider=3.0 info(sand).grip=3.0 FIRM_FROM=55.5555555555556 FIRM_AT=69.4444444444444
+[grip_test] INFO 9.6b run FORT (grip 3.0): vitesse=2.939 m/s (10.6 km/h) slip_max=0.000 slip_final=0.000 wheelspin_max=0.90 distance=2.29 m contact_min=6 contact_max=6 | fin: pedales=true gas=1.0 gear=1.0 throttle=0.0 sleeping=false freeze=false terrain_wait=false handbrake_input=false | roues: Wheel0[drv=false contact=true surf=sand slip=0.000 spin=0.00 comp=0.121 speed=2.91] Wheel1[drv=false contact=true surf=sand slip=0.000 spin=0.00 comp=0.124 speed=2.91] Wheel2[drv=true contact=true surf=sand slip=0.000 spin=0.46 comp=0.090 speed=6.15] Wheel3[drv=true contact=true surf=sand slip=0.000 spin=0.46 comp=0.093 speed=6.15] Wheel4[drv=true contact=true surf=sand slip=0.000 spin=0.46 comp=0.091 speed=6.15] Wheel5[drv=true contact=true surf=sand slip=0.000 spin=0.46 comp=0.092 speed=6.15]
+[grip_test] PASS 9.7 vitesse_forte > vitesse_faible + 1.0 m/s : forte=2.939 m/s faible=0.355 m/s ecart=2.584 m/s (seuil 1.0 ; distances 2.29 m / 0.30 m)
+[grip_test] PASS 9.8 slip_max_faible > 0.15 : slip_max_faible=3.000 (final=3.000 wheelspin_max=3.00)
+[grip_test] PASS 9.9 slip_max_fort < 0.1 : slip_max_fort=0.000 (final=0.000 wheelspin_max=0.90)
+[grip_test] PASS 9.10 nettoyage: plancher libere, reglages par defaut (sand 0.36, firm 35/100), vehicule a sa transform d'origine, pedales coupees : ecart_pos=0.003 m sand=0.36 FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778 plancher_libere=true pedales_apart=false gas=0.0 gear_drive=0.0
+[grip_test] PASS 10.1 valeurs non defaut en place avant reset : sand=0.9 ice=0.2 FIRM_AGAIN=0.5 worn_loss=0.45 TAIL_GAS=(0.45, 0.8) ; StartCar(grip=2.07 side=1.0 hb=0.5 floor=0.0 dig=false os=false) | Bike01(grip=2.88 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS 10.2 1er clic ResetButton -> texte de confirm

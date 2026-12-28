@@ -1,0 +1,45 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 21:07:49
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 3 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'grip_menu' trouvé : 'Grip Menu' v1.0.0 (load_order=15, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'grip_test' trouvé : 'Grip Menu Test' v1.0.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : grip_menu, attach_everything, grip_test
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'grip_menu' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_menu/mod.pck)
+[TLD Vibe-Loader] Mod 'grip_menu' : entrée 'main.gd' chargée (nœud 'Mod_grip_menu')
+[TLD Vibe-Loader] Mod 'grip_menu' (Grip Menu v1.0.0) chargé [1/3]
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [2/3]
+[TLD Vibe-Loader] Mod 'grip_test' : entrée 'main.gd' chargée (nœud 'Mod_grip_test')
+[TLD Vibe-Loader] Mod 'grip_test' (Grip Menu Test v1.0.0) chargé [3/3]
+[grip_test] BOOT engine=4.8-stable (official) display=headless paused=false scene=TldMainMenu
+[TLD Vibe-Loader] 3 mod(s) chargé(s) sur 3 dossier(s)
+[grip_test] INFO 1.1 boot: scene=TldWorld autoloads=true apres 0.0s
+[grip_test] PASS 1.1 scene TldWorld + autoloads Settings/Menu : scene=TldWorld autoloads=true
+[grip_test] PASS 1.2 au moins 1 vehicule dans le groupe vehicle : count=2 apres 0.0s
+[grip_test] INFO 1.3 mod pret: Settings.has(grip/surf/sand/grip)=true apres 1.2s
+[grip_test] PASS 1.3 grip_menu pret (reglages definis, 1 s d'attente) : Settings.has=true
+[grip_test] INFO PHASE 2 (sand=0.85 grip_mult=1.5 firm_from=60.0)
+[grip_test] INFO vehicules: Car01(grip=1.15 side=1.0 hb=0.5 floor=0.0 dig=true os=true) | Bike01(grip=1.6 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS P.1 Settings relus au boot: sand/grip=0.85, firm_from=60, firm_at=100, firm_again=0.6, grip_mult=1.5, dig_mode=2, worn_loss=0.45 : sand=0.85 firm_from=60.0 firm_at=100.0 firm_again=0.6 grip_mult=1.5 dig_mode=2 worn_loss=0.45
+[grip_test] PASS P.2 surcharge active: VehicleSurfaces.KINDS non read-only : is_read_only=false
+[grip_test] PASS P.3 VehicleSurfaces.info(sand).grip == 0.85 (valeur persistee appliquee au boot) : grip=0.85 (VANILLA=0.36)
+[grip_test] PASS P.4 Vehicle.FIRM_FROM ~ 60/3.6 : FIRM_FROM=16.6666666666667 attendu=16.6666666666667
+[grip_test] PASS P.5 Vehicle.FIRM_AGAIN == 0.6 : FIRM_AGAIN=0.6
+[grip_test] PASS P.6 Vehicle.worn_loss == 0.45 : worn_loss=0.45
+[grip_test] PASS P.7 Vehicle.bare_loss == 0.6 (defaut non choisi) : bare_loss=0.6
+[grip_test] PASS P.8 vehicules (~1 s apres boot): meta base presente, grip == base x 1.5, dig_in_sand == false : meta_manquante=[] ecarts=[] ; Car01(grip=1.725 side=1.0 hb=0.5 floor=0.0 dig=false os=true) | Bike01(grip=2.4 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS P.9 UI (menu pause) reflete les valeurs persistees (sliders + bouton dig_mode) : anomalies=[]
+[grip_test] PASS P.10 1er clic ResetButton -> texte de confirmation : avant='Réinitialiser Grip' apres='Confirmer la réinitialisation ?'
+[grip_test] PASS P.11 2e clic ResetButton -> 79 cles grip aux defauts, non chosen : ecarts=0 
+[grip_test] PASS P.12 apres reset: statiques vanilla, sand 0.36, ice 0.1, vehicules aux bases : sand=0.36 ice=0.1 FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778 FIRM_AGAIN=0.3 worn_loss=0.3 ecarts_veh=[] ; Car01(grip=1.15 side=1.0 hb=0.5 floor=0.0 dig=true os=true) | Bike01(grip=1.6 side=2.5 hb=0.5 floor=0.62 dig=false os=false)
+[grip_test] PASS P.13 Settings.save_now() apres reset: settings.cfg sans section [grip] : contient_[grip]=false contient_surf/sand=false taille=614
+[grip_test] RESULT: PASS (16/16 checks, 0 skipped)
+[grip_test] DONE

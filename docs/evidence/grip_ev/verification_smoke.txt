@@ -1,0 +1,39 @@
+﻿=== verification nettoyage grip_ev - 2026-12-28T20:43:34.5957476+01:00 ===
+suppression du dossier de mod: grip_smoke
+
+--- saves: comparaison au backup ---
+saves count=20 attendu=20 identiques_SHA256=20 ecarts=0 
+
+--- settings.cfg ---
+settings.cfg sha256=b8c3fb2d679e58f6a62d6c499a567543a08303971aa675b3a6769a3ca850cc03 backup=b8c3fb2d679e58f6a62d6c499a567543a08303971aa675b3a6769a3ca850cc03 identique=True taille=555 contient_skip_main_menu=False contient_[grip]=False
+
+--- override.cfg ---
+override.cfg sha256=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a backup=84b7b48d692f205da8f01cf39a9d0898cf10e3f1a41dbe630b009ccac982ee2a identique=True taille=65
+
+--- mods ---
+sous-dossiers mods: attach_everything
+fichiers parasites a la racine de mods: 
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src
+-a---- 1799 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.json
+-a---- 51028 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\mod.pck
+-a---- 16327 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\README.md
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons
+d----- 1 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items
+-a---- 12175 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attach.gd
+-a---- 24404 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_attachable.gd
+-a---- 21380 C:\Users\Chris\AppData\Roaming\TLD\mods\attach_everything\src\addons\tld_items\tld_start_items.gd
+hashes:
+678f6378c6cb832c9c7df08e440765f7426ee0219d384c7cf3aad7bc2949effd  attach_everything\mod.json  attendu=678f6378c6cb832c9c7df08e440765f7426ee0219d384c7cf3aad7bc2949effd identique=True
+ece0552c7f58e3b64955c5f340a193f37d87d976147bde2897223bbc284450a7  attach_everything\mod.pck  attendu=ece0552c7f58e3b64955c5f340a193f37d87d976147bde2897223bbc284450a7 identique=True
+3749965d030ab7eb8dfb19a6fa8c0fb57ef5fe6d23436150da251c92a35a0312  attach_everything\README.md  attendu=3749965d030ab7eb8dfb19a6fa8c0fb57ef5fe6d23436150da251c92a35a0312 identique=True
+e7736e0cbbba90cee984aa52542738081e74f67a019e3fd67a1a1a60f5723a2a  attach_everything\src\addons\tld_items\tld_attach.gd  attendu=e7736e0cbbba90cee984aa52542738081e74f67a019e3fd67a1a1a60f5723a2a identique=True
+8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f  attach_everything\src\addons\tld_items\tld_attachable.gd  attendu=8bbf3f1ce1b5c67d28d23899eb064f9edbeebb2b4fc8afa8e29df3d66390ad7f identique=True
+daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b  attach_everything\src\addons\tld_items\tld_start_items.gd  attendu=daebed73ca38711d57a3ac3e6b8a1db570b4bf097d69da4e43b5cae5d6ecda1b identique=True
+mods: tous les hashes connus inchanges=True
+
+--- logs ---
+fichiers dans logs: godot.log, godot2026-12-28T20.29.44.log, godot2026-12-28T20.29.47.log, godot2026-12-28T20.31.53.log, godot2026-12-28T20.43.06.log, mod_loader.log
+
+--- processus ---
+processus TheLongDrive restants: 0

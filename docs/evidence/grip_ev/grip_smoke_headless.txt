@@ -1,0 +1,30 @@
+START
+BOOT engine=4.8-stable (official) display=headless
+SCENE name=TldWorld file=res://addons/tld_items/tld_world.tscn apres 0.0s
+PASS scene TldWorld : TldWorld
+SCRIPT VehicleSurfaces = res://addons/alapok_vehicle/vehicle_surfaces.gd
+SCRIPT Vehicle = res://addons/alapok_vehicle/vehicle.gd
+PASS VehicleSurfaces.KINDS mutable : is_read_only=false
+INFO VANILLA.is_read_only=true KINDS.is_read_only=false KINDS.has(sand)=true
+PASS VehicleSurfaces.VANILLA[sand][grip] == 0.36 : val=0.36
+PASS VehicleSurfaces.info(sand).grip == 0.36 : val=0.36
+PASS mutation info(sand)[grip] = 0.77 : relu=0.77
+PASS VANILLA inchange apres mutation : VANILLA[sand][grip]=0.36
+PASS restauration sand 0.36 : val=0.36
+PASS mutation KINDS[mud][grip] = 0.5 : relu=0.5
+PASS surface inconnue -> DEFAULT concrete : grip=0.95
+PASS Vehicle.FIRM_FROM = 12.0 relu : relu=12.0
+PASS Vehicle.TAIL_STEER = (0.4, 0.9) relu : relu=(0.4, 0.9)
+PASS Vehicle.BURNOUT_K = 0.7 relu : relu=0.7
+PASS Vehicle.STAND_GRIP = 1.2 relu : relu=1.2
+PASS valeurs d'origine restaurees : FIRM_FROM=9.72222222222222 TAIL_STEER=(0.5, 0.9)
+INFO statiques: STAND_GAIN=0.3 STAND_GRIP=0.9 FIRM_GROUNDS=["sand"] FIRM_FROM=9.72222222222222 FIRM_AT=27.7777777777778 FIRM_AGAIN=0.3 LOOSE_TAIL=0.45 LOOSE_SPRAY=0.3 TAIL_STEER=(0.5, 0.9) TAIL_GAS=(0.3, 0.8) TAIL_BUILD=0.6 TAIL_GONE=0.25 BURNOUT_K=0.55 worn_loss=0.3 bare_loss=0.6
+VEHICLES count=2 apres 0.0s
+PASS vehicules dans le groupe vehicle : count=2
+INFO vehicle Car01 (RigidBody3D) script=res://addons/tld_items/car01_vehicle.gd wheels=4 montees=4 contact=0 grip=1.15 side_grip=1.0 handbrake_grip=0.5 min_ground_grip=0.0 dig_in_sand=true power_oversteer=true position=(-3.5255, 11.98375, -2.5003)
+INFO vehicle Bike01 (RigidBody3D) script=res://addons/tld_items/tld_bike.gd wheels=2 montees=2 contact=0 grip=1.6 side_grip=2.5 handbrake_grip=0.5 min_ground_grip=0.62 dig_in_sand=false power_oversteer=false position=(3.041605, 10.97394, -2.947966)
+PASS au moins un vehicule a des roues : with_wheels=2 / 2
+PASS premier vehicule: grip == 1.15 : grip=1.15
+PASS instance voit FIRM_FROM modifie : first.FIRM_FROM=12.0
+RESULT: PASS (18/18 checks, 0 skipped)
+DONE

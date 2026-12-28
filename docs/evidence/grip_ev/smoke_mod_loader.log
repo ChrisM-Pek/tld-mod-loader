@@ -1,0 +1,17 @@
+[20:43:06] [INFO] ============================================================
+[20:43:06] [INFO] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[20:43:06] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[20:43:06] [INFO] Date : 2026-12-28 20:43:06
+[20:43:06] [INFO] ============================================================
+[20:43:06] [INFO] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[20:43:06] [INFO] Mod 'attach_everything' trouvé : 'Attach Everything' v1.3.4 (load_order=20, dépendances : aucune, entrée : aucune)
+[20:43:06] [INFO] Mod 'grip_smoke' trouvé : 'Grip Smoke Test' v0.1.0 (load_order=999, dépendances : aucune, entrée : main.gd)
+[20:43:06] [INFO] Ordre de chargement résolu : attach_everything, grip_smoke
+[20:43:06] [INFO] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[20:43:06] [INFO] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[20:43:06] [INFO] Mod 'attach_everything' (Attach Everything v1.3.4) chargé [1/2]
+[20:43:06] [INFO] Mod 'grip_smoke' : PCK découverts automatiquement : mod.pck
+[20:43:06] [INFO] Mod 'grip_smoke' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/grip_smoke/mod.pck)
+[20:43:06] [INFO] Mod 'grip_smoke' : entrée 'main.gd' chargée (nœud 'Mod_grip_smoke')
+[20:43:06] [INFO] Mod 'grip_smoke' (Grip Smoke Test v0.1.0) chargé [2/2]
+[20:43:07] [INFO] 2 mod(s) chargé(s) sur 2 dossier(s)
