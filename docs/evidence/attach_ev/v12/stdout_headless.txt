@@ -1,0 +1,64 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 17:24:30
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_ev_test' trouvé : 'Attach Everything Test' v1.2.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.2.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Ordre de chargement résolu : attach_everything, attach_ev_test
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.2.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'attach_ev_test' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_test')
+[TLD Vibe-Loader] Mod 'attach_ev_test' (Attach Everything Test v1.2.0) chargé [2/2]
+[attach_ev_test] BOOT t=0.0s engine=4.8-stable (official) display=headless headless=true pid=21952
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[attach_ev_test] INFO monde pret apres 0.5s t=7.2s tld_things=/root/TldWorld/Items bodies_thing=139 scene=TldWorld
+[attach_ev_test] INFO stabilisation 5.0s terminee t=12.4s scene=TldWorld path=/root/TldWorld
+[attach_ev_test] INFO 2.0 inventaire: total=139 skeleton=0 avec_attachable=139 nommes_Attachable=129 nommes_Stuck=10 | raklap=2 szelveny=3 ornements_attachable0x=7 tournevis=10
+[attach_ev_test] PASS 2.1 corps dans le groupe thing: total=139 (>=20 attendu)
+[attach_ev_test] PASS 2.2 objets non-skeleton sans Attachable: count=0 []
+[attach_ev_test] INFO 2.3 generiques: n=116 non_conformes=0 qq=[]
+[attach_ev_test] PASS 2.3 Attachable generiques (sits=true rigid=true, hors raklap/szelveny) tous flat=false: n=116 non_conformes=0 []
+[attach_ev_test] INFO 2.4 surcharge tld_attachable v1.2.0: noeuds_attachable=139 script_avec__carrier_vehicle=139 script_avec__keep_off=139 script_ex='res://addons/tld_items/tld_attachable.gd'
+[attach_ev_test] INFO 3.0 vehicules du groupe vehicle: n=2 ["Car01(RigidBody3D, wheels=4, montees=4, sleeping=true)", "Bike01(RigidBody3D, wheels=2, montees=2, sleeping=true)"]
+[attach_ev_test] INFO 3.0 vehicule retenu=Car01(RigidBody3D) pos=(-3.529,11.525,-2.500) mass=734.0 freeze=false sleeping=true wheels=4 montees=4 ghost=Ghost(AnimatableBody3D) path='Car01/Ghost' rid=RID(39200166510747) top_level=true layer=32
+[attach_ev_test] INFO 3.0 roues de Car01: n=4 | [0]WheelFL mounted=true contact=true pos=(-2.458,11.227,-3.142) ground_body=Collider(StaticBody3D) ; [1]WheelFR mounted=true contact=true pos=(-2.458,11.227,-1.858) ground_body=Collider(StaticBody3D) ; [2]WheelRL mounted=true contact=true pos=(-4.874,11.227,-3.094) ground_body=Collider(StaticBody3D) ; [3]WheelRR mounted=true contact=true pos=(-4.874,11.227,-1.907) ground_body=Collider(StaticBody3D)
+[attach_ev_test] INFO stabilite initiale: rot=0.0000 deg deplacement=0.0000 m (0.5s) vvel=0.0045 m/s omega=0.0048 rad/s sleeping=true pos=(-3.529,11.525,-2.500)
+[attach_ev_test] INFO 3.0 candidats objets generiques libres (non geles, non attaches, hors /parts/, masse<=5kg, hors vehicule): 87
+[attach_ev_test] PASS 3.0 vehicule=Car01(RigidBody3D) wheels=4 montees=4 sleeping=true | roue=WheelFL pos=(-2.458,11.227,-3.142) | A=Kezdolevel mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' pos=(-23.665,12.015,3.318) freeze=false layer=10 mask=23 att={name=Attachable sits=true rigid=true flat=false attached=false target=''} | candidats=87 | ghost ok
+[attach_ev_test] INFO TEST 1 attache de A=Kezdolevel sur la roue WheelFL du vehicule Car01: A_att.attach_to(veh, (-2.458,11.227,-3.142), UP) sans arg snap (defaut CLOSEST) t=12.9s
+[attach_ev_test] INFO TEST 1 apres 0.6s (vehicule encore endormi, avant reveil): veh.sleeping=true _ray_exclude=[RID(24988119728272), RID(41184441401541)] | _wheel_q.exclude: taille=1 contient_A.rid=false
+[attach_ev_test] PASS 4.1 attache sur la roue: attached=true target='Car01' attendu='Car01' freeze=true | A.pos=(-2.517,11.089,-3.052) roue.pos=(-2.458,11.227,-3.142) ecart=0.1751 m (<1.0 attendu) A_rel_vehicule=(-0.552,-0.460,-1.001) | freeze_mode=1
+[attach_ev_test] INFO TEST 1 reveil vehicule Car01: sleeping_avant=true sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 4.2 le vehicule ignore A dans ses raycasts (vehicule eveille, _wheels() actif): _ray_exclude is_Array=true taille=2 contient_A.rid=true elements=[RID(24988119728272), RID(41184441401541)] | _wheel_q.exclude: taille=2 contient_A.rid=true meme_instance_que__ray_exclude=false elements=[RID(24988119728272), RID(41184441401541)]
+[attach_ev_test] PASS 4.3 exceptions de collision de A: n=1 contient_veh(rid)=true veh=Car01(RigidBody3D) liste=["Car01(RigidBody3D)"]
+[attach_ev_test] PASS 4.4 aucune roue ne prend A pour le sol (instantane, vehicule eveille sleeping=false): roues_en_contact=4 roues_avec_ground_body==A: 0 [] | n=4 | [0]WheelFL mounted=true contact=true pos=(-2.458,11.227,-3.142) ground_body=Collider(StaticBody3D) ; [1]WheelFR mounted=true contact=true pos=(-2.458,11.227,-1.858) ground_body=Collider(StaticBody3D) ; [2]WheelRL mounted=true contact=true pos=(-4.874,11.227,-3.094) ground_body=Collider(StaticBody3D) ; [3]WheelRR mounted=true contact=true pos=(-4.874,11.227,-1.907) ground_body=Collider(StaticBody3D)
+[attach_ev_test] PASS 4.5 stabilite voiture 2.0s (attache sur la roue): deplacement=0.0027 m (<0.30: true) rotation=0.1679 deg (<3.0: true) max_vitesse=0.0168 m/s (<1.0: true) max_vitesse_y=0.0166 m/s (<0.6: true) | max_omega=0.0155 rad/s dy_final=0.0019 m dy_min=0.0000 m dy_max=0.0022 m | duree=2.01s echantillons=121 frames_eveille=28 dt_max=0.021 | p0=(-3.528,11.525,-2.500) p1=(-3.527,11.527,-2.500) | roues_prenant_A=0
+[attach_ev_test] PASS 4.4b aucune roue n'a pris A pour le sol pendant la fenetre de 2.0s: prelevements_roue_ground_body==A=0 | n=4 | [0]WheelFL mounted=true contact=true pos=(-2.457,11.227,-3.142) ground_body=Collider(StaticBody3D) ; [1]WheelFR mounted=true contact=true pos=(-2.457,11.227,-1.858) ground_body=Collider(StaticBody3D) ; [2]WheelRL mounted=true contact=true pos=(-4.873,11.227,-3.094) ground_body=Collider(StaticBody3D) ; [3]WheelRR mounted=true contact=true pos=(-4.873,11.227,-1.907) ground_body=Collider(StaticBody3D)
+[attach_ev_test] PASS 4.6 A reste un solide pour le reste: collision_layer=10 (attendu 10=PROPS|INTERACT: true; avant attache=10) collision_mask=0 (attendu 0: true; avant=23) | intersect_shape sphere r=0.35 masque=PROPS(2) centre=A.pos=(-2.516,11.088,-3.052): resultats=1 contient_A=true colliders=["Kezdolevel(RigidBody3D)[A]"] | exceptions(A).size=1 | freeze=true
+[attach_ev_test] PASS 5.1 detachement: attached=false freeze=false target='' pos=(-2.402,10.935,-3.052)
+[attach_ev_test] INFO TEST 2 reveil vehicule Car01: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 5.2 _ray_exclude ne contient plus A.rid: is_Array=true contient_A.rid=false taille=1 elements=[RID(24988119728272)] | _wheel_q.exclude contient_A.rid=false (taille=1)
+[attach_ev_test] PASS 5.3 exceptions de collision de A sans veh: n=0 contient_veh=false liste=[]
+[attach_ev_test] INFO TEST 3 attache de A=Kezdolevel sur veh.ghost=Ghost(AnimatableBody3D) path='Car01/Ghost' rid=RID(39200166510747): A_att.attach_to(ghost, (-2.458,11.227,-3.142), UP) sans arg snap t=16.2s
+[attach_ev_test] PASS 6.1 attache via veh.ghost: attached=true target='Car01/Ghost' attendu='Car01/Ghost' freeze=true | A.pos=(-2.405,11.301,-3.042) ghost.pos=(-3.466,11.521,-2.452) ecart=1.2340 m
+[attach_ev_test] PASS 6.2 exceptions de collision de A: n=2 contient_ghost=true contient_veh=true ghost=Ghost(AnimatableBody3D) veh=Car01(RigidBody3D) liste=["Ghost(AnimatableBody3D)", "Car01(RigidBody3D)"]
+[attach_ev_test] INFO TEST 3 reveil vehicule Car01: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 6.3 _ray_exclude du vehicule contient A.rid (vehicule eveille): is_Array=true contient_A.rid=true taille=2 elements=[RID(24988119728272), RID(41184441401541)] | _wheel_q.exclude contient_A.rid=true (taille=2)
+[attach_ev_test] PASS 6.4 stabilite voiture 1.2s (attache via veh.ghost): deplacement=0.0077 m (<0.30: true) rotation=0.5338 deg (<3.0: true) max_vitesse=0.0490 m/s (<1.0: true) max_vitesse_y=0.0442 m/s (<0.6: true) | max_omega=0.1041 rad/s dy_final=0.0041 m dy_min=0.0000 m dy_max=0.0068 m | duree=1.20s echantillons=72 frames_eveille=42 dt_max=0.021 | p0=(-3.466,11.522,-2.454) p1=(-3.466,11.526,-2.460) | roues_prenant_A=0
+[attach_ev_test] PASS 6.4b aucune roue n'a pris A pour le sol pendant la fenetre 6.4: prelevements_roue_ground_body==A=0 | n=4 | [0]WheelFL mounted=true contact=true pos=(-2.368,11.227,-3.055) ground_body=Collider(StaticBody3D) ; [1]WheelFR mounted=true contact=true pos=(-2.425,11.227,-1.772) ground_body=Collider(StaticBody3D) ; [2]WheelRL mounted=true contact=true pos=(-4.784,11.227,-3.114) ground_body=Collider(StaticBody3D) ; [3]WheelRR mounted=true contact=true pos=(-4.836,11.227,-1.928) ground_body=Collider(StaticBody3D)
+[attach_ev_test] INFO TEST 3 detach reveil vehicule Car01: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 6.5 detach apres attache via ghost: _ray_exclude is_Array=true contient_A.rid=false | _wheel_q.exclude contient_A.rid=false (taille=1) | exceptions sans veh=true sans ghost=true (n=0 liste=[]) | attached=false freeze=false target=''
+[attach_ev_test] INFO TEST 4 attache normale de A=Kezdolevel sur Car01 hors roue: A_att.attach_to(veh, (-3.582,13.520,-2.402), UP) sans arg snap t=18.7s
+[attach_ev_test] INFO TEST 4 reveil vehicule Car01: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 7.1 attache normale (hors roue) a veh.pos+(0,1.9,0)=(-3.582,13.520,-2.402): attached=true target='Car01' attendu='Car01' freeze=true | _ray_exclude is_Array=true contient_A.rid=true taille=2 | exceptions n=1 contient_veh=true liste=["Car01(RigidBody3D)"] | _wheel_q.exclude contient_A.rid=true (taille=2) | A.pos=(-3.188,13.402,-2.469) rel_veh=(-0.088,1.865,-0.353)
+[attach_ev_test] PASS 7.2 stabilite voiture 1.0s (attache normale hors roue): deplacement=0.0095 m (<0.30: true) rotation=0.6429 deg (<3.0: true) max_vitesse=0.0384 m/s (<1.0: true) max_vitesse_y=0.0363 m/s (<0.6: true) | max_omega=0.0584 rad/s dy_final=-0.0061 m dy_min=-0.0064 m dy_max=0.0003 m | duree=1.01s echantillons=61 frames_eveille=25 dt_max=0.021 | p0=(-3.512,11.531,-2.393) p1=(-3.514,11.525,-2.386) | roues_prenant_A=0
+[attach_ev_test] INFO TEST 4 detach reveil vehicule Car01: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 7.3 detach apres attache normale: _ray_exclude is_Array=true contient_A.rid=false taille=1 | _wheel_q.exclude contient_A.rid=false (taille=1) | exceptions sans veh=true (n=0 liste=[]) | attached=false freeze=false target=''
+[attach_ev_test] PASS 7.4 etat final de A (detache): attached=false freeze=false target='' pos=(-3.196,12.292,-2.443)
+[attach_ev_test] RESULT: PASS (24/24 checks, 0 skipped)
+[attach_ev_test] DONE

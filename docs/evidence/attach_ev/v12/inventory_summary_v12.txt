@@ -1,0 +1,16 @@
+﻿=== inventaire attach_ev v1.2.0 - resume (fichiers complets: inventory_headless_v12.txt / inventory_windowed_v12.txt) ===
+date: 2026-12-28T17:26:36.2597607+01:00
+
+[headless (run2, final, 17:24)] === inventaire attach_ev v12 2026-12-28T17:24:44 scene=TldWorld bodies=139 ===
+  corps=139 skeleton=0 avec_attachable=139 sans_attachable=0
+  generiques conformes (Attachable sits=true rigid=true flat=false, hors raklap/szelveny/attachable0x/screwdriver)=116 ; non_conformes(flat=true)=0
+  raklap=2 szelveny=3 ornements_attachable0x=7 tournevis=10
+  autres (Attachable non generique, ex. ATTACH_AT_START sits=false)=1: Kolbasz_1 (kolbasz.tscn)
+
+[windowed (final, 17:25)] === inventaire attach_ev v12 2026-12-28T17:25:29 scene=TldWorld bodies=140 ===
+  corps=140 skeleton=0 avec_attachable=140 sans_attachable=0
+  generiques conformes (Attachable sits=true rigid=true flat=false, hors raklap/szelveny/attachable0x/screwdriver)=118 ; non_conformes(flat=true)=0
+  raklap=2 szelveny=3 ornements_attachable0x=6 tournevis=10
+  autres (Attachable non generique, ex. ATTACH_AT_START sits=false)=1: Kolbasz_1 (kolbasz.tscn)
+
+Controle 2.4 des sorties de test: tous les noeuds Attachable/Stuck (139 headless / 140 windowed) portent res://addons/tld_items/tld_attachable.gd et exposent _carrier_vehicle et _keep_off (surcharge v1.2.0 active).

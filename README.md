@@ -580,8 +580,9 @@ Everywhere* de Kuri (aucun code Unity embarqué).
 - **Documentation et tests** : `docs\attach-everything.md`, `docs\attach-everything-test.md` et le
   `README.md` du mod ; preuves en jeu dans `docs\evidence\attach_ev\` (passe v1.0.0 : chargement et
   inventaire — 142 corps, 0 objet sans `Attachable` —, attache véhicule / objet→objet / monde
-  statique et `save_data`/`load_data` : 18/18 vérifications PASS) et `docs\evidence\attach_ev\v11\`
-  (passe v1.1.0).
+  statique et `save_data`/`load_data` : 18/18 vérifications PASS), `docs\evidence\attach_ev\v11\`
+  (passe v1.1.0) et `docs\evidence\attach_ev\v12\` (passe v1.2.0 : 24/24 vérifications PASS, en
+  headless et fenêtré).
 
 ---
 
@@ -714,12 +715,12 @@ Crédits détaillés (versions, licences et rôle exact de chaque composant) :
   du mod Unity d'origine (Kuri), système d'attache natif, patchs de `tld_start_items.gd`,
   `tld_attach.gd` et `tld_attachable.gd` (correctif de collision avec le véhicule porteur), preuves.
 - [docs/attach-everything-test.md](docs/attach-everything-test.md) — rapport de test en jeu du mod
-  `attach_everything` (passes v1.0.0 et v1.1.0).
+  `attach_everything` (passes v1.0.0, v1.1.0 et v1.2.0).
 - [docs/evidence/](docs/evidence/) — captures et journaux du test d'intégration réel (capture du menu principal : [integration-windowed.png](docs/evidence/integration-windowed.png)).
 - [docs/evidence/manager-windowed.png](docs/evidence/manager-windowed.png) — capture du gestionnaire graphique TLD Vibe-Loader Manager.
 - [docs/evidence/attach_ev/](docs/evidence/attach_ev/) — preuves du test en jeu du mod
   `attach_everything` (chargement, inventaire, attache, sauvegarde/restauration, nettoyage) :
-  passe v1.0.0 à la racine, passe v1.1.0 dans `v11/`.
+  passe v1.0.0 à la racine, passe v1.1.0 dans `v11/`, passe v1.2.0 dans `v12/`.
 
 ---
 

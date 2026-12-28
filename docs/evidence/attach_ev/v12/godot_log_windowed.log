@@ -1,0 +1,61 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+D3D12 12_0 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4080
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 17:25:14
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'attach_ev_test' trouvé : 'Attach Everything Test' v1.2.0 (load_order=100, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Mod 'attach_everything' trouvé : 'Attach Everything' v1.2.0 (load_order=20, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Ordre de chargement résolu : attach_everything, attach_ev_test
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'attach_everything' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/attach_everything/mod.pck)
+[TLD Vibe-Loader] Mod 'attach_everything' (Attach Everything v1.2.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'attach_ev_test' : entrée 'main.gd' chargée (nœud 'Mod_attach_ev_test')
+[TLD Vibe-Loader] Mod 'attach_ev_test' (Attach Everything Test v1.2.0) chargé [2/2]
+[attach_ev_test] BOOT t=0.0s engine=4.8-stable (official) display=Windows headless=false pid=11236
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[attach_ev_test] INFO monde pret apres 0.5s t=8.3s tld_things=/root/TldWorld/Items bodies_thing=140 scene=TldWorld
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_bal/car04_bal.tscn': In external resource #0, invalid UID: 'uid://b2i6oh5junp88' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_kmh/car04_kmh.tscn': In external resource #0, invalid UID: 'uid://ba2imautb8jec' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/kmhkijelzo.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+WARNING: 'res://assets/items/pickupable/parts/car04/car04_jobb/car04_jobb.tscn': In external resource #0, invalid UID: 'uid://bl1o6jd6qldmx' - using text path instead: 'res://assets/items/pickupable/parts/car04/_shared/car04kmh_meshes/balkijelzo_001.res'.
+   at: open (core/io/resource_format_binary.cpp:1017)
+TLD hurt: 10.0 (broken glass), health 90.0
+[attach_ev_test] INFO stabilisation 5.0s terminee t=13.4s scene=TldWorld path=/root/TldWorld
+[attach_ev_test] INFO 2.0 inventaire: total=140 skeleton=0 avec_attachable=140 nommes_Attachable=130 nommes_Stuck=10 | raklap=2 szelveny=3 ornements_attachable0x=6 tournevis=10
+[attach_ev_test] PASS 2.1 corps dans le groupe thing: total=140 (>=20 attendu)
+[attach_ev_test] PASS 2.2 objets non-skeleton sans Attachable: count=0 []
+[attach_ev_test] INFO 2.3 generiques: n=118 non_conformes=0 qq=[]
+[attach_ev_test] PASS 2.3 Attachable generiques (sits=true rigid=true, hors raklap/szelveny) tous flat=false: n=118 non_conformes=0 []
+[attach_ev_test] INFO 2.4 surcharge tld_attachable v1.2.0: noeuds_attachable=140 script_avec__carrier_vehicle=140 script_avec__keep_off=140 script_ex='res://addons/tld_items/tld_attachable.gd'
+[attach_ev_test] INFO 3.0 vehicules du groupe vehicle: n=2 ["StartCar(RigidBody3D, wheels=4, montees=4, sleeping=false)", "Bike01(RigidBody3D, wheels=2, montees=2, sleeping=true)"]
+[attach_ev_test] INFO 3.0 vehicule retenu=StartCar(RigidBody3D) pos=(-3.868,11.447,-2.497) mass=760.0 freeze=false sleeping=false wheels=4 montees=4 ghost=Ghost(AnimatableBody3D) path='StartCar/Ghost' rid=RID(147738285048160) top_level=true layer=32
+[attach_ev_test] INFO 3.0 roues de StartCar: n=4 | [0]Wheel0 mounted=true contact=true pos=(-4.756,11.246,-3.190) ground_body=Collider(StaticBody3D) ; [1]Wheel1 mounted=true contact=true pos=(-2.381,11.246,-3.185) ground_body=Collider(StaticBody3D) ; [2]Wheel2 mounted=true contact=true pos=(-4.760,11.246,-1.817) ground_body=Collider(StaticBody3D) ; [3]Wheel3 mounted=true contact=true pos=(-2.385,11.246,-1.812) ground_body=Collider(StaticBody3D)
+[attach_ev_test] INFO stabilite initiale: rot=0.0000 deg deplacement=0.0004 m (0.5s) vvel=0.0039 m/s omega=0.0021 rad/s sleeping=true pos=(-3.868,11.446,-2.497)
+[attach_ev_test] INFO 3.0 candidats objets generiques libres (non geles, non attaches, hors /parts/, masse<=5kg, hors vehicule): 88
+[attach_ev_test] PASS 3.0 vehicule=StartCar(RigidBody3D) wheels=4 montees=4 sleeping=true | roue=Wheel0 pos=(-4.756,11.246,-3.190) | A=Kezdolevel mass=0.020 path='res://assets/items/buildings/kezdolevel/kezdolevel.tscn' pos=(-23.665,12.150,3.318) freeze=false layer=10 mask=23 att={name=Attachable sits=true rigid=true flat=false attached=false target=''} | candidats=88 | ghost ok
+[attach_ev_test] INFO TEST 1 attache de A=Kezdolevel sur la roue Wheel0 du vehicule StartCar: A_att.attach_to(veh, (-4.756,11.246,-3.190), UP) sans arg snap (defaut CLOSEST) t=13.9s
+[attach_ev_test] INFO TEST 1 apres 0.6s (vehicule encore endormi, avant reveil): veh.sleeping=true _ray_exclude=[RID(89335319756944), RID(164875204559230), RID(165059888152954)] | _wheel_q.exclude: taille=1 contient_A.rid=false
+[attach_ev_test] PASS 4.1 attache sur la roue: attached=true target='StartCar' attendu='StartCar' freeze=true | A.pos=(-4.815,11.108,-3.100) roue.pos=(-4.756,11.246,-3.190) ecart=0.1752 m (<1.0 attendu) A_rel_vehicule=(-0.601,-0.326,0.953) | freeze_mode=1
+[attach_ev_test] INFO TEST 1 reveil vehicule StartCar: sleeping_avant=true sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 4.2 le vehicule ignore A dans ses raycasts (vehicule eveille, _wheels() actif): _ray_exclude is_Array=true taille=3 contient_A.rid=true elements=[RID(89335319756944), RID(164875204559230), RID(165059888152954)] | _wheel_q.exclude: taille=3 contient_A.rid=true meme_instance_que__ray_exclude=false elements=[RID(89335319756944), RID(164875204559230), RID(165059888152954)]
+[attach_ev_test] PASS 4.3 exceptions de collision de A: n=1 contient_veh(rid)=true veh=StartCar(RigidBody3D) liste=["StartCar(RigidBody3D)"]
+[attach_ev_test] PASS 4.4 aucune roue ne prend A pour le sol (instantane, vehicule eveille sleeping=false): roues_en_contact=4 roues_avec_ground_body==A: 0 [] | n=4 | [0]Wheel0 mounted=true contact=true pos=(-4.756,11.246,-3.190) ground_body=Collider(StaticBody3D) ; [1]Wheel1 mounted=true contact=true pos=(-2.381,11.246,-3.185) ground_body=Collider(StaticBody3D) ; [2]Wheel2 mounted=true contact=true pos=(-4.760,11.246,-1.817) ground_body=Collider(StaticBody3D) ; [3]Wheel3 mounted=true contact=true pos=(-2.385,11.246,-1.812) ground_body=Collider(StaticBody3D)
+[attach_ev_test] PASS 4.5 stabilite voiture 2.0s (attache sur la roue): deplacement=0.0022 m (<0.30: true) rotation=0.0685 deg (<3.0: true) max_vitesse=0.1633 m/s (<1.0: true) max_vitesse_y=0.1633 m/s (<0.6: true) | max_omega=0.0163 rad/s dy_final=0.0021 m dy_min=-0.0118 m dy_max=0.0041 m | duree=2.00s echantillons=120 frames_eveille=63 dt_max=0.025 | p0=(-3.868,11.446,-2.497) p1=(-3.867,11.448,-2.497) | roues_prenant_A=0
+[attach_ev_test] PASS 4.4b aucune roue n'a pris A pour le sol pendant la fenetre de 2.0s: prelevements_roue_ground_body==A=0 | n=4 | [0]Wheel0 mounted=true contact=true pos=(-4.756,11.246,-3.190) ground_body=Collider(StaticBody3D) ; [1]Wheel1 mounted=true contact=true pos=(-2.381,11.246,-3.185) ground_body=Collider(StaticBody3D) ; [2]Wheel2 mounted=true contact=true pos=(-4.759,11.246,-1.817) ground_body=Collider(StaticBody3D) ; [3]Wheel3 mounted=true contact=true pos=(-2.384,11.246,-1.812) ground_body=Collider(StaticBody3D)
+[attach_ev_test] PASS 4.6 A reste un solide pour le reste: collision_layer=10 (attendu 10=PROPS|INTERACT: true; avant attache=10) collision_mask=0 (attendu 0: true; avant=23) | intersect_shape sphere r=0.35 masque=PROPS(2) centre=A.pos=(-4.815,11.111,-3.100): resultats=1 contient_A=true colliders=["Kezdolevel(RigidBody3D)[A]"] | exceptions(A).size=1 | freeze=true
+[attach_ev_test] PASS 5.1 detachement: attached=false freeze=false target='' pos=(-4.819,11.106,-3.124)
+[attach_ev_test] INFO TEST 2 reveil vehicule StartCar: sleeping_avant=false sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 5.2 _ray_exclude ne contient plus A.rid: is_Array=true contient_A.rid=false taille=2 elements=[RID(89335319756944), RID(165059888152954)] | _wheel_q.exclude contient_A.rid=false (taille=2)
+[attach_ev_test] PASS 5.3 exceptions de collision de A sans veh: n=0 contient_veh=false liste=[]
+[attach_ev_test] INFO TEST 3 attache de A=Kezdolevel sur veh.ghost=Ghost(AnimatableBody3D) path='StartCar/Ghost' rid=RID(147738285048160): A_att.attach_to(ghost, (-4.756,11.246,-3.190), UP) sans arg snap t=17.2s
+[attach_ev_test] PASS 6.1 attache via veh.ghost: attached=true target='StartCar/Ghost' attendu='StartCar/Ghost' freeze=true | A.pos=(-4.811,11.116,-3.126) ghost.pos=(-3.868,11.446,-2.497) ecart=1.1803 m
+[attach_ev_test] PASS 6.2 exceptions de collision de A: n=2 contient_ghost=true contient_veh=true ghost=Ghost(AnimatableBody3D) veh=StartCar(RigidBody3D) liste=["Ghost(AnimatableBody3D)", "StartCar(RigidBody3D)"]
+[attach_ev_test] INFO TEST 3 reveil vehicule StartCar: sleeping_avant=true sleeping_apres=false (veh.sleeping=false -> _wheels() tourne; le vehicule se rendort seul apres ~0.5s)
+[attach_ev_test] PASS 6.3 _ray_exclude du vehicule contient A.rid (vehicule eveille): is_Array=true contient_A.rid=true taille=3 elements=[RID(89335319756944), RID(165059888152954), RID(164875204559230)] | _wheel_q.exclude contient_A.rid=true (taille=3)
+[attach_ev_test] PASS 6.4 stabilite voiture 1.2s (attache via veh.ghost): deplacement=0.0004 m (<0.30: true) rotation=0.0000 deg (<3.0: true) max_vitesse=0.0018 m/s (<1.0: true) max_vitesse_y=0.0018 m/s (<0.6: true) | max_omega=0.0013 rad/s dy_final=0.0003 m dy_min=0.0000 m dy_max=0.0004 m | duree=1.20s echantillons=72 frames_eveille=28 dt_max=0.023 | p0=(-3.868,11.446,-2.497) p1=(-3.868,11.446,-2.497) | roues_prenant_A=0
+[attach_ev_test] PASS 6.4b aucune roue n'a pris A pour le sol pendant la fenetre 6.4: prelevements_roue_ground_body==A=0 | n=4 | [0]Wheel0 mounted=true contact=true pos=(-4.757,11.246,-3.190) ground_body=Collider(StaticBody3D) ; [1]Wheel1 mounted=true contact=true pos=(-2.382,11.246,-3.185) ground_body=Collider(StaticBody3D) ; [2]Wheel2 mounted=true contact=true pos=(-4.759,11.246,-1.817) ground_body=Collider(StaticBody3D) ; [3]W
