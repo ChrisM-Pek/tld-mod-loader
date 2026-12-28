@@ -1,0 +1,8 @@
+{
+  "name": "Demo Override (Humans)",
+  "version": "1.0.0",
+  "author": "TLD Modding",
+  "description": "Mod d'exemple : surcharge le script d'autoload Humans via un PCK (ajoute une ligne de log au demarrage).",
+  "enabled": true,
+  "load_order": 10
+}

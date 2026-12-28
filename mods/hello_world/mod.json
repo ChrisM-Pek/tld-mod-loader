@@ -1,0 +1,9 @@
+{
+  "name": "Hello World",
+  "version": "1.0.0",
+  "author": "Chris",
+  "description": "Mod d'exemple en GDScript pur pour TLD Vibe-Loader (The Long Drive) : il verifie que le loader demarre avant les autoloads du jeu, journalise son chargement et depose un fichier marqueur dans son dossier (loaded_marker.txt).",
+  "enabled": true,
+  "load_order": 0,
+  "entry": "main.gd"
+}

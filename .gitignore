@@ -1,0 +1,15 @@
+# Sorties de build : l'executable du gestionnaire est un asset de release, non versionne
+/manager/target/
+/dist/
+
+# Cache Godot
+.godot/
+*.tmp
+
+# Fichiers systeme / debogage Windows
+*.pdb
+Thumbs.db
+desktop.ini
+
+# Remarque : ne pas ignorer *.log globalement ; les journaux de preuve
+# sous docs/evidence/ et docs/ doivent rester suivis par git.

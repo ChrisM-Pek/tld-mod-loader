@@ -1,0 +1,8 @@
+{
+  "name": "Attach Everything",
+  "version": "1.1.0",
+  "author": "Portage Godot de l'idee de Kuri (Mount Anything Everywhere, version Unity) - TLD Vibe-Loader",
+  "description": "Attache n'importe quel objet n'importe ou : chaque objet recoit le composant Attachable du jeu (comme le raklap). Par defaut, l'objet attache garde l'orientation dans laquelle on le tient (mode Closest point). Viser, appuyer sur G pour l'attacher (vehicules, murs, sol, autres objets). RShift+R fait defiler le point d'accroche : Closest point -> Origin -> Flat ; R bascule la collision pendant la visee. Les attachements sont sauvegardes.",
+  "enabled": true,
+  "load_order": 20
+}

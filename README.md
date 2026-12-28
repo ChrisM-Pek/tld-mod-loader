@@ -1,0 +1,691 @@
+# TLD Vibe-Loader — mod loader pour The Long Drive (version Godot 4.8)
+
+**TLD Vibe-Loader** est un chargeur de mods au démarrage pour *The Long Drive* (Godot 4.8.stable,
+PCK embarqué dans l'exécutable). Version **0.1.0**.
+
+> Dépôt GitHub privé : `ChrisM-Pek/tld-mod-loader` — release `v0.1.0` : archive
+> `TLD-Vibe-Loader-v0.1.0.zip`, exécutable `TLD-Vibe-Loader-Manager.exe` et `SHA256SUMS.txt`.
+
+Il s'installe **100 % côté utilisateur**, dans le dossier de données du jeu `%APPDATA%\TLD`
+(`user://`) : le dossier Steam du jeu n'est **jamais modifié**, aucune sauvegarde ni aucun réglage
+du jeu n'est touché. Toute l'installation tient dans un fichier de configuration utilisateur
+(`override.cfg`) et un dossier `mod_loader\`, et se retire proprement avec un seul script.
+
+- Mods **GDScript pur** : un dossier avec `mod.json` + `main.gd`, sans PCK.
+- Mods **PCK** : surcharge de fichiers du jeu (scripts, données, ressources) avec
+  `ProjectSettings.load_resource_pack`, montés **avant** que le jeu ne charge ses propres autoloads.
+- **Mod fourni** : `attach_everything` (PCK) rend tous les objets attachables — voir
+  [Mod fourni — attach_everything](#mod-fourni--attach_everything).
+- Journalisation claire dans `%APPDATA%\TLD\logs\mod_loader.log` et `godot.log`.
+- **Gestionnaire graphique (Rust)** : *TLD Vibe-Loader Manager* (`dist\TLD-Vibe-Loader-Manager.exe`),
+  application Windows native pour activer/désactiver les mods, régler leur ordre de chargement,
+  suivre l'état du loader et du journal, et lancer le jeu.
+
+---
+
+## Sommaire
+
+1. [Comment ça marche](#comment-ça-marche)
+2. [Prérequis](#prérequis)
+3. [Installation](#installation)
+4. [Désinstallation](#désinstallation)
+5. [Gestionnaire graphique — TLD Vibe-Loader Manager](#gestionnaire-graphique--tld-vibe-loader-manager)
+6. [Arborescence des fichiers](#arborescence-des-fichiers)
+7. [Écrire un mod](#écrire-un-mod)
+8. [Les mods d'exemple](#les-mods-dexemple)
+9. [Mod fourni — attach_everything](#mod-fourni--attach_everything)
+10. [Journaux et dépannage](#journaux-et-dépannage)
+11. [Limites connues et suite](#limites-connues-et-suite)
+12. [Sources, crédits et remerciements](#sources-crédits-et-remerciements)
+13. [Licence](#licence)
+
+---
+
+## Comment ça marche
+
+1. **Point d'entrée officiel de Godot.** Le projet du jeu déclare
+   `application/config/project_settings_override="user://override.cfg"`. Au démarrage, le moteur lit
+   donc `%APPDATA%\TLD\override.cfg` et fusionne son contenu dans les paramètres du projet
+   (`ProjectSettings`), par-dessus ceux du jeu.
+2. **Autoload préposé.** L'installateur ajoute dans ce fichier :
+
+   ```ini
+   [autoload_prepend]
+   ModLoader="*user://mod_loader/mod_loader.gd"
+   ```
+
+   Grâce à la section `[autoload_prepend]`, Godot enregistre le singleton `ModLoader` **avant tous
+   les autoloads du jeu**. Aucun fichier du jeu n'est modifié : c'est un mécanisme standard du moteur,
+   qui ne fait qu'ajouter une entrée à la liste des autoloads.
+3. **Chargement dans `_init()`.** Le script `mod_loader.gd` est un simple `extends Node`. Son
+   `_init()` s'exécute avant que les scripts des autoloads du jeu ne soient chargés. C'est là que
+   TLD Vibe-Loader :
+   - scanne `user://mods` (un sous-dossier par mod, avec `mod.json`) ;
+   - résout l'ordre de chargement (`load_order`, puis dépendances, puis ordre alphabétique) ;
+   - monte les PCK de chaque mod, dans l'ordre, avec `ProjectSettings.load_resource_pack(chemin, true)`
+     (le second argument `true` remplace les fichiers déjà présents : un PCK monté plus tard écrase
+     ceux montés avant) ;
+   - instancie le script d'entrée de chaque mod (`Node` nommé `Mod_<id>`) et l'ajoute comme enfant
+     du nœud `ModLoader`.
+4. **Entrée dans l'arbre et `_ready()`.** Godot instancie d'abord tous les autoloads, puis les ajoute
+   à `/root`, puis propage les `_ready()`. Résultat : le `_ready()` des scripts d'entrée des mods
+   s'exécute **avant** le `_ready()` de tous les autoloads du jeu et **avant** la scène principale.
+
+   ```
+   ModLoader._init()  →  _init() des autoloads du jeu  →  _enter_tree  →  _ready() des mods
+                      →  ModLoader._ready()  →  _ready() des autoloads du jeu  →  scène principale
+   ```
+
+   Les PCK étant montés dès `ModLoader._init()`, un script `.gdc` fourni par un PCK (avec son
+   `.gd.remap`) remplace celui du jeu **avant** que le jeu ne le charge : on peut donc surcharger
+   aussi bien du contenu que des scripts, y compris des autoloads du jeu.
+
+En résumé : `override.cfg` → `[autoload_prepend]` → `ModLoader` avant les autoloads du jeu →
+montage des PCK → scripts d'entrée des mods. **Aucun fichier du jeu n'est modifié.**
+
+> **Cohabitation de `override.cfg` avec le jeu.** Le jeu utilise aussi ce fichier pour ses réglages de
+> projet (renderer / `rendering_method`, pilote graphique : `addons/alapok_core/settings.gd`, fonction
+> `_save_override`, et `docs/game-architecture.md`). Il le lit avec `ConfigFile` et le réécrit (normalisé :
+> ligne vide après l'en-tête de section) à la sortie propre ou quand un tel réglage change ; notre section
+> `[autoload_prepend]` et la ligne `ModLoader` sont préservées — vérifié en runs réels : `docs/test-report.md`
+> (§8 et §10) et `docs/evidence/override.cfg` (65 octets, les deux mods se chargent au lancement suivant).
+> En pratique : ligne vide ou sections de réglages à côté de `[autoload_prepend]` sont normales ; ne
+> supprimez pas le fichier tant que les mods doivent se charger ; relancer `install.ps1` la rajoute si besoin.
+
+---
+
+## Prérequis
+
+- Windows avec *The Long Drive* installé via Steam (Godot 4.8.stable, PCK embarqué).
+- **Windows PowerShell 5.1** (`powershell.exe`), déjà présent sur Windows. Le script
+  `installer\install.ps1` est écrit pour PowerShell 5.1 et sa source est 100 % ASCII.
+- Droit d'écrire dans `%APPDATA%\TLD` (dossier utilisateur courant) — **aucun droit administrateur
+  n'est nécessaire**.
+- Pour **construire** des mods PCK uniquement : Godot 4.8 console et GDRE Tools (voir
+  [Surcharger un fichier du jeu](#surcharger-un-fichier-du-jeu-avec-un-pck) et `docs\pack-tool.md`).
+  Les mods GDScript purs n'en ont pas besoin.
+
+---
+
+## Installation
+
+Depuis la racine du dépôt (ou du dossier extrait de l'archive) :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\installer\install.ps1" -WithExamples
+```
+
+`-ExecutionPolicy Bypass` évite tout blocage lié à la politique d'exécution PowerShell, sans rien
+changer à la configuration du système.
+
+### Paramètres de `install.ps1`
+
+| Paramètre | Effet |
+|---|---|
+| *aucun* | Installe le loader (et seulement le loader). |
+| `-WithExamples` | Copie aussi les mods d'exemple `hello_world`, `hello_menu` et `demo_override` dans `mods\` (remplace les versions déjà présentes). |
+| `-Root <chemin>` | Dossier utilisateur cible (par défaut `%APPDATA%\TLD`). Utile pour tester sans toucher au vrai dossier du jeu. |
+| `-Uninstall` | Désinstalle le loader (voir [Désinstallation](#désinstallation)). |
+| `-Purge` | Avec `-Uninstall` uniquement : supprime aussi `mods\` et `logs\mod_loader.log`. |
+
+### Ce que fait l'installation
+
+1. Copie **tous** les fichiers de `tld-mod-loader\loader\` vers `%APPDATA%\TLD\mod_loader\`
+   (le dossier est créé si besoin, les fichiers existants sont écrasés). Le chemin source est résolu
+   par rapport à l'emplacement de `install.ps1` : gardez l'arborescence du projet intacte.
+2. Crée `%APPDATA%\TLD\mods\` et `%APPDATA%\TLD\logs\` s'ils n'existent pas.
+3. Met à jour `%APPDATA%\TLD\override.cfg` :
+   - si le fichier n'existe pas, il est créé avec la section `[autoload_prepend]` et la ligne
+     `ModLoader="*user://mod_loader/mod_loader.gd"` ;
+   - s'il existe, **tout son contenu est préservé** (sections, clés, commentaires, encodage des
+     caractères) et la ligne est ajoutée dans `[autoload_prepend]` (la section est ajoutée à la fin
+     si elle est absente) ;
+   - avant toute modification, l'ancien fichier est sauvegardé une fois dans `override.cfg.bak` ;
+   - le fichier est réécrit en **UTF-8 sans BOM** ;
+   - relancer l'installation ne duplique jamais la ligne (opération idempotente).
+4. Avec `-WithExamples` : remplace `mods\hello_world` et `mods\hello_menu` par les versions du
+   paquet et, si `examples\demo_override` existe, remplace `mods\demo_override`.
+5. Affiche un résumé en français : chemins, nombre de mods détectés dans `mods\`, étapes suivantes.
+
+Code de sortie : `0` en cas de succès, `1` en cas d'erreur (message `ERREUR : ...`).
+
+### Après l'installation
+
+Lancez le jeu **normalement depuis Steam**. Rien d'autre à faire : TLD Vibe-Loader démarre avec le
+jeu. Vérifiez ensuite `%APPDATA%\TLD\logs\mod_loader.log`.
+
+---
+
+## Désinstallation
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\installer\install.ps1" -Uninstall
+```
+
+- Retire la ligne `ModLoader` de `override.cfg` (section `[autoload_prepend]`). Si cette section
+  devient vide, son en-tête est retiré aussi ; les autres sections, clés et commentaires sont
+  préservés. Si `override.cfg` n'a plus aucun contenu, le fichier est supprimé. La sauvegarde
+  `override.cfg.bak` n'est jamais touchée.
+- Supprime le dossier `%APPDATA%\TLD\mod_loader\`.
+- **Conserve** `mods\` et `logs\` (dont `logs\mod_loader.log`).
+
+Pour tout nettoyer, y compris les mods et le journal du loader :
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File ".\installer\install.ps1" -Uninstall -Purge
+```
+
+`-Purge` supprime en plus `mods\` et `logs\mod_loader.log`. Les autres journaux du jeu
+(`logs\godot.log`, etc.), les réglages et les sauvegardes ne sont **pas** touchés.
+`-Purge` seul (sans `-Uninstall`) est refusé avec une erreur (code 1) pour éviter toute suppression
+accidentelle.
+
+---
+
+## Gestionnaire graphique — TLD Vibe-Loader Manager
+
+**TLD Vibe-Loader Manager** est une application Windows native écrite en Rust (sources dans `manager\`,
+exécutable fourni dans l'archive de la release `v0.1.0` et son asset :
+`dist\TLD-Vibe-Loader-Manager.exe`). C'est le compagnon graphique de TLD Vibe-Loader : il travaille
+sur le dossier utilisateur `%APPDATA%\TLD` (ou sur celui passé en `--root`).
+
+```powershell
+.\dist\TLD-Vibe-Loader-Manager.exe
+```
+
+`dist\` et `manager\target\` sont des sorties de build **non suivies par git** : l'exécutable est
+reconstruit par `manager\build.ps1` ou `cargo build --release --locked` (dans `manager\`), puis copié
+dans `dist\`.
+
+Ce qu'il permet :
+
+- **Lister les mods** de `%APPDATA%\TLD\mods` et **activer / désactiver** chacun d'eux : la clé
+  `enabled` de son `mod.json` est modifiée (JSON réécrit avec 2 espaces d'indentation, les autres
+  clés sont conservées).
+- **Régler l'ordre de chargement** avec les boutons `[−]` / `[+]` (clé `load_order` du `mod.json`),
+  et afficher l'**ordre effectif calculé** avec les **avertissements de dépendances** et le **statut**
+  de chaque mod : `Chargé #N`, `Désactivé`, `Ignoré : raison`.
+- **État du loader** : `Actif v0.1.0` ou absent, avec un bouton **« Installer le loader »**.
+- **Journal** : affiche la fin de `logs\mod_loader.log` ; ouvre les dossiers `mods\` et `logs\`.
+- **Lancer le jeu** : bouton principal **« Lancer The Long Drive »** (lancement direct de
+  l'exécutable du jeu, détecté via la config `%APPDATA%\TLD\vibe_manager.json`, le chemin Steam par
+  défaut, la clé `SteamPath` du registre ou `libraryfolders.vdf`) et bouton optionnel **« Via Steam »**
+  (`steam://rungameid/1017180`).
+
+Options en ligne de commande (utiles pour les tests) : `--root <dir>` (utilise un autre dossier que
+`%APPDATA%\TLD`), `--selftest [--out <fichier>]`, `--launch-game`, `--version`.
+
+Reconstruction depuis les sources (Rust stable, toolchain Windows, GNU ou MSVC ;
+`cargo build --release --locked` avec le `Cargo.lock` fourni ; dépendances `eframe`, `serde`,
+`serde_json`) :
+
+```powershell
+cd .\manager
+cargo build --release --locked
+```
+
+Un script `manager\build.ps1` est également fourni. Détails complets (interface, configuration,
+tests) : `docs\manager.md` ; capture : `docs\evidence\manager-windowed.png`.
+
+---
+
+## Arborescence des fichiers
+
+### La racine du dépôt `tld-mod-loader\`
+
+```
+tld-mod-loader\
+├─ installer\
+│  └─ install.ps1              # installation / désinstallation (PowerShell 5.1)
+├─ loader\
+│  └─ mod_loader.gd            # le loader (autoload ModLoader), copié vers %APPDATA%\TLD\mod_loader\
+├─ manager\                    # sources Rust du gestionnaire graphique (TLD Vibe-Loader Manager)
+├─ mods\
+│  ├─ attach_everything\       # mod PCK fourni : attacher n'importe quel objet (portage Godot du mod de Kuri)
+│  │  ├─ mod.json
+│  │  ├─ mod.pck
+│  │  ├─ README.md
+│  │  ├─ src\addons\tld_items\tld_start_items.gd
+│  │  └─ src\addons\tld_items\tld_attach.gd
+│  ├─ hello_world\             # mod d'exemple en GDScript pur
+│  │  ├─ mod.json
+│  │  └─ main.gd
+│  └─ hello_menu\              # mod d'exemple GDScript pur : « Hello World » dans le menu principal
+│     ├─ mod.json
+│     ├─ main.gd
+│     └─ README.md
+├─ examples\
+│  └─ demo_override\           # mod d'exemple PCK (surcharge d'un script du jeu)
+│     ├─ mod.json
+│     ├─ mod.pck
+│     └─ src\addons\alapok_human\humans.gd
+├─ tools\
+│  ├─ pack_mod.ps1             # construction d'un mod PCK (.gd compilés en .gdc + .gd.remap)
+│  └─ pck_packer.gd            # helper Godot (PCKPacker)
+├─ docs\                       # documentation technique (voir Sources, crédits et remerciements)
+│  ├─ manager.md               # TLD Vibe-Loader Manager : interface, configuration, tests
+│  ├─ releases\                # notes de release (ex. v0.1.0)
+│  └─ ...
+├─ CREDITS.md                  # sources, crédits et remerciements
+├─ LICENSE                     # licence CC BY-NC-SA 4.0
+└─ README.md
+```
+
+> **Sorties de build non versionnées** : `dist\` (dont `dist\TLD-Vibe-Loader-Manager.exe`, fourni
+> dans l'archive de la release `v0.1.0` et son asset) et `manager\target\` ne sont pas suivis par
+> git ; l'exécutable se reconstruit avec `manager\build.ps1` ou `cargo build --release --locked`
+> puis se copie dans `dist\`.
+
+### Le dossier utilisateur `%APPDATA%\TLD\` (= `user://`)
+
+```
+%APPDATA%\TLD\
+├─ override.cfg                # ajouté par l'installateur (section [autoload_prepend])
+├─ override.cfg.bak            # sauvegarde de l'ancien override.cfg (si le fichier existait déjà)
+├─ vibe_manager.json           # config du gestionnaire TLD Vibe-Loader Manager (chemin du jeu, etc.)
+├─ mod_loader\
+│  └─ mod_loader.gd            # le loader
+├─ mods\                       # un sous-dossier par mod ; le nom du dossier = id du mod
+│  ├─ hello_world\
+│  │  ├─ mod.json
+│  │  ├─ main.gd
+│  │  └─ loaded_marker.txt     # créé par le mod au lancement (preuve de chargement)
+│  └─ demo_override\
+│     ├─ mod.json
+│     ├─ mod.pck
+│     └─ src\...
+├─ logs\
+│  ├─ mod_loader.log           # journal du loader et des mods (réécrit à chaque lancement)
+│  └─ godot.log                # journal du moteur Godot (console, print(), erreurs)
+└─ settings.cfg, saves\, ...   # fichiers du jeu : jamais modifiés par TLD Vibe-Loader
+```
+
+Le contenu de `override.cfg` après installation :
+
+```ini
+[autoload_prepend]
+ModLoader="*user://mod_loader/mod_loader.gd"
+```
+
+Si `override.cfg` contenait déjà d'autres sections ou clés, elles sont conservées telles quelles et
+la ligne est simplement insérée dans `[autoload_prepend]`.
+
+---
+
+## Écrire un mod
+
+Un mod est un **sous-dossier de `%APPDATA%\TLD\mods\`**. Le nom du dossier est l'**id** du mod
+(utilisé par `ModLoader.get_mod(id)`, les dépendances et le nom du nœud `Mod_<id>`). Le dossier doit
+contenir un `mod.json`.
+
+Un mod en GDScript pur se résume à deux fichiers :
+
+```
+%APPDATA%\TLD\mods\mon_super_mod\
+├─ mod.json
+└─ main.gd
+```
+
+### `mod.json`
+
+Toutes les clés sont **optionnelles** (le nom du dossier sert d'id). Les clés inconnues sont ignorées ;
+un mauvais type déclenche un avertissement (`WARN`) dans le journal et la valeur par défaut est
+utilisée ; un `mod.json` absent ou invalide fait ignorer le mod (message dans le journal).
+
+| Clé | Type | Défaut | Rôle |
+|---|---|---|---|
+| `name` | chaîne | id du dossier | Nom lisible du mod. |
+| `version` | chaîne | `"0.0.0"` | Version du mod. |
+| `author` | chaîne | `""` | Auteur. |
+| `description` | chaîne | `""` | Description. |
+| `enabled` | booléen | `true` | `false` : le mod est ignoré (journalisé). Tout mod qui en dépend est ignoré aussi. |
+| `load_order` | nombre | `0` | Ordre de chargement croissant : plus la valeur est grande, plus le mod est chargé tard, et plus ses PCK écrasent ceux chargés avant lui. À valeur égale, tri alphabétique de l'id. |
+| `dependencies` | tableau de chaînes | `[]` | Ids de mods qui doivent être chargés **avant** celui-ci. Un mod dont une dépendance est absente, désactivée ou en échec est ignoré (erreur dans le journal). |
+| `pck` | chaîne ou tableau de chaînes | absent / vide | Chemins de PCK **relatifs au dossier du mod**, montés dans l'ordre donné. Si la clé est absente ou vide, tous les `*.pck` à la racine du mod sont montés automatiquement, triés par nom. |
+| `entry` | chaîne | `"main.gd"` s'il existe | Chemin (relatif au dossier du mod) du script GDScript d'entrée, qui doit `extends Node`. Absent : `main.gd` est utilisé s'il est présent. `""` : aucune entrée (mod de données/PCK seulement). |
+
+Exemple (`mods\hello_world\mod.json`) :
+
+```json
+{
+  "name": "Hello World",
+  "version": "1.0.0",
+  "author": "Chris",
+  "description": "Mod d'exemple en GDScript pur pour TLD Vibe-Loader (The Long Drive) : il verifie que le loader demarre avant les autoloads du jeu, journalise son chargement et depose un fichier marqueur dans son dossier (loaded_marker.txt).",
+  "enabled": true,
+  "load_order": 0,
+  "entry": "main.gd"
+}
+```
+
+### `main.gd` minimal
+
+```gdscript
+extends Node
+
+
+func _ready() -> void:
+	ModLoader.log("Mon mod demarre avant les autoloads du jeu !")
+```
+
+Le loader instancie ce script, nomme le nœud `Mod_<id>` et l'ajoute comme enfant de l'autoload
+`ModLoader`. Le monde n'est pas encore chargé dans `_ready()` : contentez-vous d'initialiser, de
+journaliser ou d'enregistrer des choses ; pour agir sur la scène du jeu, attendez un signal ou
+utilisez `call_deferred()` / `get_tree().process_frame`.
+
+### Hooks et cycle de vie d'un script d'entrée
+
+| Moment | Quand | Accès à `ModLoader` (nom global) | À savoir |
+|---|---|---|---|
+| `_init()` | À l'instanciation du script par le loader, pendant `ModLoader._init()`. | **Non** | Pas encore dans l'arbre (`get_tree()` vaut `null`). À éviter. |
+| `mod_loaded(info: Dictionary)` | Hook **optionnel** : appelé juste après l'ajout du nœud, pendant `ModLoader._init()`, si le script définit cette méthode. | **Non** (l'initialisation du loader n'est pas finie) | `info` est la fiche du mod (mêmes champs que `get_mod(id)`, voir ci-dessous). Utilisez `print()` (visible dans `godot.log`) ou `call_deferred()` ; `hello_world` conserve `info` et la journalise dans `_ready()`. |
+| `_enter_tree()` | Quand le nœud entre dans l'arbre. | Oui | Les autoloads du jeu ne sont pas encore prêts. |
+| `_ready()` | **Avant** le `_ready()` des autoloads du jeu et avant la scène principale. | Oui | Moment recommandé pour utiliser l'API et écrire/lire des fichiers `user://`. |
+
+### API du singleton `ModLoader`
+
+| Membre | Rôle |
+|---|---|
+| `ModLoader.LOADER_VERSION` | Version du loader (`"0.1.0"`). |
+| `ModLoader.log(message: String, level: String = "INFO")` | Écrit une ligne dans `user://logs/mod_loader.log` (format `[HH:MM:SS] [NIVEAU] message`) et l'affiche sur la console (`[TLD Vibe-Loader] ...`). Niveaux : `"INFO"`, `"WARN"`, `"ERROR"`. |
+| `ModLoader.get_mods() -> Array` | Liste (copie) des fiches des mods chargés, dans l'ordre de chargement. |
+| `ModLoader.get_mod(id: String) -> Dictionary` | Fiche d'un mod chargé, ou `{}` s'il est absent. |
+| `ModLoader.is_mod_loaded(id: String) -> bool` | Vrai si le mod est chargé. |
+| `ModLoader.get_mod_count() -> int` | Nombre de mods chargés. |
+| `signal mods_loaded(mods: Array)` | Émis par `ModLoader` à la fin de son `_ready()`, une fois tous les mods chargés (et après le `_ready()` de leurs scripts d'entrée). |
+
+Champs d'une fiche de mod (retour de `get_mod`, argument de `mod_loaded`, éléments de `get_mods`) :
+
+| Champ | Contenu |
+|---|---|
+| `id` | Id du mod (= nom du dossier). |
+| `name`, `version`, `author`, `description` | Valeurs de `mod.json` (avec leurs défauts). |
+| `dir` | Dossier du mod, ex. `user://mods/hello_world`. |
+| `abs_dir` | Même dossier en chemin absolu. |
+| `load_order` | Valeur numérique de `load_order`. |
+| `pck` | Tableau des PCK effectivement montés (chemins relatifs au mod). |
+| `entry` | Chemin relatif du script d'entrée (`""` si aucun). |
+| `order` | Position dans l'ordre de chargement (0 = premier chargé), `-1` tant que le mod n'est pas enregistré. |
+
+### Ordre de chargement et dépendances
+
+- Les mods sont triés par `load_order` **croissant**, puis par **id alphabétique** en cas d'égalité.
+- Un mod n'est chargé qu'après **toutes** ses `dependencies` (même si son `load_order` est plus
+  petit) ; la résolution est déterministe (à chaque étape, le premier mod prêt dans l'ordre
+  `(load_order, id)` est chargé).
+- Si une dépendance est **introuvable**, **désactivée** (`enabled: false`) ou **en échec** (manifeste
+  invalide, PCK introuvable/illisible…), ou en cas de **cycle**, le mod est ignoré et la raison est
+  écrite en `ERROR` dans `mod_loader.log`.
+- Les PCK sont montés dans cet ordre : un mod chargé plus tard (plus grand `load_order`) **écrase**
+  les fichiers des mods chargés avant lui. `demo_override` utilise `load_order: 10` pour passer
+  après les mods à `0`.
+
+### Surcharger un fichier du jeu avec un PCK
+
+Un fichier placé dans un PCK **au même chemin `res://` qu'un fichier du jeu le remplace** (les PCK
+sont montés avec `load_resource_pack(chemin, true)`). Pour les scripts `.gd`, l'outil les compile en
+`.gdc` et ajoute un `.gd.remap` : c'est ce couple qui remplace le script compilé du jeu (y compris
+un script d'autoload), avant son chargement.
+
+1. Recréez l'arborescence `res://` dans un dossier source, par exemple
+   `mon_mod\src\addons\alapok_human\humans.gd` pour surcharger
+   `res://addons/alapok_human/humans.gd` (le `.gd` source décompilé du jeu sert de base).
+2. Construisez le PCK avec `tools\pack_mod.ps1` :
+
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File ".\tools\pack_mod.ps1" -Src ".\examples\demo_override\src" -Out ".\examples\demo_override\mod.pck"
+   ```
+
+   - `-Src` : dossier à emballer (son contenu devient l'arborescence `res://` du PCK).
+   - `-Out` : fichier `.pck` à produire (le dossier parent est créé si besoin, l'ancien fichier est
+     remplacé).
+   - `-NoCompile` : emballe les fichiers tels quels (aucune compilation, aucun `.gd.remap`) pour
+     un dossier déjà compilé.
+   - `-GodotPath` / `-GdrePath` : chemins de Godot 4.8 console et de GDRE Tools (valeurs par défaut
+     `E:\godot\godotengine\Godot_v4.8-stable_win64_console.exe` et
+     `E:\godot\tools\gdre\gdre_tools.exe`, ou variables d'environnement `TLD_GODOT` / `TLD_GDRE`).
+3. Placez `mod.pck` à la racine du dossier du mod, avec son `mod.json`. Sans clé `pck`, le PCK est
+   découvert automatiquement ; vous pouvez aussi écrire `"pck": "mon_fichier.pck"` (ou une liste de
+   PCK montés dans l'ordre, ex. `["base.pck", "patch.pck"]`).
+4. Relancez le jeu : le PCK est monté au démarrage, avant les autoloads du jeu.
+
+Détails complets (compilation GDRE, bytecode 4.8, remaps, limites) : `docs\pack-tool.md`.
+
+---
+
+## Les mods d'exemple
+
+Installés par `-WithExamples` (ou copiez leur dossier à la main dans `%APPDATA%\TLD\mods\`). Le mod
+fourni `attach_everything` n'est **pas** copié par `-WithExamples` : voir
+[Mod fourni — attach_everything](#mod-fourni--attach_everything).
+
+### `hello_world` — mod GDScript pur
+
+Source : `mods\hello_world\` (`mod.json` + `main.gd`, `load_order: 0`).
+
+- Dans `_ready()` : journalise via `ModLoader.log()` que le mod tourne avant les autoloads du jeu ;
+  relit sa fiche avec `ModLoader.get_mod("hello_world")` ; écrit
+  `%APPDATA%\TLD\mods\hello_world\loaded_marker.txt` (date, version du moteur, nom et version du
+  mod) comme preuve de chargement.
+- Implémente `mod_loaded(info)` : reçoit la fiche du mod pendant l'initialisation du loader,
+  l'écrit avec `print()` (le nom global `ModLoader` n'existe pas encore à ce moment-là) et la
+  re-journalise dans `_ready()`.
+
+### hello_menu — mod GDScript pur (affichage dans le menu principal)
+
+Source : `mods\hello_menu\` (`mod.json`, `main.gd`, `README.md`, `load_order: 0`, aucun PCK).
+
+- Affiche **Hello World** dans le menu principal du jeu, sous le titre « The Long Drive » (en haut à
+  droite), avec le même style orange que celui-ci, repris de `tld_menu_style.gd` : taille 30
+  (`font_size`), couleur `Color(0.92, 0.42, 0.06)`, contour sombre `Color(0.35, 0.12, 0.0, 0.8)` de
+  taille 5 (`outline_size`).
+- S'accroche à l'autoload `Menu` du jeu : signaux `opened`, `closed` et `page_changed`, avec
+  `_process` comme filet de sécurité (le nœud reste actif même quand l'arbre est en pause,
+  `PROCESS_MODE_ALWAYS`).
+- Ajoute un simple `Label` (nom `VibeHelloWorld`, non interactif : `MOUSE_FILTER_IGNORE`) dans le
+  Control `Menu.layout`, et ne l'affiche que dans le menu principal : `Menu.is_open()` et
+  `Menu.is_main_menu()` vrais et `Menu.current_page() == ""`. Il est masqué dans les sous-pages
+  (Réglages, etc.), en jeu et quand le menu est fermé.
+- **Aucun fichier du jeu n'est modifié** : le mod ajoute seulement un `Label`.
+- Testé dans le vrai jeu le 28/12/2026 : chargé 1/1.
+
+### `demo_override` — mod PCK (surcharge d'un script du jeu)
+
+Source : `examples\demo_override\` (`mod.json`, `mod.pck`, et `src\addons\alapok_human\humans.gd`
+qui a servi à construire le PCK). `load_order: 10`, pas de clé `entry`.
+
+- Le PCK contient `res://addons/alapok_human/humans.gdc` et son `.gd.remap`, compilés depuis la
+  version décompilée du script d'autoload `Humans` du jeu, avec une ligne de log en plus.
+- Au lancement, le PCK est monté avant le chargement des autoloads : le script du jeu exécute la
+  version du mod et affiche `[demo_override] humans.gd surcharge par le mod via PCK` dans la
+  console / `godot.log`.
+
+---
+
+## Mod fourni — attach_everything
+
+**Attach Everything** (`mods\attach_everything\`, version 1.1.0, `load_order: 20`) est un **mod PCK**
+fourni avec le dépôt, mais **non installé par `-WithExamples`** : pour l'utiliser, copiez le dossier
+`mods\attach_everything\` à la main dans `%APPDATA%\TLD\mods\` (ou activez-le depuis le gestionnaire
+s'il est déjà copié). C'est le portage Godot, réécrit en GDScript, du mod Unity *Mount Anything
+Everywhere* de Kuri (aucun code Unity embarqué).
+
+- **Ce qu'il fait** : rendre **n'importe quel objet** attachable comme la palette (raklap). Son PCK
+  surcharge **deux** scripts du jeu (`.gdc` + `.gd.remap`) :
+  - `res://addons/tld_items/tld_start_items.gd` : dans `make_prop`, ajoute un nœud `Attachable`
+    (`rigid = true`, `sits = true`, `flat = false`) à tout corps d'objet qui n'en a pas déjà un ;
+  - `res://addons/tld_items/tld_attach.gd` : une ligne dans `_switch` pour que **RShift+R** propose
+    toujours **Flat** en plus de Closest point et Origin, même avec `flat = false`.
+
+  Les objets déjà attachables (raklap, szelveny, ornements `attachable0x`, tournevis `Stuck`,
+  objets de `ATTACH_AT_START`) sont laissés tels quels ; les véhicules et remorques ne passent pas
+  par `make_prop` et ne sont donc pas concernés.
+- **Point d'accroche et orientation** : avec `flat = false`, le mode de snap par défaut des objets
+  du mod est **Closest point** — l'objet **garde l'orientation dans laquelle on le tient**, son
+  point le plus proche du rayon de visée venant se poser sur la surface. **RShift+R** fait défiler
+  **Closest point → Origin → Flat** (Flat = réaligné sur la surface) pour les objets du mod ; les
+  objets natifs à `flat = true` (raklap, szelveny) gardent leur cycle d'origine
+  Flat → Closest point → Origin.
+- **Utilisation en jeu** : ramassez un objet, visez la cible, puis :
+  - **G** : attache l'objet à l'endroit visé (véhicule, mur, sol, autre objet) ;
+  - **RShift+R** : change le point d'accroche (`Closest point` → `Origin` → `Flat` par défaut) ;
+  - **R** : active ou coupe la collision de l'objet tenu.
+- **Sauvegarde** : l'attache est **sauvegardée et restaurée** avec la partie (le nœud `Attachable`
+  appartient au groupe `saveable` de `tld_attachable.gd`), comme pour la palette.
+- **Conflit** : tout autre mod qui surcharge `addons/tld_items/tld_start_items.gd` ou
+  `addons/tld_items/tld_attach.gd` entre en conflit (selon l'ordre de chargement, une seule version
+  du script s'applique).
+- **Documentation et tests** : `docs\attach-everything.md` et le `README.md` du mod ; preuves du
+  test en jeu du 28/12/2026 dans `docs\evidence\attach_ev\` (chargement et inventaire : 142 corps,
+  0 objet sans `Attachable` ; attache véhicule / objet→objet / monde statique et
+  `save_data`/`load_data` : 18/18 vérifications PASS).
+
+---
+
+## Journaux et dépannage
+
+### Où regarder
+
+| Fichier | Contenu |
+|---|---|
+| `%APPDATA%\TLD\logs\mod_loader.log` | Journal de TLD Vibe-Loader et des mods (via `ModLoader.log`). **Réécrit à chaque démarrage du jeu.** Lignes `[HH:MM:SS] [NIVEAU] message` : bannière et version du loader, dossier des mods, analyse des dossiers, mods trouvés/désactivés/ignorés avec la raison, ordre de chargement résolu, PCK montés, entrées chargées, résumé final. |
+| `%APPDATA%\TLD\logs\godot.log` | Journal du moteur Godot : sortie console (dont les `print()` des mods et les lignes `[TLD Vibe-Loader] ...`), erreurs de script, erreurs de chargement éventuelles du loader. |
+
+### Questions fréquentes
+
+**Un mod n'apparaît pas dans `mod_loader.log` ou n'est pas chargé.**
+Vérifiez que son dossier est bien directement sous `%APPDATA%\TLD\mods\` (pas de sous-dossier
+supplémentaire), qu'il contient un `mod.json` valide (objet JSON), que `enabled` n'est pas `false`,
+que ses `dependencies` existent et sont chargées, et que son `entry` (ou `main.gd`) existe. La
+raison exacte est dans `mod_loader.log`.
+
+**Désactiver un mod sans le supprimer.**
+Mettez `"enabled": false` dans son `mod.json` (les mods qui dépendent de lui sont ignorés aussi),
+ou retirez son dossier de `mods\`.
+
+**Tout désactiver sans désinstaller.**
+Retirez (renommez) `%APPDATA%\TLD\override.cfg` : le jeu démarre alors sans aucun mod.
+Remettez-le (ou relancez l'installateur) pour réactiver les mods ; `override.cfg` ne contient que
+la déclaration de l'autoload, vous pouvez le recréer à l'identique :
+
+```ini
+[autoload_prepend]
+ModLoader="*user://mod_loader/mod_loader.gd"
+```
+
+**Le loader a une erreur (script manquant ou cassé).**
+Le jeu démarre quand même, **sans mods** : Godot signale l'erreur dans `godot.log` et continue sans
+`ModLoader`. Réinstallez le loader pour restaurer `mod_loader\mod_loader.gd`.
+
+**Revenir à l'`override.cfg` d'avant l'installation.**
+`override.cfg.bak` est la copie exacte du fichier tel qu'il était avant la première installation
+(s'il existait déjà). Fermez le jeu, copiez-le sur `override.cfg`, puis supprimez `mod_loader\`
+pour désinstaller complètement.
+
+**Un mod qui surcharge un script ne semble pas pris en compte.**
+Le PCK doit être monté au démarrage ; redémarrez le jeu. Vérifiez dans `mod_loader.log` la ligne
+`PCK monté` et l'absence d'erreur, et dans `godot.log` les erreurs au chargement de l'autoload
+concerné.
+
+**Le jeu fonctionne mais `mod_loader.log` indique « Aucun mod à charger ».**
+C'est normal s'il n'y a aucun sous-dossier de mod valide dans `mods\`. Installez `hello_world`
+(`-WithExamples`) pour vérifier le fonctionnement.
+
+---
+
+## Limites connues et suite
+
+- **Pas de menu in-game** pour l'instant : activer/désactiver un mod se fait en éditant `mod.json`
+  (`enabled`) ou en déplaçant son dossier ; l'installation et la désinstallation passent par
+  `install.ps1`.
+- **Surcharges de scènes et de ressources importées non automatisées** : `pack_mod.ps1` compile les
+  scripts `.gd` en `.gdc` + `.gd.remap`, mais n'effectue aucune conversion pour les scènes
+  (`.tscn`/`.scn` exportés), textures, shaders ou `.import` ; ils sont emballés tels quels. Les
+  scènes exportées du jeu demandent en plus un `.tscn.remap` adapté (voir `docs\pack-tool.md`).
+- **Pas de chargement à chaud** : un mod qui surcharge un script est pris en compte au démarrage
+  suivant ; `mod_loader.log` est réécrit à chaque lancement.
+- **Pas de chiffrement de PCK, ni de fusion avec le PCK du jeu**, pas de vérification des chemins en
+  double ni de signature/intégrité des mods ; un mod fait confiance à son auteur.
+- **Pas de gestionnaire de téléchargement, de versions ou de dépendances externes** : les
+  dépendances sont des ids de dossiers locaux présents dans `mods\`.
+- **Ordre des hooks** : le nom global `ModLoader` n'est pas utilisable dans `_init()` ni dans
+  `mod_loaded()` (utilisez `print()` ou `call_deferred()` à cet endroit).
+
+Pistes pour la suite : menu in-game de gestion des mods, outillage des surcharges de scènes/textures,
+métadonnées enrichies dans `mod.json`, journaux par mod.
+
+---
+
+## Sources, crédits et remerciements
+
+- **GodotModLoader** — <https://github.com/GodotModding/godot-mod-loader> (wiki :
+  <https://wiki.godotmodding.com/>), licence **CC0 1.0 Universal**, commit
+  `2fbf7b0671aec9e1999617055e40c275214d3ae9` du 21/08/2026 (branche `4.x-dev`) : inspiration et
+  référence conceptuelle pour un chargeur de mods Godot (manifeste JSON par dossier de mod,
+  dépendances, ordre de chargement, script d'entrée). **Aucun code source n'a été copié** : TLD
+  Vibe-Loader est une implémentation originale et son format `mod.json` (`enabled`, `load_order`,
+  `dependencies`, `entry`, `pck`) lui est propre (GodotModLoader utilise par exemple
+  `manifest.json`). Remerciements à GodotModding et aux contributeurs.
+- **GDRE Tools (`gdsdecomp`)** — <https://github.com/GDRETools/gdsdecomp>, licence **MIT**
+  (Copyright (c) 2019 bruvzg), version **v2.8.0-beta.2** (`gdre_tools.exe`) : outil externe en
+  ligne de commande, **non embarqué ni redistribué** dans ce dépôt. Il sert pour la
+  rétro-ingénierie documentée dans `docs\reverse-engineering.md` et `docs\game-architecture.md`
+  (décompilation des scripts `.gdc` du jeu) et pour la compilation des scripts `.gd` des mods PCK
+  en `.gdc` + `.gd.remap` par `tools\pack_mod.ps1` (`--headless --compile=... --bytecode=4.8.0`).
+  **Aucun code GDRE n'est présent dans le loader, l'installateur ou le gestionnaire**
+  (`tools\pck_packer.gd` n'utilise que `PCKPacker` de Godot). Remerciements aux auteurs de GDRE
+  Tools / gdsdecomp.
+- **Godot Engine 4.8** — <https://godotengine.org>, licence **MIT** (Copyright (c) 2014-present
+  Godot Engine contributors ; Copyright (c) 2007-2014 Juan Linietsky, Ariel Manzur) : moteur du
+  jeu, du helper `tools\pck_packer.gd` et des tests.
+- **Dépendances Rust du gestionnaire** — `manager\Cargo.toml` et `manager\Cargo.lock` (à jour et
+  commité, build `--locked`) : `eframe 0.38`, `serde`, `serde_json` (MIT OR Apache-2.0) et
+  426 paquets transitifs au total sous licences permissives (MIT, Apache-2.0, Unicode-3.0,
+  BSD-2/3-Clause, Zlib, BSL-1.0 pour `clipboard-win` / `error-code`, ISC, 0BSD, Unlicense/MIT,
+  OFL-1.1 pour une police embarquée par egui). Liste exhaustive dans `manager\Cargo.lock`.
+- **Kuri — *Mount Anything Everywhere*** — mod Unity d'origine (ID `MountAnythingEverywhere`,
+  v2.11, assembly `Kuri_AttachEverything.dll`) : idée et conception d'origine du mod
+  `attach_everything`, réécrit en GDScript pour Godot 4.8 (aucun code Unity embarqué).
+  Remerciements à Kuri ; voir [CREDITS.md](CREDITS.md).
+- **The Long Drive** — jeu et scripts décompilés appartiennent à leurs auteurs. TLD Vibe-Loader
+  est un projet **non officiel et non affilié** ; le dépôt est **privé**. Les scripts décompilés
+  présents dans `examples\demo_override\src\` (ex. `addons\alapok_human\humans.gd`) et décrits dans
+  `docs\` ne servent qu'à l'étude et à l'interopérabilité et ne doivent pas être diffusés.
+- **Auteur** — Chris (`ChrisM-Pek`), 2026.
+
+Crédits détaillés (versions, licences et rôle exact de chaque composant) :
+[CREDITS.md](CREDITS.md).
+
+### Documentation interne du projet
+
+- [docs/game-architecture.md](docs/game-architecture.md) — architecture du jeu, autoloads, PCK
+  embarqué, lecture de `override.cfg`.
+- [docs/reverse-engineering.md](docs/reverse-engineering.md) — rétro-ingénierie du binaire et des
+  scripts du jeu (décompilation, chargement des scripts).
+- [docs/loader-tests.md](docs/loader-tests.md) — rapport de tests du loader (scénarios, résultats).
+- [docs/pack-tool.md](docs/pack-tool.md) — outil d'empaquetage PCK (`tools\pack_mod.ps1`),
+  compilation GDRE, remaps, limites.
+- [docs/test-report.md](docs/test-report.md) — rapport de test global du projet.
+- [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager : interface, configuration, tests.
+- [docs/attach-everything.md](docs/attach-everything.md) — mod fourni `attach_everything` : analyse
+  du mod Unity d'origine (Kuri), système d'attache natif, patchs de `tld_start_items.gd` et
+  `tld_attach.gd`, preuves.
+- [docs/evidence/](docs/evidence/) — captures et journaux du test d'intégration réel (capture du menu principal : [integration-windowed.png](docs/evidence/integration-windowed.png)).
+- [docs/evidence/manager-windowed.png](docs/evidence/manager-windowed.png) — capture du gestionnaire graphique TLD Vibe-Loader Manager.
+- [docs/evidence/attach_ev/](docs/evidence/attach_ev/) — preuves du test en jeu du mod
+  `attach_everything` (chargement, inventaire, attache, sauvegarde/restauration, nettoyage).
+
+---
+
+## Licence
+
+TLD Vibe-Loader est distribué sous **Creative Commons Attribution — Pas d'Utilisation Commerciale —
+Partage dans les Mêmes Conditions 4.0 International (CC BY-NC-SA 4.0)** ; le texte intégral est dans
+[LICENSE](LICENSE).
+
+- **Autorisés** : fork, modification et partage, avec attribution de l'auteur et des crédits
+  ([CREDITS.md](CREDITS.md)) et mention des modifications.
+- **Interdit** : tout **usage commercial**.
+- **Forks fermés interdits** : toute œuvre dérivée (fork, modifié ou non) doit être partagée sous la
+  même licence — partage dans les mêmes conditions.
+- Les **composants tiers** gardent leur propre licence (voir [CREDITS.md](CREDITS.md)).

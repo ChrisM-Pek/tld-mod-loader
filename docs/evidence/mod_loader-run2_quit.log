@@ -1,0 +1,19 @@
+[15:57:54] [INFO] ============================================================
+[15:57:54] [INFO] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[15:57:54] [INFO] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[15:57:54] [INFO] Date : 2026-12-28 15:57:54
+[15:57:54] [INFO] ============================================================
+[15:57:54] [INFO] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[15:57:54] [INFO] Mod 'demo_override' trouvé : 'Demo Override (Humans)' v1.0.0 (load_order=10, dépendances : aucune, entrée : aucune)
+[15:57:54] [INFO] Mod 'hello_world' trouvé : 'Hello World' v1.0.0 (load_order=0, dépendances : aucune, entrée : main.gd)
+[15:57:54] [INFO] Ordre de chargement résolu : hello_world, demo_override
+[15:57:54] [INFO] Mod 'hello_world' : entrée 'main.gd' chargée (nœud 'Mod_hello_world')
+[15:57:54] [INFO] Mod 'hello_world' (Hello World v1.0.0) chargé [1/2]
+[15:57:54] [INFO] Mod 'demo_override' : PCK découverts automatiquement : mod.pck
+[15:57:54] [INFO] Mod 'demo_override' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/demo_override/mod.pck)
+[15:57:54] [INFO] Mod 'demo_override' (Demo Override (Humans) v1.0.0) chargé [2/2]
+[15:57:55] [INFO] [hello_world] _ready() : le mod tourne avant les autoloads du jeu (TLD Vibe-Loader).
+[15:57:55] [INFO] [hello_world] get_mod('hello_world') -> Hello World v1.0.0
+[15:57:55] [INFO] [hello_world] mod_loaded() avait recu : Hello World v1.0.0
+[15:57:55] [INFO] [hello_world] marqueur ecrit : C:/Users/Chris/AppData/Roaming/TLD/mods/hello_world/loaded_marker.txt
+[15:57:55] [INFO] 2 mod(s) chargé(s) sur 2 dossier(s)

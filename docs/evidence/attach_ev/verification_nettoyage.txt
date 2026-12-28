@@ -1,0 +1,50 @@
+Verification de nettoyage - 2026-12-28T16:54:16.7314673+01:00
+
+== Processus TheLongDrive ==
+Processus du test (PID 1792 = headless1, 17268 = headless2, 26516 = fenetre1) : tous termines.
+Autre processus TheLongDrive observe : PID 23968 demarre 12/28/2026 16:53:39 ; parent PID 25816 TLD-Vibe-Loader-Manager.exe ; exe C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe
+  -> lance par le gestionnaire TLD-Vibe-Loader-Manager (ouverture manuelle), pas par le test ; laisse intact.
+
+== mods ==
+attach_everything
+76013AA914138790F4E013A55C35B85F8B7BBD40D34192BD700F99DD984112CD  mods\attach_everything\mod.json
+44D419DE6EF0C2984CC2F90E5660E710D60FC122D7885CC8F833F0825FEDB3ED  mods\attach_everything\mod.pck
+E4541CBEB3FE6B23E26A98285C1C45309A40C6D97DD3E8CD52E21370DEE7FFD0  mods\attach_everything\README.md
+151D65AC3335B4AD1E2EFF66AB70581D438F00FFDC70384402D1A157BAB2AD64  mods\attach_everything\src\addons\tld_items\tld_start_items.gd
+
+== settings.cfg / override.cfg vs backup ==
+settings current: DA89515C027B1061B36674DF13DF2EF30E6379D504A01001677EC12A234602AF
+settings backup : FAC585F26952813C3331C5EC48FA9C65B1DB10870A3C19DCC7D9EF1F23AA8968
+override current: 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+override backup : 84B7B48D692F205DA8F01CF39A9D0898CF10E3F1A41DBE630B009CCAC982EE2A
+
+== saves : courant vs backup ==
+courant: ADAA30DC80E57F2D0812C90C132F139A3C30D1769E396322298FDF25AD20768D  2026-12-26-1224.jpg  16493
+courant: 08D1019FE0AC0267AA0805902D00F91E68909330A980CB95554425EE3A0F28DE  2026-12-26-1224.save  88296
+courant: 51DF1552E1E0A8D8262EC06F1337660BA6C23838CCB777D9F1BFDD190199C6EE  Autosave 2026-12-26-1216.jpg  13203
+courant: 24C066681C319877757CAFEFF242A43A0866D2E6E26A3CA449F6D90460345848  Autosave 2026-12-26-1216.save  72056
+courant: 017D4F01FEF1BF65AF6D282E2088410C0152E6D6FD879FF48B93B823788D8851  Autosave 2026-12-26-1219.jpg  8792
+courant: E5B98E5620CD92605220268617694F57113AA27C55FDB5DC899E19A55C9D573E  Autosave 2026-12-26-1219.save  73796
+courant: A734C61584365B12E4565A4E5BC96857BE0A04AA65FDE4EFBC7009EDF38B3CB1  Autosave 2026-12-26-1222.jpg  16941
+courant: A0FFEC81D5E861678090D56D2676AE9B6555CC89E6285C8F74692A6919A21386  Autosave 2026-12-26-1222.save  79224
+courant: 99168B1BBAA001CC24A95B90FF2D72752C93BD727732A542438BAABD0BDF3D4A  Autosave 2026-12-26-1228.jpg  13089
+courant: 8C900FBD364F8A18C351C24C70C62565EA3BC9E826DD09E81F5C512F270DEB1F  Autosave 2026-12-26-1228.save  74308
+courant: 0FE7C6F749BFCB72585E9B6438FD81DCAAEA8B9714257386420DA83C3EBB917C  Autosave 2026-12-26-1231.jpg  11952
+courant: FDC2C535A4EDDF8847887D9FDB858C0789003A93063D717830E8C9D7C2B69F8C  Autosave 2026-12-26-1231.save  77628
+identiques au backup : True
+
+== fichiers de test temporaires ==
+mods\attach_ev_test present : False
+logs\attach_ev_test.txt present : False
+logs\attach_ev_inventory.txt present : False
+
+== Evolution posterieure au nettoyage (hors test) ==
+Le controle ci-dessus (16:54:16) montrait saves/ et settings.cfg identiques au backup.
+Ensuite, un TheLongDrive lance par TLD-Vibe-Loader-Manager.exe (PID 23968, debut 16:53:39,
+exe du dossier de jeu reel, mods = attach_everything seul, sans skip_main_menu) a tourne
+jusqu'a ~16:54:51 puis s'est ferme de lui-meme. Il a ecrit :
+- saves/2026-12-28-1654.save + .jpg (30996 o, 28/12/2026 16:54:44) : nouvelle partie, absente du backup ;
+- settings.cfg : [tld] world_seed=318120, last_start_cars=["bus02_full", "car03_full"].
+Ces changements ne viennent pas du test (processus du test : PID 1792, 17268, 26516, tous arretes
+a 16:51:14, 16:52:01 et 16:52:53) ; ils sont laisses intacts.
+Etat au 28/12/2026 16:55:32 : aucun processus TheLongDrive.

@@ -1,0 +1,2 @@
+Setting breakpad minidump AppID = 1017180
+SteamInternal_SetMinidumpSteamID:  Caching Steam ID:  76561198058435236 [API loaded no]

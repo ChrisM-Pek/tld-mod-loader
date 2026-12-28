@@ -1,0 +1,27 @@
+BOOT t=3.3s engine=4.8-stable (official) display=Windows headless=false
+INFO monde pret apres 0.5s t=9.0s scene=TldWorld path=res://addons/tld_items/tld_world.tscn things=/root/TldWorld/Items bodies_thing=142
+INV 1.1 total=142 scene=TldWorld meta_thing_absent=0 vehicles_dans_thing=0
+PASS 1.1 corps dans le groupe thing: total=142
+INFO 1.2 repartition: total=142 skeleton=0 sans_meta_thing=0 avec_attachable=142 non_skeleton_sans_attachable=0
+PASS 1.3 objets non-skeleton sans Attachable: count=0 (aucun)
+PASS 2.1 Attachable generique du mod (rigid=true sits=true): n=119 non_conformes=0 (aucun)
+PASS 2.2 raklap natif inchange (sits=true rigid=true): n=2 Attachable[script=tld_attachable.gd sits=true rigid=true flat=true attached=false target='']
+PASS 2.3 szelveny natif inchange (sits=true rigid=true flat=false): n=3 Attachable[script=tld_attachable.gd sits=true rigid=true flat=false attached=false target='']
+PASS 2.4 ornements attachable0x natifs (sits=false rigid=false): n=7 Attachable[script=tld_attachable.gd sits=false rigid=false flat=true attached=false target='']
+PASS 2.5 tournevis: noeud Stuck present, aucun Attachable en plus: n=10 conforme
+INFO 2.6 objets ATTACH_AT_START presents=1 deja_attaches=1
+INFO 3.0 selection A=Polip mass=1.000 path=res://assets/items/pickupable/polip/polip.tscn | B=OilCan | vehicule=StartCar(RigidBody3D)
+INFO 3.0 details B=OilCan mass=2.000 path=res://assets/items/pickupable/cans/oil_can/oil_can.tscn
+PASS 3.1 attache vehicule: vehicule=StartCar(RigidBody3D) attached=true target='StartCar' attendu='StartCar' freeze=true dist=1.35
+PASS 3.2 save_data: attached=true keys=[&"target", &"point", &"basis", "local_basis"] target='StartCar' target_path='StartCar' point=(-0.000026, 1.204927, 0.013238) point_type=Vector3 basis=Basis local_basis=Basis
+PASS 3.3 detach: attached=false freeze=false target=''
+PASS 3.4 load_data (restauration): attached=true target='StartCar' attendu='StartCar' freeze=true ecart_local_vehicule=0.000
+PASS 3.4b position restauree sur le vehicule: ecart_local=0.0000 m (<0.10 attendu)
+PASS 3.5 attache objet A -> objet B: A=Polip B=OilCan attached=true target='Items/OilCan' attendu='Items/OilCan' freeze=true B.freeze=false
+PASS 3.5b detach apres A -> B: attached=false freeze=false
+PASS 3.6 attache monde statique: attached=true target='' freeze=true pos=(-5.785, 12.84, 0.445)
+PASS 3.6b verrou statique (position stable 0.5s): deplacement=0.0000 m (<0.05 attendu) attached=true
+PASS 3.6c detach apres statique: attached=false freeze=false
+PASS 3.7 etat final de A (detache): attached=false freeze=false target=''
+RESULT: PASS (18/18 checks, 0 skipped)
+DONE

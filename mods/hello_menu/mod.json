@@ -1,0 +1,9 @@
+{
+  "name": "Hello Menu",
+  "version": "1.0.0",
+  "author": "Chris",
+  "description": "Affiche \"Hello World\" dans le menu principal de The Long Drive, sous le titre The Long Drive (en haut a droite), avec le meme style orange. Mod GDScript pur pour TLD Vibe-Loader, sans PCK.",
+  "enabled": true,
+  "load_order": 0,
+  "entry": "main.gd"
+}

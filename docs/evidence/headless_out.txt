@@ -1,0 +1,23 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] TLD Vibe-Loader 0.1.0 — Godot 4.8-stable (official)
+[TLD Vibe-Loader] Dossier des mods : C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Date : 2026-12-28 15:57:12
+[TLD Vibe-Loader] ============================================================
+[TLD Vibe-Loader] Analyse de 2 dossier(s) de mods dans C:/Users/Chris/AppData/Roaming/TLD/mods
+[TLD Vibe-Loader] Mod 'demo_override' trouvé : 'Demo Override (Humans)' v1.0.0 (load_order=10, dépendances : aucune, entrée : aucune)
+[TLD Vibe-Loader] Mod 'hello_world' trouvé : 'Hello World' v1.0.0 (load_order=0, dépendances : aucune, entrée : main.gd)
+[TLD Vibe-Loader] Ordre de chargement résolu : hello_world, demo_override
+[TLD Vibe-Loader] Mod 'hello_world' : entrée 'main.gd' chargée (nœud 'Mod_hello_world')
+[hello_world] mod_loaded() recu : Hello World v1.0.0
+[TLD Vibe-Loader] Mod 'hello_world' (Hello World v1.0.0) chargé [1/2]
+[TLD Vibe-Loader] Mod 'demo_override' : PCK découverts automatiquement : mod.pck
+[TLD Vibe-Loader] Mod 'demo_override' : PCK monté 'mod.pck' (C:/Users/Chris/AppData/Roaming/TLD/mods/demo_override/mod.pck)
+[TLD Vibe-Loader] Mod 'demo_override' (Demo Override (Humans) v1.0.0) chargé [2/2]
+[TLD Vibe-Loader] [hello_world] _ready() : le mod tourne avant les autoloads du jeu (TLD Vibe-Loader).
+[TLD Vibe-Loader] [hello_world] get_mod('hello_world') -> Hello World v1.0.0
+[TLD Vibe-Loader] [hello_world] mod_loaded() avait recu : Hello World v1.0.0
+[TLD Vibe-Loader] [hello_world] marqueur ecrit : C:/Users/Chris/AppData/Roaming/TLD/mods/hello_world/loaded_marker.txt
+[TLD Vibe-Loader] 2 mod(s) chargé(s) sur 2 dossier(s)
+[demo_override] humans.gd surcharge par le mod via PCK

@@ -1,0 +1,27 @@
+Inventaire attach_ev - resume (monde TldWorld, groupe "thing", apres ~5 s de stabilisation)
+
+Run headless (2026-12-28 16:51:39, 2e essai, script de test corrige) - 141 corps :
+- corps RigidBody3D dans le groupe "thing" : 141 ; meta "thing" present sur 141/141 (kind '' partout, aucun "skeleton")
+- avec un enfant Attachable (script tld_attachable.gd) : 141/141 ; objets non-skeleton sans Attachable : 0
+  - enfant nomme "Attachable" : 131
+      * sits=true, rigid=true : 124  dont 2 raklap + 3 szelveny (flat=false) natifs
+        -> 119 Attachable generiques ajoutes par le mod, tous sits=true rigid=true flat=true
+      * sits=false, rigid=false : 7  (6 chemins attachable0x + Kolbasz_1 ; tous "attached=true target=''" au demarrage)
+  - enfant nomme "Stuck" (tournevis) : 10, sits=false rigid=true flat=true, aucun "Attachable" en plus
+- deja attaches a l'inventaire (attached=true, target='', frozen=true) : 6
+  (Wunderbaum, wunderLongikorn, wundergk, wunderturd2, Doggyandi, Kolbasz_1 = objets ATTACH_AT_START)
+- corps frozen=true a l'inventaire : 12
+- objets speciaux trouves : raklap=2, szelveny=3, ornements attachable0x=6, tournevis=10, ATTACH_AT_START=6
+- vehicule utilise par le scenario 3.1 : Car01 (groupe "vehicle")
+
+Run fenetre (2026-12-28 16:52:28) - 142 corps :
+- avec Attachable : 142/142 ; non-skeleton sans Attachable : 0
+  - "Attachable" : 132 (124 sits=true rigid=true dont 119 generiques + 2 raklap + 3 szelveny ; 8 sits=false dont 7 attachable0x + Kolbasz_1)
+  - "Stuck" : 10
+- deja attaches : 6 ; frozen : 13
+- objets speciaux : raklap=2, szelveny=3, ornements attachable0x=7, tournevis=10, ATTACH_AT_START=6
+- vehicule utilise par le scenario 3.1 : StartCar (groupe "vehicle")
+
+Remarque : le contenu du monde de depart varie legerement d'un lancement a l'autre
+(3 lancements : 136, 141, 142 corps ; vehicule Car01 ou StartCar ; 6 ou 7 ornements attachable0x).
+Le detail nominal "objet -> chemin -> Attachable(flags)" est dans inventory_headless_full.txt (141 lignes).

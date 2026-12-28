@@ -1,0 +1,4 @@
+date=2026-12-28 15:57:13
+moteur=4.8-stable (official)
+mod=Hello World
+version=1.0.0
