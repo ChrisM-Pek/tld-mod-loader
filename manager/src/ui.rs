@@ -54,10 +54,20 @@ pub fn run(root: PathBuf) -> eframe::Result {
 fn configure(ctx: &egui::Context) {
 	ctx.set_theme(egui::ThemePreference::Dark);
 
-	// Police Windows (Segoe UI) chargée à l'exécution : accents (é è à ç) et ligature œ garantis.
-	// Si le fichier est absent, les polices par défaut d'egui (Ubuntu-Light / Hack) sont utilisées.
+	// Police système chargée à l'exécution : Segoe UI sur Windows, Noto/DejaVu/Liberation sur Linux
+	// (accents é è à ç et ligature œ garantis). Si aucune n'est trouvée, les polices par défaut
+	// d'egui (Ubuntu-Light / Hack) sont utilisées.
 	let mut fonts = egui::FontDefinitions::default();
-	for path in [r"C:\Windows\Fonts\segoeui.ttf", r"C:\Windows\Fonts\arial.ttf"] {
+	for path in [
+		r"C:\Windows\Fonts\segoeui.ttf",
+		r"C:\Windows\Fonts\arial.ttf",
+		"/usr/share/fonts/noto/NotoSans-Regular.ttf",
+		"/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf",
+		"/usr/share/fonts/TTF/DejaVuSans.ttf",
+		"/usr/share/fonts/dejavu/DejaVuSans.ttf",
+		"/usr/share/fonts/liberation/LiberationSans-Regular.ttf",
+		"/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+	] {
 		if let Ok(bytes) = std::fs::read(path) {
 			fonts
 				.font_data
@@ -298,7 +308,11 @@ impl ManagerApp {
 	fn launch_game(&mut self) {
 		let Some(exe) = self.game.exe.clone() else {
 			self.set_status(
-				"The Long Drive est introuvable : indiquez le chemin de TheLongDrive.exe puis réessayez.",
+				if cfg!(windows) {
+					"The Long Drive est introuvable : indiquez le chemin de TheLongDrive.exe puis réessayez."
+				} else {
+					"The Long Drive est introuvable : indiquez le chemin de TheLongDrive.exe (ou du binaire du jeu) puis réessayez."
+				},
 				MsgKind::Error,
 			);
 			return;
@@ -307,12 +321,21 @@ impl ManagerApp {
 			return;
 		}
 		match game::launch_game(&exe) {
-			Ok(child) => {
+			Ok(game::LaunchOutcome::Child(child)) => {
 				let pid = child.id();
 				self.child = Some(child);
 				self.running_pid = Some(pid);
 				self.set_status(
 					format!("Jeu lancé (PID {}) : {}", pid, exe.display()),
+					MsgKind::Ok,
+				);
+			}
+			Ok(game::LaunchOutcome::SteamRequested) => {
+				self.set_status(
+					format!(
+						"Lancement demandé à Steam (steam://rungameid/{}) : le build Windows tourne via Proton.",
+						game::STEAM_APP_ID
+					),
 					MsgKind::Ok,
 				);
 			}
@@ -579,14 +602,20 @@ impl ManagerApp {
 				);
 				if ui
 					.small_button("Réinstaller le loader")
-					.on_hover_text("Réécrit mod_loader\\mod_loader.gd et vérifie override.cfg")
+					.on_hover_text(format!(
+						"Réécrit mod_loader{sep}mod_loader.gd et vérifie override.cfg",
+						sep = std::path::MAIN_SEPARATOR
+					))
 					.clicked()
 				{
 					reinstall = true;
 				}
 				if ui
 					.small_button("Désinstaller le loader")
-					.on_hover_text("Retire la ligne ModLoader de override.cfg et supprime mod_loader\\ (conserve mods\\ et logs\\)")
+					.on_hover_text(format!(
+						"Retire la ligne ModLoader de override.cfg et supprime mod_loader{sep} (conserve mods{sep} et logs{sep})",
+						sep = std::path::MAIN_SEPARATOR
+					))
 					.clicked()
 				{
 					uninstall = true;
@@ -632,9 +661,10 @@ impl ManagerApp {
 						}
 						ui.label(
 							RichText::new(format!(
-								"Loader embarqué v{} : écrit {}\\mod_loader\\mod_loader.gd, crée mods\\ et logs\\, met à jour override.cfg (sauvegarde override.cfg.bak).",
+								"Loader embarqué v{} : écrit {}{sep}mod_loader{sep}mod_loader.gd, crée mods{sep} et logs{sep}, met à jour override.cfg (sauvegarde override.cfg.bak).",
 								embedded_version,
-								self.root.display()
+								self.root.display(),
+								sep = std::path::MAIN_SEPARATOR
 							))
 							.size(12.0)
 							.color(COL_MUTED),
@@ -711,9 +741,10 @@ impl ManagerApp {
 			ui.add(
 				egui::Label::new(
 					RichText::new(format!(
-						"Le dossier {} n'existe pas encore. Installez le loader (il crée le dossier) ou créez-le, puis placez chaque mod dans son propre sous-dossier :\n    {}\\<id du mod>\\mod.json   (et éventuellement main.gd, *.pck)\nCliquez ensuite sur « Rafraîchir ».",
+						"Le dossier {} n'existe pas encore. Installez le loader (il crée le dossier) ou créez-le, puis placez chaque mod dans son propre sous-dossier :\n    {}{sep}<id du mod>{sep}mod.json   (et éventuellement main.gd, *.pck)\nCliquez ensuite sur « Rafraîchir ».",
 						self.root.join("mods").display(),
-						self.root.join("mods").display()
+						self.root.join("mods").display(),
+						sep = std::path::MAIN_SEPARATOR
 					))
 					.size(14.0)
 					.color(Color32::from_rgb(202, 208, 220)),
@@ -809,7 +840,11 @@ impl ManagerApp {
 			.min_size(egui::vec2(270.0, 42.0));
 			if ui
 				.add_enabled(can_launch, launch_btn)
-				.on_hover_text("Lancer TheLongDrive.exe (dossier courant = dossier du jeu)")
+				.on_hover_text(if cfg!(windows) {
+					"Lancer TheLongDrive.exe (dossier courant = dossier du jeu)"
+				} else {
+					"Lancer The Long Drive (binaire natif directement ; build Windows via Steam/Proton)"
+				})
 				.clicked()
 			{
 				self.launch_game();
@@ -862,9 +897,11 @@ impl ManagerApp {
 				ui.add_space(2.0);
 				ui.add(
 					egui::Label::new(
-						RichText::new(
-							"The Long Drive est introuvable. Indiquez le chemin de TheLongDrive.exe (ou enregistrez le dossier du jeu) :",
-						)
+						RichText::new(if cfg!(windows) {
+							"The Long Drive est introuvable. Indiquez le chemin de TheLongDrive.exe (ou enregistrez le dossier du jeu) :"
+						} else {
+							"The Long Drive est introuvable. Indiquez le chemin de TheLongDrive.exe, du binaire du jeu ou du dossier du jeu :"
+						})
 						.color(COL_WARN)
 						.size(13.0),
 					)
@@ -872,9 +909,11 @@ impl ManagerApp {
 				);
 				ui.horizontal_wrapped(|ui| {
 					let edit = egui::TextEdit::singleline(&mut self.game_path_edit)
-						.hint_text(
-							r"C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe",
-						)
+						.hint_text(if cfg!(windows) {
+							r"C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe"
+						} else {
+							"/chemin/vers/steamapps/common/The Long Drive/TheLongDrive.exe (ou dossier du jeu)"
+						})
 						.desired_width(520.0);
 					let resp = ui.add(edit);
 					let enter =
@@ -892,9 +931,13 @@ impl ManagerApp {
 					}
 				});
 				ui.label(
-					RichText::new("Config : vibe_manager.json (clé game_exe). Détection automatique : dossier Steam par défaut, registre Steam, bibliothèques Steam (libraryfolders.vdf).")
-						.size(12.0)
-						.color(COL_MUTED),
+					RichText::new(if cfg!(windows) {
+						"Config : vibe_manager.json (clé game_exe). Détection automatique : dossier Steam par défaut, registre Steam, bibliothèques Steam (libraryfolders.vdf)."
+					} else {
+						"Config : vibe_manager.json (clé game_exe). Détection automatique : bibliothèques Steam (libraryfolders.vdf), binaire natif Linux ou TheLongDrive.exe (Proton), préfixe compatdata/1017180, XDG_DATA_HOME/TLD."
+					})
+					.size(12.0)
+					.color(COL_MUTED),
 				);
 			}
 		}
@@ -1051,7 +1094,7 @@ fn short_game_label(exe: &Path) -> String {
 		.and_then(|p| p.file_name())
 		.map(|s| s.to_string_lossy().into_owned())
 	{
-		Some(dir) => format!("{}\\{}", dir, file),
+		Some(dir) => format!("{}{}{}", dir, std::path::MAIN_SEPARATOR, file),
 		None => file,
 	}
 }

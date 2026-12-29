@@ -7,19 +7,21 @@ use std::process::{Child, Command, Stdio};
 
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const STEAM_APP_ID: &str = "1017180";
+pub const GAME_DIR_NAME: &str = "The Long Drive";
+#[cfg(windows)]
 pub const DEFAULT_STEAM_DIR: &str = r"C:\Program Files (x86)\Steam";
+#[cfg(windows)]
 pub const DEFAULT_GAME_EXE: &str = r"C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe";
+#[cfg(windows)]
 const GAME_REL: &str = r"steamapps\common\The Long Drive\TheLongDrive.exe";
 const CONFIG_FILE: &str = "vibe_manager.json";
 
 /// Masque la fenêtre de console des outils lancés en arrière-plan (reg, cmd, powershell).
+#[cfg(windows)]
 fn hide_console(cmd: &mut Command) {
-	#[cfg(windows)]
-	{
-		use std::os::windows::process::CommandExt;
-		const CREATE_NO_WINDOW: u32 = 0x0800_0000;
-		cmd.creation_flags(CREATE_NO_WINDOW);
-	}
+	use std::os::windows::process::CommandExt;
+	const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+	cmd.creation_flags(CREATE_NO_WINDOW);
 }
 
 // ---------------------------------------------------------------------------
@@ -84,6 +86,7 @@ pub struct GameDetection {
 	pub tried: Vec<String>,
 }
 
+#[cfg(windows)]
 fn normalize_win_path(p: &str) -> PathBuf {
 	let trimmed = p.trim().trim_matches('"');
 	let mut s = trimmed.replace('/', "\\");
@@ -93,7 +96,19 @@ fn normalize_win_path(p: &str) -> PathBuf {
 	PathBuf::from(s)
 }
 
+/// Normalise un chemin de bibliothèque Steam sur Linux (séparateur '/', sans convertir en '\').
+#[cfg(not(windows))]
+fn normalize_win_path(p: &str) -> PathBuf {
+	let trimmed = p.trim().trim_matches('"');
+	let mut s = trimmed.replace('\\', "/");
+	while s.ends_with('/') && s.len() > 1 {
+		s.pop();
+	}
+	PathBuf::from(s)
+}
+
 /// Extrait SteamPath de la sortie de "reg query HKCU\Software\Valve\Steam /v SteamPath".
+#[cfg(windows)]
 pub fn parse_steam_path_from_reg_query(text: &str) -> Option<PathBuf> {
 	for line in text.lines() {
 		let t = line.trim();
@@ -112,6 +127,7 @@ pub fn parse_steam_path_from_reg_query(text: &str) -> Option<PathBuf> {
 	None
 }
 
+#[cfg(windows)]
 fn registry_steam_dir() -> Option<PathBuf> {
 	let mut cmd = Command::new("reg");
 	cmd.args(["query", r"HKCU\Software\Valve\Steam", "/v", "SteamPath"]);
@@ -163,6 +179,7 @@ fn quoted_strings(line: &str) -> Vec<String> {
 	out
 }
 
+#[cfg(windows)]
 fn steam_dir_for_libraries() -> Option<PathBuf> {
 	match registry_steam_dir() {
 		Some(d) => Some(d),
@@ -177,11 +194,12 @@ fn steam_dir_for_libraries() -> Option<PathBuf> {
 	}
 }
 
-/// Détection de TheLongDrive.exe :
+/// Détection de TheLongDrive.exe (Windows) :
 /// 1) game_exe de <root>\vibe_manager.json s'il existe ;
 /// 2) C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe ;
 /// 3) SteamPath du registre HKCU\Software\Valve\Steam ;
 /// 4) chaque "path" de <steam>\steamapps\libraryfolders.vdf.
+#[cfg(windows)]
 pub fn detect_game_exe(root: &Path) -> GameDetection {
 	let mut tried: Vec<String> = Vec::new();
 
@@ -252,7 +270,246 @@ pub fn detect_game_exe(root: &Path) -> GameDetection {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// Détection du jeu, du dossier user:// et de Steam sur Linux
+// ---------------------------------------------------------------------------
+
+/// Dossier personnel de l'utilisateur ($HOME).
+#[cfg(not(windows))]
+fn linux_home() -> Option<PathBuf> {
+	std::env::var_os("HOME").filter(|v| !v.is_empty()).map(PathBuf::from)
+}
+
+/// Dossier de données XDG (${XDG_DATA_HOME:-$HOME/.local/share}).
+#[cfg(not(windows))]
+fn linux_xdg_data(home: &Path) -> PathBuf {
+	match std::env::var_os("XDG_DATA_HOME") {
+		Some(v) if !v.is_empty() => PathBuf::from(v),
+		_ => home.join(".local/share"),
+	}
+}
+
+/// Racines Steam candidates sur Linux (dossiers contenant steamapps/).
+#[cfg(not(windows))]
+fn linux_steam_roots(home: &Path, xdg_data: &Path) -> Vec<PathBuf> {
+	vec![
+		home.join(".steam/steam"),
+		home.join(".steam/root"),
+		xdg_data.join("Steam"),
+		home.join(".var/app/com.valvesoftware.Steam/data/Steam"),
+	]
+}
+
+/// Bibliothèques Steam sur Linux : racines candidates + chemins "path" des libraryfolders.vdf.
+#[cfg(not(windows))]
+fn linux_steam_libraries(home: &Path, xdg_data: &Path) -> Vec<PathBuf> {
+	let mut libs: Vec<PathBuf> = Vec::new();
+	let mut vdfs: Vec<PathBuf> = Vec::new();
+	for root in linux_steam_roots(home, xdg_data) {
+		if root.join("steamapps").is_dir() && !libs.contains(&root) {
+			libs.push(root.clone());
+		}
+		vdfs.push(root.join("steamapps").join("libraryfolders.vdf"));
+		vdfs.push(root.join("config").join("libraryfolders.vdf"));
+	}
+	for vdf in vdfs {
+		if let Ok(text) = fs::read_to_string(&vdf) {
+			for lib in parse_library_folders(&text) {
+				if !libs.contains(&lib) {
+					libs.push(lib);
+				}
+			}
+		}
+	}
+	libs
+}
+
+/// Binaire natif Linux du jeu dans un dossier (TheLongDrive.x86_64, etc.).
+#[cfg(not(windows))]
+fn find_native_game_binary(dir: &Path) -> Option<PathBuf> {
+	for name in ["TheLongDrive.x86_64", "TheLongDrive", "TheLongDrive.sh", "TheLongDrive.x86_64.sh"] {
+		let p = dir.join(name);
+		if p.is_file() {
+			return Some(p);
+		}
+	}
+	None
+}
+
+/// Binaire du jeu dans un dossier : natif Linux prioritaire, sinon TheLongDrive.exe (Proton).
+#[cfg(not(windows))]
+fn find_game_binary_in_dir(dir: &Path) -> Option<PathBuf> {
+	if let Some(native) = find_native_game_binary(dir) {
+		return Some(native);
+	}
+	let exe = dir.join("TheLongDrive.exe");
+	if exe.is_file() {
+		Some(exe)
+	} else {
+		None
+	}
+}
+
+/// Dossier user:// TLD du jeu dans le préfixe Proton (<steamapps>/compatdata/1017180/pfx/...).
+/// Retourne None si le préfixe Proton n'existe pas encore.
+#[cfg(not(windows))]
+pub fn proton_tld_dir(steamapps_dir: &Path) -> Option<PathBuf> {
+	let compat = match std::env::var_os("STEAM_COMPAT_DATA_PATH") {
+		Some(v) if !v.is_empty() && PathBuf::from(&v).join("pfx").is_dir() => PathBuf::from(v),
+		_ => steamapps_dir.join("compatdata").join(STEAM_APP_ID),
+	};
+	let pfx = compat.join("pfx");
+	if !pfx.is_dir() {
+		return None;
+	}
+	let users = pfx.join("drive_c").join("users");
+	if !users.is_dir() {
+		return None;
+	}
+	let mut roaming = users.join("steamuser").join("AppData").join("Roaming");
+	if !roaming.is_dir() {
+		let mut found: Option<PathBuf> = None;
+		if let Ok(entries) = fs::read_dir(&users) {
+			let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+			dirs.sort();
+			for dir in dirs {
+				if dir.file_name().map(|n| n == "Public").unwrap_or(false) {
+					continue;
+				}
+				let candidate = dir.join("AppData").join("Roaming");
+				if candidate.is_dir() {
+					found = Some(candidate);
+					break;
+				}
+			}
+		}
+		match found {
+			Some(r) => roaming = r,
+			None => return None,
+		}
+	}
+	Some(roaming.join("TLD"))
+}
+
+/// Détection du jeu sur Linux :
+/// 1) game_exe de <root>/vibe_manager.json (fichier exécutable, ou dossier du jeu) ;
+/// 2) bibliothèques Steam : ~/.steam/steam, ~/.steam/root, ${XDG_DATA_HOME:-~/.local/share}/Steam,
+///    Flatpak, puis chemins "path" des libraryfolders.vdf.
+/// Le binaire retourné est le binaire natif Linux s'il existe, sinon TheLongDrive.exe (Proton).
+#[cfg(not(windows))]
+pub fn detect_game_exe(root: &Path) -> GameDetection {
+	let mut tried: Vec<String> = Vec::new();
+
+	// 1) chemin configuré
+	if let Some(configured) = load_config(root).game_exe {
+		let p = PathBuf::from(&configured);
+		tried.push(format!("vibe_manager.json : {}", configured));
+		let candidate = if p.is_file() {
+			Some(p.clone())
+		} else if p.is_dir() {
+			find_game_binary_in_dir(&p)
+		} else {
+			None
+		};
+		if let Some(exe) = candidate {
+			return GameDetection {
+				exe: Some(exe),
+				method: "chemin configuré (vibe_manager.json)".to_string(),
+				tried,
+			};
+		}
+	}
+
+	// 2) bibliothèques Steam
+	if let Some(home) = linux_home() {
+		let xdg = linux_xdg_data(&home);
+		for lib in linux_steam_libraries(&home, &xdg) {
+			let game_dir = lib.join("steamapps").join("common").join(GAME_DIR_NAME);
+			tried.push(format!("bibliothèque Steam : {}", game_dir.display()));
+			if let Some(exe) = find_game_binary_in_dir(&game_dir) {
+				return GameDetection {
+					exe: Some(exe),
+					method: format!("bibliothèque Steam ({})", lib.display()),
+					tried,
+				};
+			}
+		}
+	}
+
+	GameDetection {
+		exe: None,
+		method: String::new(),
+		tried,
+	}
+}
+
+/// Dossier user:// par défaut sur Linux :
+/// - build Windows + préfixe Proton existant : <steamapps>/compatdata/1017180/pfx/drive_c/users/.../AppData/Roaming/TLD ;
+/// - build Linux natif : ${XDG_DATA_HOME:-$HOME/.local/share}/TLD ;
+/// - jeu introuvable : préfixe Proton standard s'il existe, sinon ${XDG_DATA_HOME:-$HOME/.local/share}/TLD.
+#[cfg(not(windows))]
+pub fn default_root() -> Result<PathBuf, String> {
+	let home = linux_home().ok_or_else(|| "variable d'environnement HOME introuvable".to_string())?;
+	let xdg = linux_xdg_data(&home);
+	let libs = linux_steam_libraries(&home, &xdg);
+	let mut any_game = false;
+
+	for lib in &libs {
+		let steamapps = lib.join("steamapps");
+		let game_dir = steamapps.join("common").join(GAME_DIR_NAME);
+		if !game_dir.is_dir() {
+			continue;
+		}
+		any_game = true;
+		let has_win = game_dir.join("TheLongDrive.exe").is_file();
+		let has_native = find_native_game_binary(&game_dir).is_some();
+		if has_win {
+			if let Some(tld) = proton_tld_dir(&steamapps) {
+				return Ok(tld);
+			}
+		}
+		if has_native {
+			return Ok(xdg.join("TLD"));
+		}
+	}
+	if any_game {
+		return Err(format!(
+			"préfixe Proton introuvable (compatdata/{}/pfx). Lancez le jeu une fois via Steam/Proton, ou utilisez --root <dossier>.",
+			STEAM_APP_ID
+		));
+	}
+	for lib in &libs {
+		if let Some(tld) = proton_tld_dir(&lib.join("steamapps")) {
+			return Ok(tld);
+		}
+	}
+	Ok(xdg.join("TLD"))
+}
+
+/// Steam sur Linux : binaire "steam" du PATH, sinon racine Steam détectée.
+#[cfg(not(windows))]
+pub fn detect_steam_exe() -> Option<PathBuf> {
+	if let Some(paths) = std::env::var_os("PATH") {
+		for dir in std::env::split_paths(&paths) {
+			let p = dir.join("steam");
+			if p.is_file() {
+				return Some(p);
+			}
+		}
+	}
+	if let Some(home) = linux_home() {
+		let xdg = linux_xdg_data(&home);
+		for root in linux_steam_roots(&home, &xdg) {
+			if root.join("steamapps").is_dir() {
+				return Some(root);
+			}
+		}
+	}
+	None
+}
+
 /// steam.exe : dossier Steam du registre, sinon dossier Steam par défaut.
+#[cfg(windows)]
 pub fn detect_steam_exe() -> Option<PathBuf> {
 	if let Some(dir) = registry_steam_dir() {
 		let exe = dir.join("steam.exe");
@@ -268,13 +525,48 @@ pub fn detect_steam_exe() -> Option<PathBuf> {
 	}
 }
 
+/// Dossier user:// par défaut sous Windows : %APPDATA%\TLD.
+#[cfg(windows)]
+pub fn default_root() -> Result<PathBuf, String> {
+	match std::env::var_os("APPDATA") {
+		Some(v) if !v.is_empty() => Ok(PathBuf::from(v).join("TLD")),
+		_ => Err("variable d'environnement APPDATA introuvable".to_string()),
+	}
+}
+
 // ---------------------------------------------------------------------------
 // Lancement
 // ---------------------------------------------------------------------------
 
-/// Lance TheLongDrive.exe détaché, avec pour dossier courant celui de l'exécutable.
-/// L'appelant garde le Child pour surveiller la fin du processus (try_wait).
-pub fn launch_game(exe: &Path) -> Result<Child, String> {
+/// Résultat d'un lancement : processus enfant suivi (jeu natif ou Windows), ou demande envoyée à Steam.
+pub enum LaunchOutcome {
+	Child(Child),
+	SteamRequested,
+}
+
+/// Vrai si le fichier est un exécutable Windows PE (TheLongDrive.exe).
+#[cfg(not(windows))]
+fn is_windows_pe(path: &Path) -> bool {
+	if path
+		.extension()
+		.map(|e| e.eq_ignore_ascii_case("exe"))
+		.unwrap_or(false)
+	{
+		return true;
+	}
+	use std::io::Read;
+	let Ok(mut f) = fs::File::open(path) else {
+		return false;
+	};
+	let mut magic = [0u8; 2];
+	f.read_exact(&mut magic).is_ok() && &magic == b"MZ"
+}
+
+/// Lance The Long Drive détaché, avec pour dossier courant celui de l'exécutable.
+/// Sous Linux, un build Windows (TheLongDrive.exe) est lancé via Steam (Proton gère le préfixe) ;
+/// un binaire natif Linux est lancé directement.
+#[cfg(windows)]
+pub fn launch_game(exe: &Path) -> Result<LaunchOutcome, String> {
 	if !exe.is_file() {
 		return Err(format!("Exécutable introuvable : {}", exe.display()));
 	}
@@ -287,10 +579,34 @@ pub fn launch_game(exe: &Path) -> Result<Child, String> {
 		.stdout(Stdio::null())
 		.stderr(Stdio::null())
 		.spawn()
+		.map(LaunchOutcome::Child)
+		.map_err(|e| format!("Impossible de lancer {} : {}", exe.display(), e))
+}
+
+#[cfg(not(windows))]
+pub fn launch_game(exe: &Path) -> Result<LaunchOutcome, String> {
+	if !exe.is_file() {
+		return Err(format!("Exécutable introuvable : {}", exe.display()));
+	}
+	if is_windows_pe(exe) {
+		launch_via_steam()?;
+		return Ok(LaunchOutcome::SteamRequested);
+	}
+	let dir = exe
+		.parent()
+		.ok_or_else(|| format!("Dossier parent introuvable pour {}", exe.display()))?;
+	Command::new(exe)
+		.current_dir(dir)
+		.stdin(Stdio::null())
+		.stdout(Stdio::null())
+		.stderr(Stdio::null())
+		.spawn()
+		.map(LaunchOutcome::Child)
 		.map_err(|e| format!("Impossible de lancer {} : {}", exe.display(), e))
 }
 
 /// Lance le jeu via Steam (steam://rungameid/1017180).
+#[cfg(windows)]
 pub fn launch_via_steam() -> Result<(), String> {
 	let mut cmd = Command::new("cmd");
 	cmd.args(["/C", "start", "", &format!("steam://rungameid/{}", STEAM_APP_ID)]);
@@ -301,6 +617,29 @@ pub fn launch_via_steam() -> Result<(), String> {
 		Ok(())
 	} else {
 		Err(format!("La commande Steam a échoué (code {:?})", status.code()))
+	}
+}
+
+/// Lance le jeu via Steam sur Linux (xdg-open steam://rungameid/1017180, sinon commande steam).
+#[cfg(not(windows))]
+pub fn launch_via_steam() -> Result<(), String> {
+	let url = format!("steam://rungameid/{}", STEAM_APP_ID);
+	match Command::new("xdg-open")
+		.arg(&url)
+		.stdin(Stdio::null())
+		.stdout(Stdio::null())
+		.stderr(Stdio::null())
+		.spawn()
+	{
+		Ok(_) => Ok(()),
+		Err(_) => Command::new("steam")
+			.arg(&url)
+			.stdin(Stdio::null())
+			.stdout(Stdio::null())
+			.stderr(Stdio::null())
+			.spawn()
+			.map(|_| ())
+			.map_err(|e| format!("Impossible de lancer Steam : {}", e)),
 	}
 }
 
@@ -402,7 +741,11 @@ pub fn loader_status(root: &Path) -> LoaderStatus {
 		missing.push("ligne ModLoader absente de override.cfg");
 	}
 	if !script_exists {
-		missing.push(r"mod_loader\mod_loader.gd absent");
+		missing.push(if cfg!(windows) {
+			"mod_loader\\mod_loader.gd absent"
+		} else {
+			"mod_loader/mod_loader.gd absent"
+		});
 	}
 	LoaderStatus {
 		active: override_exists && override_has_line && script_exists,
@@ -1060,6 +1403,7 @@ pub fn read_log_tail(root: &Path, max_lines: usize) -> Result<Vec<String>, Strin
 }
 
 /// Ouvre un dossier dans l'Explorateur Windows.
+#[cfg(windows)]
 pub fn open_in_explorer(path: &Path) -> Result<(), String> {
 	if !path.exists() {
 		return Err(format!("Dossier introuvable : {}", path.display()));
@@ -1072,6 +1416,22 @@ pub fn open_in_explorer(path: &Path) -> Result<(), String> {
 		.spawn()
 		.map(|_| ())
 		.map_err(|e| format!("Impossible d'ouvrir l'explorateur : {}", e))
+}
+
+/// Ouvre un dossier dans le gestionnaire de fichiers (xdg-open) sous Linux.
+#[cfg(not(windows))]
+pub fn open_in_explorer(path: &Path) -> Result<(), String> {
+	if !path.exists() {
+		return Err(format!("Dossier introuvable : {}", path.display()));
+	}
+	Command::new("xdg-open")
+		.arg(path)
+		.stdin(Stdio::null())
+		.stdout(Stdio::null())
+		.stderr(Stdio::null())
+		.spawn()
+		.map(|_| ())
+		.map_err(|e| format!("Impossible d'ouvrir le gestionnaire de fichiers : {}", e))
 }
 
 #[cfg(test)]
@@ -1109,15 +1469,71 @@ mod tests {
 
 	#[test]
 	fn reg_query_and_libraryfolders_parsing() {
-		let reg = "\r\nHKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    SteamPath    REG_SZ    c:/program files (x86)/steam\r\n\r\n";
-		assert_eq!(parse_steam_path_from_reg_query(reg), Some(PathBuf::from(r"c:\program files (x86)\steam")));
-		assert_eq!(parse_steam_path_from_reg_query("rien"), None);
+		#[cfg(windows)]
+		{
+			let reg = "\r\nHKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    SteamPath    REG_SZ    c:/program files (x86)/steam\r\n\r\n";
+			assert_eq!(parse_steam_path_from_reg_query(reg), Some(PathBuf::from(r"c:\program files (x86)\steam")));
+			assert_eq!(parse_steam_path_from_reg_query("rien"), None);
 
-		let vdf = "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"\n\t\t\"label\"\t\t\"\"\n\t\t\"apps\"\n\t\t{\n\t\t\t\"1017180\"\t\t\"1501410648\"\n\t\t}\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"D:\\\\SteamLibrary\"\n\t}\n}\n";
+			let vdf = "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"C:\\\\Program Files (x86)\\\\Steam\"\n\t\t\"label\"\t\t\"\"\n\t\t\"apps\"\n\t\t{\n\t\t\t\"1017180\"\t\t\"1501410648\"\n\t\t}\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"D:\\\\SteamLibrary\"\n\t}\n}\n";
+			assert_eq!(
+				parse_library_folders(vdf),
+				vec![PathBuf::from(r"C:\Program Files (x86)\Steam"), PathBuf::from(r"D:\SteamLibrary")]
+			);
+		}
+		#[cfg(not(windows))]
+		{
+			let vdf = "\"libraryfolders\"\n{\n\t\"0\"\n\t{\n\t\t\"path\"\t\t\"/home/chris/.local/share/Steam\"\n\t\t\"label\"\t\t\"\"\n\t\t\"apps\"\n\t\t{\n\t\t\t\"1017180\"\t\t\"1501410648\"\n\t\t}\n\t}\n\t\"1\"\n\t{\n\t\t\"path\"\t\t\"/mnt/games/SteamLibrary/\"\n\t}\n}\n";
+			assert_eq!(
+				parse_library_folders(vdf),
+				vec![
+					PathBuf::from("/home/chris/.local/share/Steam"),
+					PathBuf::from("/mnt/games/SteamLibrary")
+				]
+			);
+		}
+	}
+
+	#[cfg(not(windows))]
+	#[test]
+	fn linux_proton_root_and_game_binary_detection() {
+		let base = temp_root("linux_proton");
+		let steamapps = base.join("steamapps");
+		let pfx_users = steamapps
+			.join("compatdata")
+			.join(STEAM_APP_ID)
+			.join("pfx/drive_c/users/steamuser/AppData/Roaming");
+		fs::create_dir_all(&pfx_users).unwrap();
+		assert_eq!(proton_tld_dir(&steamapps), Some(pfx_users.join("TLD")));
+
+		let game_dir = steamapps.join("common").join(GAME_DIR_NAME);
+		fs::create_dir_all(&game_dir).unwrap();
+		assert_eq!(find_game_binary_in_dir(&game_dir), None);
+		fs::write(game_dir.join("TheLongDrive.exe"), b"MZ").unwrap();
+		assert_eq!(find_game_binary_in_dir(&game_dir), Some(game_dir.join("TheLongDrive.exe")));
+		// Un binaire natif Linux est prioritaire sur TheLongDrive.exe.
+		fs::write(game_dir.join("TheLongDrive.x86_64"), b"ELF").unwrap();
 		assert_eq!(
-			parse_library_folders(vdf),
-			vec![PathBuf::from(r"C:\Program Files (x86)\Steam"), PathBuf::from(r"D:\SteamLibrary")]
+			find_game_binary_in_dir(&game_dir),
+			Some(game_dir.join("TheLongDrive.x86_64"))
 		);
+
+		// Bibliothèques Steam : racine + libraryfolders.vdf.
+		let home = base.join("home");
+		let xdg = home.join(".local/share");
+		let steam = xdg.join("Steam");
+		fs::create_dir_all(steam.join("steamapps")).unwrap();
+		let lib2 = base.join("lib2");
+		fs::create_dir_all(&lib2).unwrap();
+		fs::write(
+			steam.join("steamapps/libraryfolders.vdf"),
+			format!("\"libraryfolders\"\n{{\n\t\"0\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n\t\"1\"\n\t{{\n\t\t\"path\"\t\t\"{}\"\n\t}}\n}}\n", steam.display(), lib2.display()),
+		)
+		.unwrap();
+		let libs = linux_steam_libraries(&home, &xdg);
+		assert!(libs.contains(&steam), "{:?}", libs);
+		assert!(libs.contains(&lib2), "{:?}", libs);
+		let _ = fs::remove_dir_all(&base);
 	}
 
 	#[test]

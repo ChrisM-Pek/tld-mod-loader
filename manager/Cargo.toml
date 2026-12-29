@@ -2,7 +2,7 @@
 name = "tld-vibe-loader-manager"
 version = "0.2.1"
 edition = "2021"
-description = "Compagnon graphique Windows pour TLD Vibe-Loader (The Long Drive)"
+description = "Compagnon graphique (Windows et Linux) pour TLD Vibe-Loader (The Long Drive)"
 
 [[bin]]
 name = "tld-vibe-loader-manager"

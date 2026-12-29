@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#262b36"/>
+      <stop offset="1" stop-color="#111319"/>
+    </linearGradient>
+    <linearGradient id="orange" gradientUnits="userSpaceOnUse" x1="-150" y1="-150" x2="150" y2="150">
+      <stop offset="0" stop-color="#ffc46e"/>
+      <stop offset="1" stop-color="#e58b28"/>
+    </linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f9e5c"/>
+      <stop offset="1" stop-color="#1b6d3f"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="16" y="16" width="480" height="480" rx="104" fill="url(#bg)" stroke="#3c4354" stroke-width="8"/>
+
+  <g transform="translate(256 232)" fill="none" stroke="url(#orange)" stroke-linecap="round">
+    <circle r="128" stroke-width="38"/>
+    <circle r="42" fill="#171a21" stroke-width="20"/>
+    <line x1="-124" y1="0" x2="-44" y2="0" stroke="url(#orange)" stroke-width="30"/>
+    <line x1="124" y1="0" x2="44" y2="0" stroke="url(#orange)" stroke-width="30"/>
+    <line x1="0" y1="44" x2="0" y2="124" stroke="url(#orange)" stroke-width="30"/>
+  </g>
+
+  <text x="256" y="452" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-weight="bold" font-size="58" letter-spacing="10" fill="#eef1f7">TLD</text>
+
+  <g transform="translate(414 102)">
+    <circle r="44" fill="url(#green)" stroke="#79e09a" stroke-width="6"/>
+    <path d="M -19 0 L -5 15 L 21 -16" fill="none" stroke="#effff4" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

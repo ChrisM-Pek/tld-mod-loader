@@ -2,7 +2,7 @@
 
 **TLD Vibe-Loader** is a startup mod loader for *The Long Drive* (Godot 4.8.stable, PCK embedded in the executable). It installs **entirely on the user side**, in `%APPDATA%\TLD` (`user://`): the Steam game folder is **never modified**, nor are the game's saves or settings. The install is one config file (`override.cfg`) and one `mod_loader\` folder, removed cleanly by one script. Version **0.2.1**.
 
-> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.1](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.1): archive `TLD-Vibe-Loader-v0.2.1.zip`, `TLD-Vibe-Loader-Manager.exe` and `SHA256SUMS.txt`.
+> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.1](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.1): archive `TLD-Vibe-Loader-v0.2.1.zip`, `TLD-Vibe-Loader-Manager.exe`, `TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage` (+ `.sha256`) and `SHA256SUMS.txt`.
 
 ## Features
 - **Pure GDScript mods**: a folder with `mod.json` + `main.gd`, no PCK.
@@ -10,7 +10,7 @@
 - **Native Mods menu**: a **Mods** button in the main menu and the pause menu. Not a mod: it lists the mods that expose a settings page (e.g. Grip Menu), registered with `ModLoader.register_mod_page(...)` — see [Native Mods menu](#native-mods-menu).
 - **Bundled mods**: `grip_menu` (Grip Menu 1.1.0), `attach_everything` (1.3.4), `rocket_uzi` (Rocket Uzi 1.0.0) and three example mods — see [Bundled mods and examples](#bundled-mods-and-examples).
 - **Logging**: `%APPDATA%\TLD\logs\mod_loader.log` and `godot.log`.
-- **TLD Vibe-Loader Manager**: native Windows GUI (Rust) to enable/disable and reorder mods, read loader status and logs, install/uninstall the loader and example mods, launch the game; UI in French for now (English planned) — see [TLD Vibe-Loader Manager](#tld-vibe-loader-manager).
+- **TLD Vibe-Loader Manager**: native GUI (Rust) for Windows and Linux (AppImage) to enable/disable and reorder mods, read loader status and logs, install/uninstall the loader and example mods, launch the game; UI in French for now (English planned) — see [TLD Vibe-Loader Manager](#tld-vibe-loader-manager).
 
 ## How it works
 1. **Godot's override entry point.** The game declares `application/config/project_settings_override="user://override.cfg"`, so the engine merges `%APPDATA%\TLD\override.cfg` into `ProjectSettings` at startup. The installer adds:
@@ -33,9 +33,10 @@
 In short: `override.cfg` → `[autoload_prepend]` → `ModLoader` before the game's autoloads → PCK mounts → entry scripts → native Mods page. **No game file is modified.** The game also stores its own settings in `override.cfg` and rewrites it cleanly; the loader's section and line are preserved (`docs\test-report.md`). Keep the file while mods should load; `install.ps1` restores it if needed.
 
 ## Requirements
-- Windows and *The Long Drive* via Steam (Godot 4.8.stable, embedded PCK).
-- **Windows PowerShell 5.1** (`powershell.exe`); `installer\install.ps1` targets PowerShell 5.1, source 100 % ASCII.
-- Write access to `%APPDATA%\TLD` — **no administrator rights needed**.
+- *The Long Drive* via Steam (Godot 4.8.stable, embedded PCK), on **Windows** or **Linux** (Windows build run through Proton, or a native Linux build).
+- **Windows**: Windows PowerShell 5.1 (`powershell.exe`); `installer\install.ps1` targets PowerShell 5.1, source 100 % ASCII.
+- **Linux**: `bash` and coreutils; `installer/install.sh` is the Linux counterpart of `install.ps1` (same options, automatic detection of the game's `user://` folder — see [Linux installation (Proton / native)](#linux-installation-proton--native)).
+- Write access to the game's user folder (`%APPDATA%\TLD` under Windows or Proton, `~/.local/share/TLD` for a native Linux build) — **no administrator rights needed**.
 - Only to **build PCK mods**: Godot 4.8 console and GDRE Tools (`docs\pack-tool.md`).
 
 ## Installation
@@ -67,8 +68,43 @@ Exit code `0` on success, `1` on error (`ERREUR : ...`); script output is in Fre
 ### Alternative: the Manager
 Download the standalone `TLD-Vibe-Loader-Manager.exe` asset, run it and click **« Installer le loader »** (*Install the loader*, orange banner shown while the loader is inactive), then **« Installer les mods d'exemple »** (*Install the example mods*) if no mod is installed; loader and example mods are embedded.
 
+### Linux installation (Proton / native)
+On Linux, use `installer/install.sh` — the bash counterpart of `install.ps1` (same behaviour, same French output, exit code `0`/`1`). The loader itself (`loader/mod_loader.gd`) and the mods are cross-platform; only the installer script differs.
+
+```bash
+bash installer/install.sh                      # loader only
+bash installer/install.sh --with-examples      # + hello_world, hello_menu, demo_override
+bash installer/install.sh --with-bundled       # + grip_menu, attach_everything, rocket_uzi
+bash installer/install.sh --uninstall          # remove the loader (keeps mods and logs)
+bash installer/install.sh --uninstall --purge  # + remove mods/ and logs/mod_loader.log
+```
+
+Requires `bash` (≥ 4.4) and coreutils; `python3` is only needed for `installer/test_override_parity.py`.
+
+The game's `user://` folder (`config/use_custom_user_dir=true`, `custom_user_dir_name="TLD"`) is detected automatically:
+
+| Game build | `user://` folder used |
+|---|---|
+| Windows build run through **Proton** (the Steam install on Linux) | `<steamapps>/compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD` |
+| **Native Linux** build | `${XDG_DATA_HOME:-~/.local/share}/TLD` |
+
+The Steam library is found from the usual Steam paths (`~/.local/share/Steam`, `~/.steam/steam`, Flatpak, `libraryfolders.vdf`). No game file is modified — the same `override.cfg` line and `mod_loader/` folder are created in the Proton prefix or in `~/.local/share/TLD`.
+
+| Parameter | Effect |
+|---|---|
+| *(none)* | Installs the loader only. |
+| `--with-examples` | Also installs the example mods `hello_world`, `hello_menu`, `demo_override` into `mods/` (overwriting existing copies). |
+| `--with-bundled` | Also installs the bundled mods `grip_menu`, `attach_everything`, `rocket_uzi` into `mods/` (overwriting existing copies). |
+| `--root <path>` | Target user folder (`user://`) instead of auto-detection. |
+| `--game-dir <path>` | Game install folder (`.../steamapps/common/The Long Drive`) used to locate the Proton prefix (`compatdata/1017180`). |
+| `--uninstall` | Uninstalls the loader. |
+| `--purge` | With `--uninstall` only: also removes `mods/` and `logs/mod_loader.log`. |
+| `-h`, `--help` | Shows usage. |
+
+On the Linux/Proton setup, logs are in `<steamapps>/compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD/logs/` (`mod_loader.log`, `godot.log`). Details and tests: `docs/linux-installer.md`; automated tests: `installer/test_install.sh`.
+
 ### After installation
-Launch the game **normally from Steam**; TLD Vibe-Loader starts with it. Then check `%APPDATA%\TLD\logs\mod_loader.log`.
+Launch the game **normally from Steam**; TLD Vibe-Loader starts with it. Then check `%APPDATA%\TLD\logs\mod_loader.log` (`%APPDATA%` is inside the Proton prefix on Linux; see above).
 
 ## Uninstallation
 ```powershell
@@ -229,7 +265,7 @@ Three full mods ship with the repository; three small example mods are installed
 | `demo_override` | PCK | Overrides the `Humans` autoload (`res://addons/alapok_human/humans.gd`) to add one log line; `load_order: 10`, no entry script; source: `examples\demo_override\`. |
 
 ## TLD Vibe-Loader Manager
-**TLD Vibe-Loader Manager** (`dist\TLD-Vibe-Loader-Manager.exe`, version **0.2.1**) is a native Windows companion app written in Rust (sources in `manager\`). The standalone executable embeds loader 0.2.1 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on `%APPDATA%\TLD` (or `--root <dir>`):
+**TLD Vibe-Loader Manager** (version **0.2.1**) is a native companion app written in Rust (sources in `manager/`), available as `dist\TLD-Vibe-Loader-Manager.exe` on Windows and as `dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage` on Linux (built with `manager/build_appimage.sh`). The standalone executable embeds loader 0.2.1 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on the game's `user://` folder (`%APPDATA%\TLD`, or `--root <dir>`):
 
 - **Mods**: enables/disables (`enabled`), reorders with `[−]` / `[+]` (`load_order`), shows effective order, dependency warnings and status (`Chargé #N`, `Désactivé`, `Ignoré : raison`).
 - **Loader**: badge `Actif v0.2.1` or orange « Loader inactif » banner, buttons **« Installer le loader »**, **« Réinstaller le loader »**, **« Désinstaller le loader »** (= `install.ps1 -Uninstall`) and **« Installer les mods d'exemple »** (when no mod is installed); reports in « Sortie de la dernière installation ».
@@ -246,13 +282,28 @@ cargo build --release --locked     # or: manager\build.ps1 (build + copy to dist
 
 `dist\` and `manager\target\` are **not tracked by git**. Interface, configuration, tests: `docs\manager.md` (French).
 
+Linux build / AppImage (Rust stable, `Cargo.lock` provided; `cargo`, `rsvg-convert`, `curl`; `linuxdeploy` and `appimagetool` are downloaded on first run into `manager/target/appimage-tools/`):
+
+```bash
+cd manager
+cargo test --locked
+./build_appimage.sh    # -> ../dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage (+ .sha256)
+```
+
+On Linux the manager auto-detects the game in the Steam libraries (`libraryfolders.vdf`, `~/.steam/steam`, Flatpak) and the `user://` folder (`compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD` for the Windows build under Proton, `${XDG_DATA_HOME:-~/.local/share}/TLD` for a native build). A Windows build of the game is launched via Steam (Proton), a native Linux build directly; folders open with `xdg-open`. The AppImage relies on the system windowing/graphics libraries (X11, Wayland, OpenGL/Vulkan), as usual on desktop Linux.
+
 ## Files and folders
 ### Repository
 ```
 tld-mod-loader\
-├─ installer\install.ps1      # install / uninstall script (PowerShell 5.1)
+├─ installer\install.ps1      # install / uninstall script (Windows, PowerShell 5.1)
+├─ installer\install.sh       # Linux install / uninstall script (bash; Proton and native)
+├─ installer\test_install.sh  # automated tests of install.sh (temporary folders only)
+├─ installer\test_override_parity.py # differential test: override.cfg logic vs install.ps1
 ├─ loader\mod_loader.gd       # the loader (autoload ModLoader) → %APPDATA%\TLD\mod_loader\
-├─ manager\                   # Rust sources of TLD Vibe-Loader Manager
+├─ manager\                   # Rust sources of TLD Vibe-Loader Manager (Windows + Linux)
+│  ├─ build_appimage.sh       # Linux build + AppImage (linuxdeploy + appimagetool) → dist/
+│  ├─ tld-vibe-loader-manager.desktop, assets\tld-vibe-loader-manager.svg
 ├─ mods\
 │  ├─ attach_everything\      # bundled PCK mod (mod.json, mod.pck, src\, README.md)
 │  ├─ grip_menu\              # bundled GDScript + PCK mod: Grip & surfaces page
@@ -267,6 +318,8 @@ tld-mod-loader\
 ```
 
 ### User folder `%APPDATA%\TLD\` (= `user://`)
+> On Linux: inside the Proton prefix (`<steamapps>/compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD`) for the Windows build, or `~/.local/share/TLD` for a native Linux build.
+
 ```
 %APPDATA%\TLD\
 ├─ override.cfg               # installer-written ([autoload_prepend] ModLoader line); override.cfg.bak backup
@@ -306,7 +359,7 @@ ModLoader="*user://mod_loader/mod_loader.gd"
 - **No conflict detection**: two mods overriding the same game script or file → the last one in load order wins.
 - **Trust-based**: no PCK encryption/signing, no merge with the game's PCK, no duplicate-path check; `dependencies` are local folder ids (no download or version manager).
 - **PCK tooling handles scripts only**: scenes, textures, shaders and `.import` files are packed as-is (exported scenes need an adapted `.tscn.remap`, see `docs\pack-tool.md`).
-- **Game-specific**: bundled mod overrides are tied to the game build they were compiled against; Grip Menu settings are local, `dig_in_sand` is visual/sound only. **Windows only** (installer and Manager).
+- **Game-specific**: bundled mod overrides are tied to the game build they were compiled against; Grip Menu settings are local, `dig_in_sand` is visual/sound only. **Windows and Linux**: the Manager is shipped as a Windows `.exe` and can be built as a Linux AppImage with `manager/build_appimage.sh` (Linux launch of the Windows build goes through Steam/Proton, without PID tracking); the loader, mods and PCK overrides are cross-platform.
 
 ## Documentation
 Detailed documentation is in **French** (`docs\`):
@@ -318,7 +371,8 @@ Detailed documentation is in **French** (`docs\`):
 - [docs/rocket-uzi.md](docs/rocket-uzi.md) - Rocket Uzi: weapon, start-house spawn, explosion, multiplayer sync (host + client tests, evidence).
 - [docs/attach-everything.md](docs/attach-everything.md) — Attach Everything: original Unity mod analysis, attach system, patched scripts, history.
 - [docs/attach-everything-test.md](docs/attach-everything-test.md), [docs/attach-everything-repro.md](docs/attach-everything-repro.md) — in-game tests and bug reproduction notes.
-- [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager: interface, configuration, tests.
+- [docs/linux-installer.md](docs/linux-installer.md) — Linux installer (`install.sh`): auto-detection (Proton / native), options, tests.
+- [docs/manager.md](docs/manager.md) — TLD Vibe-Loader Manager: interface, configuration, tests, Linux port and AppImage.
 - [docs/pack-tool.md](docs/pack-tool.md) — `pack_mod.ps1`: GDRE compilation, remaps, limits.
 - [docs/game-architecture.md](docs/game-architecture.md) — game architecture, autoloads, embedded PCK, `override.cfg`.
 - [docs/reverse-engineering.md](docs/reverse-engineering.md) — binary and script reverse engineering.

@@ -1,6 +1,6 @@
 # TLD Vibe-Loader Manager
 
-Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD Vibe-Loader** pour *The Long Drive* (Godot 4.8). Il lit la racine utilisateur du jeu (`%APPDATA%\TLD`, soit `user://`) et reproduit la logique du loader (`loader/mod_loader.gd`) pour montrer ce qui sera réellement chargé au prochain démarrage.
+Compagnon graphique Windows et Linux (Rust + eframe/egui 0.38) du chargeur de mods **TLD Vibe-Loader** pour *The Long Drive* (Godot 4.8). Il lit la racine utilisateur du jeu (`%APPDATA%\TLD` sous Windows, préfixe Proton `compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD` ou `~/.local/share/TLD` sous Linux, soit `user://`) et reproduit la logique du loader (`loader/mod_loader.gd`) pour montrer ce qui sera réellement chargé au prochain démarrage.
 
 ![Fenêtre du gestionnaire](evidence/manager-windowed.png)
 
@@ -9,7 +9,8 @@ Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD 
 ## Lancement
 
 - Double-cliquer `dist\TLD-Vibe-Loader-Manager.exe` : application fenêtrée, sans console ni installation.
-- `--root <dossier>` remplace `%APPDATA%\TLD` (fenêtre et CLI) : `mods\`, `mod_loader\mod_loader.gd`, `override.cfg`, `logs\mod_loader.log` et `vibe_manager.json` sont lus/écrits sous cette racine.
+- Linux : `chmod +x dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage` puis double-clic (ou exécution directe). Sans FUSE : `./TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage --appimage-extract-and-run`.
+- `--root <dossier>` remplace la racine par défaut (fenêtre et CLI) : `mods/`, `mod_loader/mod_loader.gd`, `override.cfg`, `logs/mod_loader.log` et `vibe_manager.json` sont lus/écrits sous cette racine.
 - L'exécutable est **autonome** et peut vivre n'importe où sur le disque : le loader (`loader\mod_loader.gd`) et les trois mods d'exemple (`hello_world`, `hello_menu`, `demo_override`) sont **embarqués dans l'exécutable** (`include_bytes!`). Aucune recherche d'`install.ps1` ni appel à PowerShell n'est nécessaire pour installer, réinstaller ou désinstaller le loader, ni pour installer les mods d'exemple.
 
 ## Fonctionnement
@@ -24,7 +25,7 @@ Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD 
 | Zone | Contrôle | Effet |
 |---|---|---|
 | Haut | **Rafraîchir** | Relit mods, loader, jeu et journal depuis le disque. |
-| Haut | **Ouvrir le dossier des mods** / **Ouvrir les logs** | Ouvre `<racine>\mods` ou `<racine>\logs` dans l'Explorateur. |
+| Haut | **Ouvrir le dossier des mods** / **Ouvrir les logs** | Ouvre `<racine>/mods` ou `<racine>/logs` dans l'Explorateur (Windows) ou avec `xdg-open` (Linux). |
 | Haut | **Installer le loader** | Bandeau orange, affiché tant que le loader est inactif : le loader étant embarqué, le bouton est toujours disponible. Écrit `<racine>\mod_loader\mod_loader.gd`, crée `mods\` et `logs\`, met à jour `override.cfg` ; rapport dans « Sortie de la dernière installation ». |
 | Haut | **Réinstaller le loader** | Affiché quand le loader est actif (à côté de la ligne discrète « Loader actif (embarqué v0.2.1). ») : réécrit le loader embarqué et met à jour `override.cfg` (idempotent). |
 | Haut | **Désinstaller le loader** | Affiché quand le loader est actif : retire la ligne `ModLoader` de `override.cfg` et supprime `mod_loader\` ; conserve `mods\` et `logs\`. |
@@ -34,8 +35,8 @@ Compagnon graphique Windows (Rust + eframe/egui 0.38) du chargeur de mods **TLD 
 | Carte | **−** / **+** | `load_order` −1 / +1 (écriture immédiate dans `mod.json`, puis réanalyse). |
 | Carte | Statut | Vert `Chargé (#n)`, gris `Désactivé`, orange `Ignoré : <raison>` ; puis entrée, PCK (auto), dépendances, avertissements. |
 | Carte rouge | mod invalide | Nom du dossier + erreur (`mod.json` manquant / invalide / non-objet), sans case à cocher. |
-| Bas | **Lancer The Long Drive** | Lance `TheLongDrive.exe` (cwd = dossier du jeu) ; désactivé si jeu introuvable ou en cours ; pendant l'exécution : roue + « Jeu en cours (PID …) », bouton réactivé à la sortie. |
-| Bas | **Via Steam** | `cmd /C start "" "steam://rungameid/1017180"` (si `steam.exe` trouvé et jeu non lancé par le gestionnaire). |
+| Bas | **Lancer The Long Drive** | Windows : lance `TheLongDrive.exe` (cwd = dossier du jeu). Linux : lance directement un binaire natif, ou demande le lancement du build Windows à Steam (`steam://rungameid/1017180`, Proton gère le préfixe). Désactivé si jeu introuvable ou en cours ; pour un lancement direct : roue + « Jeu en cours (PID …) », bouton réactivé à la sortie. |
+| Bas | **Via Steam** | Windows : `cmd /C start "" "steam://rungameid/1017180"` (si `steam.exe` trouvé et jeu non lancé par le gestionnaire). Linux : `xdg-open steam://rungameid/1017180` (repli : commande `steam`). |
 | Bas | Champ chemin + **Enregistrer** / **Effacer** | Affiché si le jeu est introuvable : écrit/retire `game_exe` dans `<racine>\vibe_manager.json` puis relance la détection. |
 | Bas | **Journal du loader (mod_loader.log)** | Section repliable : 15 dernières lignes de `logs\mod_loader.log` (monospace ; `ERROR` rouge, `WARN` orange, `INFO` gris), bouton « Rafraîchir le journal », relecture après chaque action. |
 | Bas | Barre d'état | Résultat de la dernière action (vert / orange / rouge). |
@@ -51,7 +52,7 @@ TLD-Vibe-Loader-Manager.exe --root <dossier> --uninstall-loader [--purge] [--out
 TLD-Vibe-Loader-Manager.exe --version [--out <fichier>]
 ```
 
-- `--root <dossier>` : racine utilisateur (défaut `%APPDATA%\TLD`).
+- `--root <dossier>` : racine utilisateur (défaut Windows `%APPDATA%\TLD` ; défaut Linux : préfixe Proton `compatdata/1017180` pour le build Windows, `${XDG_DATA_HOME:-~/.local/share}/TLD` pour un build natif).
 - `--selftest [--out <fichier>]` : autotest sans fenêtre. Analyse la racine, liste chaque mod et son statut, puis bascule `enabled` du premier mod valide (et le restaure) et décale `load_order` de +10 (et le restaure) en vérifiant disque, ordre des clés et statuts. **À réserver à une copie brouillon** (le `mod.json` de ce mod est réécrit). Une ligne `PASS`/`FAIL` par contrôle + résumé ; code 0 si tout passe, 1 sinon.
 - `--launch-game [--out <fichier>]` : même routine que le bouton « Lancer The Long Drive » (détection puis lancement détaché), sans attendre le jeu ; écrit `LAUNCHED pid=<pid> exe=<chemin>` ou `ERREUR : …` ; code 0/1.
 - `--install-loader [--with-examples] [--out <fichier>]` : même action que le bouton « Installer le loader » (loader embarqué) ; `--with-examples` installe en plus les mods d'exemple embarqués (`hello_world`, `hello_menu`, `demo_override`). Rapport texte, code 0/1.
@@ -74,7 +75,9 @@ Seules `enabled` (booléen) et `load_order` (entier JSON si la valeur est entiè
 
 ## Détection du jeu, lancement, Steam
 
-Ordre de détection de `TheLongDrive.exe` : (1) `game_exe` de `<racine>\vibe_manager.json` s'il existe ; (2) `C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe` ; (3) `SteamPath` du registre (`HKCU\Software\Valve\Steam`, via `reg query`) → même chemin relatif ; (4) chaque `"path"` de `<steam>\steamapps\libraryfolders.vdf` → même chemin relatif. Le lancement fait `Command::new(exe).current_dir(dossier_du_jeu).spawn()` et garde l'enfant pour sonder `try_wait()`.
+Windows — ordre de détection de `TheLongDrive.exe` : (1) `game_exe` de `<racine>\vibe_manager.json` s'il existe ; (2) `C:\Program Files (x86)\Steam\steamapps\common\The Long Drive\TheLongDrive.exe` ; (3) `SteamPath` du registre (`HKCU\Software\Valve\Steam`, via `reg query`) → même chemin relatif ; (4) chaque `"path"` de `<steam>\steamapps\libraryfolders.vdf` → même chemin relatif. Le lancement fait `Command::new(exe).current_dir(dossier_du_jeu).spawn()` et garde l'enfant pour sonder `try_wait()`.
+
+Linux — ordre de détection : (1) `game_exe` de `<racine>/vibe_manager.json` (fichier exécutable, ou dossier du jeu) ; (2) bibliothèques Steam : `~/.steam/steam`, `~/.steam/root`, `${XDG_DATA_HOME:-~/.local/share}/Steam`, Flatpak (`~/.var/app/com.valvesoftware.Steam/data/Steam`) puis chaque `"path"` des `libraryfolders.vdf` (`steamapps/` ou `config/`) → `<bibliothèque>/steamapps/common/The Long Drive`. Le binaire choisi est le binaire natif Linux (`TheLongDrive.x86_64`, `TheLongDrive`, `TheLongDrive.sh`, `TheLongDrive.x86_64.sh`) s'il existe, sinon `TheLongDrive.exe`. Un binaire natif est lancé directement (`spawn()` + `try_wait()`) ; `TheLongDrive.exe` (build Windows) est lancé via Steam (`xdg-open steam://rungameid/1017180`, repli commande `steam`), sans suivi de PID. La racine `user://` par défaut est détectée par `game::default_root()` : si le jeu est un build Windows et que `<steamapps>/compatdata/1017180/pfx` existe → `.../drive_c/users/steamuser/AppData/Roaming/TLD` (ou `$STEAM_COMPAT_DATA_PATH/pfx/...`) ; si build natif → `${XDG_DATA_HOME:-~/.local/share}/TLD` ; jeu introuvable → préfixe Proton standard s'il existe, sinon `~/.local/share/TLD`. `detect_steam_exe()` cherche le binaire `steam` dans le `PATH`, sinon une racine Steam.
 
 ## Statut du loader et installation
 
@@ -105,12 +108,31 @@ Captures de l'installeur embarqué (exécutable seul copié dans un dossier isol
 
 ```powershell
 cd E:\godot\tld-mod-loader\manager
-cargo test                        # 30 tests unitaires
+cargo test                        # 31 tests unitaires
 cargo build --release             # target\release\tld-vibe-loader-manager.exe
 powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1   # build + copie vers ..\dist
 ```
 
 `build.ps1` (PowerShell 5.1, ASCII) compile en release et copie vers `dist\TLD-Vibe-Loader-Manager.exe`. Dépendances : `eframe 0.38` (fonctionnalités par défaut, rendu wgpu), `serde` (derive), `serde_json` (`preserve_order`). Aucune boîte de dialogue native : les chemins se saisissent dans le champ texte.
+
+Linux :
+
+```bash
+cd manager
+cargo test --locked
+./build_appimage.sh   # build release + AppDir + AppImage -> ../dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage (+ .sha256)
+```
+
+`build_appimage.sh` (bash) compile en release (`cargo build --release --locked`), prépare l'AppDir (binaire `usr/bin/tld-vibe-loader-manager`, `.desktop`, icônes hicolor 32→512 depuis `assets/tld-vibe-loader-manager.svg` via `rsvg-convert`), lance `linuxdeploy` (bibliothèques partagées, `AppRun`) puis `appimagetool` ; ces deux outils sont téléchargés au premier lancement dans `manager/target/appimage-tools/` (surchargeables par `LINUXDEPLOY` / `APPIMAGETOOL`). Le binaire Rust ne lie que `libc`/`libm`/`libgcc_s` (le reste — fenêtrage X11/Wayland et rendu OpenGL/Vulkan — est chargé à l'exécution depuis le système), l'AppImage contient donc le binaire, le `.desktop`, les icônes et l'`AppRun`.
+
+## Linux et AppImage (2026-12-29)
+
+- **Portage** : `game.rs` a des variantes `#[cfg(windows)]` / `#[cfg(not(windows))]` pour la détection du jeu, la racine par défaut, Steam, le lancement et l'ouverture des dossiers ; `ui.rs` utilise le séparateur de chemin de la plateforme, charge une police système Linux (Noto/DejaVu/Liberation, repli polices egui) et adapte les textes (chemin, lancement) ; `main.rs` : horodatage local réel (`date`), aide CLI et valeur par défaut de `--root` adaptées. Le comportement Windows est inchangé.
+- **Tests** : `cargo test --locked` → **31 réussis, 0 échec** (30 existants + `linux_proton_root_and_game_binary_detection` ; le test registre/VDF est séparé en variantes Windows/Linux).
+- **AppImage** : `manager/build_appimage.sh` → `dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage`, **8 899 064 octets**, SHA-256 `84ff6a606e19b4f0812701022fed6e5b2f5da2095c1bcab9af5c5205d7b404b6` (fichier `.sha256` à côté).
+- **Vérifications CLI dans l'AppImage** : `--version` → `tld-vibe-loader-manager 0.2.1` (code 0) ; `--help` ; `--selftest` sur une copie brouillon de la racine Proton (3 mods : `grip_menu`, `attach_everything`, `hello_world`) → **20/20 PASS**, jeu détecté via `bibliothèque Steam (/home/chris/.steam/steam)` → `.../common/The Long Drive/TheLongDrive.exe` ; `--install-loader --with-examples` puis `--uninstall-loader` sur racine temporaire → codes 0, fichiers attendus créés/supprimés.
+- **Fenêtre** : lancement de l'AppImage sur le bureau KDE Wayland (sans argument) → détection automatique du préfixe Proton `compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD`, badges « Loader : actif v0.2.1 », « Jeu : The Long Drive/TheLongDrive.exe », 0 mod, boutons « Lancer The Long Drive » / « Via Steam », accents corrects ; capture `PrintWindow`/Spectacle (hors dépôt) ; aucun message d'erreur, arrêt propre.
+- **Non testé** : clic réel sur « Lancer The Long Drive »/« Via Steam » (lancerait le jeu), build Windows (inchangé, non recompilé ici), exécution sur une autre distribution Linux que CachyOS/KDE.
 
 ## Preuves de test (2026-12-28, brouillon `E:\godot\work\mgr_test\`)
 
@@ -128,5 +150,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1   # build + copi
 - Pas d'activation automatique des dépendances ni de correction des cycles : le gestionnaire montre ce que le loader fera, il ne réordonne ni ne répare les manifestes.
 - L'édition reformate `mod.json` (2 espaces, LF, UTF-8 sans BOM) ; seules clés, ordre et valeurs sont garantis.
 - Un PCK déclaré mais absent est signalé par un avertissement non bloquant ; un PCK présent mais corrompu n'est pas prédit (le journal réel du loader fait foi).
-- Windows uniquement (registre, chemins Steam, `explorer.exe`, `cmd`).
-- Rendu wgpu par défaut d'eframe 0.38 (DirectX 12 / Vulkan) ; en cas d'échec d'initialisation, l'erreur est écrite dans `%TEMP%\tld-vibe-loader-manager-error.log`.
+- Windows et Linux : le workflow `.github/workflows/release.yml` construit et publie l'AppImage Linux (`TLD-Vibe-Loader-Manager-<version>-x86_64.AppImage` + `.sha256`) sur la release du tag en plus des assets Windows (`TLD-Vibe-Loader-v<version>.zip`, `TLD-Vibe-Loader-Manager.exe`, `SHA256SUMS.txt`).
+- Sous Linux, le lancement du build Windows passe par Steam/Proton : pas de PID suivi ni de bouton désactivé pendant la partie (contrairement au lancement direct d'un binaire natif ou de Windows).
+- L'AppImage ne contient pas les bibliothèques graphiques/fenêtrage (X11, Wayland, OpenGL, Vulkan) : elles sont chargées à l'exécution depuis le système, comme sur tout bureau Linux. Sans FUSE, utiliser `--appimage-extract-and-run`.
+- Rendu wgpu par défaut d'eframe 0.38 (DirectX 12 / Vulkan) ; en cas d'échec d'initialisation, l'erreur est écrite dans `%TEMP%\tld-vibe-loader-manager-error.log` (ou `$TMPDIR` sous Linux).

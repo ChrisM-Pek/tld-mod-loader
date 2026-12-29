@@ -131,3 +131,53 @@ jobs:
           gh release upload $tag "dist/release/TLD-Vibe-Loader-v$version.zip" "dist/release/TLD-Vibe-Loader-Manager.exe" "dist/release/SHA256SUMS.txt" --repo $repo --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload $tag a echoue (code $LASTEXITCODE)." }
           Write-Host "[OK] Assets publies sur la release $tag."
+  linux-appimage:
+    name: Gestionnaire Linux (AppImage)
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Installer les dependances
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin file
+
+      - name: Installer la toolchain Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: manager -> target
+
+      - name: Construire l'AppImage
+        working-directory: manager
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          chmod +x build_appimage.sh
+          ./build_appimage.sh
+
+      - name: Publier l'AppImage sur la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          cargo_version="$(sed -n 's/^version = "\([^"]*\)".*/\1/p' manager/Cargo.toml | head -1)"
+          if [ "$cargo_version" != "$version" ]; then
+            echo "Version incoherente : manager/Cargo.toml ($cargo_version) != tag ($version)." >&2
+            exit 1
+          fi
+          appimage="dist/TLD-Vibe-Loader-Manager-${version}-x86_64.AppImage"
+          sha="${appimage}.sha256"
+          test -f "$appimage"
+          test -f "$sha"
+          gh release upload "$TAG" "$appimage" "$sha" --repo "$GITHUB_REPOSITORY" --clobber
+          echo "[OK] AppImage Linux publiee sur la release $TAG."

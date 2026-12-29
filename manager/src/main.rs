@@ -1,6 +1,6 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+#![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 
-//! TLD Vibe-Loader Manager — compagnon graphique Windows pour TLD Vibe-Loader (The Long Drive).
+//! TLD Vibe-Loader Manager — compagnon graphique (Windows et Linux) pour TLD Vibe-Loader (The Long Drive).
 
 mod game;
 mod mods;
@@ -67,6 +67,14 @@ fn local_timestamp() -> String {
 
 #[cfg(not(windows))]
 fn local_timestamp() -> String {
+	if let Ok(out) = std::process::Command::new("date").arg("+%Y-%m-%d %H:%M:%S").output() {
+		if out.status.success() {
+			let s = String::from_utf8_lossy(&out.stdout).trim().to_string();
+			if !s.is_empty() {
+				return s;
+			}
+		}
+	}
 	let secs = std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|d| d.as_secs())
@@ -79,6 +87,22 @@ fn version_line() -> String {
 }
 
 fn usage() -> String {
+	let root_default = if cfg!(windows) {
+		"%APPDATA%\\TLD"
+	} else {
+		"detecte : prefixe Proton compatdata/1017180 ou ~/.local/share/TLD"
+	};
+	let paths_desc = if cfg!(windows) {
+		"mods = <dossier>\\mods, loader = <dossier>\\mod_loader\\mod_loader.gd,\n                     override = <dossier>\\override.cfg, journal = <dossier>\\logs\\mod_loader.log,\n                     config = <dossier>\\vibe_manager.json."
+	} else {
+		"mods = <dossier>/mods, loader = <dossier>/mod_loader/mod_loader.gd,\n                     override = <dossier>/override.cfg, journal = <dossier>/logs/mod_loader.log,\n                     config = <dossier>/vibe_manager.json."
+	};
+	let sep = std::path::MAIN_SEPARATOR;
+	let launch_desc = if cfg!(windows) {
+		"Lance The Long Drive comme le bouton du gestionnaire (detection de\n                     l'exe, lancement detache) sans attendre le jeu. Code 0/1."
+	} else {
+		"Lance The Long Drive comme le bouton du gestionnaire (detection du\n                     jeu, lancement direct du binaire natif ou via Steam/Proton pour le build\n                     Windows) sans attendre le jeu. Code 0/1."
+	};
 	format!(
 		r#"{name} {version} - compagnon graphique de TLD Vibe-Loader (The Long Drive)
 
@@ -91,24 +115,21 @@ UTILISATION :
   tld-vibe-loader-manager --version [--out <fichier>]
 
 OPTIONS :
-  --root <dossier>   Dossier utilisateur du jeu (defaut : %APPDATA%\TLD).
-                     mods = <dossier>\mods, loader = <dossier>\mod_loader\mod_loader.gd,
-                     override = <dossier>\override.cfg, journal = <dossier>\logs\mod_loader.log,
-                     config = <dossier>\vibe_manager.json.
+  --root <dossier>   Dossier utilisateur du jeu (defaut : {root_default}).
+                     {paths_desc}
   --selftest         Autotest sans fenetre sur la racine indiquee : analyse les mods, puis
                      bascule enabled et load_order du premier mod valide (et restaurer).
                      A utiliser sur une COPIE (brouillon) : le mod.json de ce mod est reecrit.
                      Code de sortie 0 si tous les controles passent, 1 sinon.
-  --launch-game      Lance The Long Drive comme le bouton du gestionnaire (detection de
-                     l'exe, lancement detache) sans attendre le jeu. Code 0/1.
-  --install-loader   Installe le loader embarqué (mod_loader\mod_loader.gd), crée mods\ et logs\,
+  --launch-game      {launch_desc}
+  --install-loader   Installe le loader embarqué (mod_loader{sep}mod_loader.gd), crée mods{sep} et logs{sep},
                      met à jour override.cfg ; aucune dépendance à install.ps1 ou PowerShell.
                      Code de sortie 0/1.
   --with-examples    Avec --install-loader : installe aussi les mods d'exemple hello_world,
                      hello_menu et demo_override.
   --uninstall-loader Désinstalle le loader (retire la ligne ModLoader de override.cfg, supprime
-                     mod_loader\). Code de sortie 0/1.
-  --purge            Avec --uninstall-loader : supprime aussi mods\ et logs\mod_loader.log.
+                     mod_loader{sep}). Code de sortie 0/1.
+  --purge            Avec --uninstall-loader : supprime aussi mods{sep} et logs{sep}mod_loader.log.
   --out <fichier>    Ecrit la sortie de --selftest / --launch-game / --install-loader /
                      --uninstall-loader / --version dans un fichier.
   --version          Affiche la version et quitte.
@@ -116,7 +137,11 @@ OPTIONS :
 
 Sans option CLI, la fenetre du gestionnaire s'ouvre."#,
 		name = APP_NAME,
-		version = game::APP_VERSION
+		version = game::APP_VERSION,
+		root_default = root_default,
+		paths_desc = paths_desc,
+		launch_desc = launch_desc,
+		sep = sep,
 	)
 }
 
@@ -192,8 +217,8 @@ fn parse_args(args: &[String]) -> Result<Cli, String> {
 	Ok(cli)
 }
 
-fn default_root() -> Option<PathBuf> {
-	std::env::var_os("APPDATA").map(|v| PathBuf::from(v).join("TLD"))
+fn default_root() -> Result<PathBuf, String> {
+	game::default_root()
 }
 
 fn absolute(p: PathBuf) -> PathBuf {
@@ -256,9 +281,9 @@ fn main() {
 	let root = match cli.root.clone() {
 		Some(r) => absolute(r),
 		None => match default_root() {
-			Some(r) => r,
-			None => {
-				eprintln!("Erreur : variable d'environnement APPDATA introuvable ; utilisez --root <dossier>.");
+			Ok(r) => r,
+			Err(e) => {
+				eprintln!("Erreur : dossier utilisateur du jeu introuvable ({}). Utilisez --root <dossier>.", e);
 				exit(2);
 			}
 		},
@@ -383,10 +408,18 @@ fn run_launch(root: &Path) -> (String, bool) {
 		Some(exe) => {
 			lines.push(format!("Détection : {} (via {})", exe.display(), det.method));
 			match game::launch_game(&exe) {
-				Ok(child) => {
+				Ok(game::LaunchOutcome::Child(child)) => {
 					let pid = child.id();
 					// Le jeu n'est pas attendu : le handle est simplement relâché (processus détaché).
 					lines.push(format!("LAUNCHED pid={} exe={}", pid, exe.display()));
+					(lines.join("\n"), true)
+				}
+				Ok(game::LaunchOutcome::SteamRequested) => {
+					lines.push(format!(
+						"LAUNCHED via Steam (steam://rungameid/{}) exe={}",
+						game::STEAM_APP_ID,
+						exe.display()
+					));
 					(lines.join("\n"), true)
 				}
 				Err(e) => {

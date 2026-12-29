@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=TLD Vibe-Loader Manager
+Comment=Gestionnaire de mods pour The Long Drive (TLD Vibe-Loader)
+Exec=tld-vibe-loader-manager
+Icon=tld-vibe-loader-manager
+Terminal=false
+Categories=Game;
+Keywords=mod;mods;TLD;The Long Drive;Vibe-Loader;
+StartupNotify=true
