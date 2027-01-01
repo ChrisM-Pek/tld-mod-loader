@@ -39,7 +39,7 @@ extends Node
 signal mods_loaded(mods: Array)
 signal mod_pages_changed()
 
-const LOADER_VERSION := "0.2.1"
+const LOADER_VERSION := "0.2.2"
 const MODS_DIR := "user://mods"
 const LOG_PATH := "user://logs/mod_loader.log"
 

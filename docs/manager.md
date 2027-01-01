@@ -81,7 +81,7 @@ Linux — ordre de détection : (1) `game_exe` de `<racine>/vibe_manager.json` (
 
 ## Statut du loader et installation
 
-Loader **actif** si `<racine>\override.cfg` contient une ligne `ModLoader = "...user://mod_loader/mod_loader.gd..."` (tolérante aux espaces, guillemets, commentaires et sections supplémentaires) **et** si `<racine>\mod_loader\mod_loader.gd` existe ; la version vient de `const LOADER_VERSION` (« Actif v0.2.1 » ; le gestionnaire 0.2.1 embarque le loader 0.2.1). Sinon un bandeau orange explique ce qui manque et propose **Installer le loader**.
+Loader **actif** si `<racine>\override.cfg` contient une ligne `ModLoader = "...user://mod_loader/mod_loader.gd..."` (tolérante aux espaces, guillemets, commentaires et sections supplémentaires) **et** si `<racine>\mod_loader\mod_loader.gd` existe ; la version vient de `const LOADER_VERSION` (« Actif v0.2.2 » ; le gestionnaire 0.2.2 embarque le loader 0.2.2). Sinon un bandeau orange explique ce qui manque et propose **Installer le loader**.
 
 L'installateur est **intégré au gestionnaire** : le script `loader\mod_loader.gd` et les mods d'exemple `hello_world`, `hello_menu` et `demo_override` sont embarqués dans l'exécutable (`include_bytes!`). Le gestionnaire ne lit ni n'exécute `installer\install.ps1` et n'appelle **jamais PowerShell** (aucune dépendance à un script ou à un interpréteur externe, où que soit l'exécutable).
 

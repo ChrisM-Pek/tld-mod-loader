@@ -1,6 +1,6 @@
 [package]
 name = "tld-vibe-loader-manager"
-version = "0.2.1"
+version = "0.2.2"
 edition = "2021"
 description = "Compagnon graphique (Windows et Linux) pour TLD Vibe-Loader (The Long Drive)"
 

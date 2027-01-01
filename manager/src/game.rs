@@ -694,7 +694,7 @@ pub fn override_has_modloader(text: &str) -> bool {
 	false
 }
 
-/// Extrait la version de "const LOADER_VERSION := "0.2.1"" dans mod_loader.gd.
+/// Extrait la version de "const LOADER_VERSION := "0.2.2"" dans mod_loader.gd.
 pub fn parse_loader_version(text: &str) -> Option<String> {
 	for line in text.lines() {
 		let t = line.trim();

@@ -1,14 +1,14 @@
 # TLD Vibe-Loader — mod loader for The Long Drive (Godot 4.8)
 
-**TLD Vibe-Loader** is a startup mod loader for *The Long Drive* (Godot 4.8.stable, PCK embedded in the executable). It installs **entirely on the user side**, in `%APPDATA%\TLD` (`user://`): the Steam game folder is **never modified**, nor are the game's saves or settings. The install is one config file (`override.cfg`) and one `mod_loader\` folder, removed cleanly by one script. Version **0.2.1**.
+**TLD Vibe-Loader** is a startup mod loader for *The Long Drive* (Godot 4.8.stable, PCK embedded in the executable). It installs **entirely on the user side**, in `%APPDATA%\TLD` (`user://`): the Steam game folder is **never modified**, nor are the game's saves or settings. The install is one config file (`override.cfg`) and one `mod_loader\` folder, removed cleanly by one script. Version **0.2.2**.
 
-> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.1](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.1): archive `TLD-Vibe-Loader-v0.2.1.zip`, `TLD-Vibe-Loader-Manager.exe`, `TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage` (+ `.sha256`) and `SHA256SUMS.txt`.
+> GitHub repository: [ChrisM-Pek/tld-mod-loader](https://github.com/ChrisM-Pek/tld-mod-loader) — release [v0.2.2](https://github.com/ChrisM-Pek/tld-mod-loader/releases/tag/v0.2.2): archive `TLD-Vibe-Loader-v0.2.2.zip`, `TLD-Vibe-Loader-Manager.exe`, `TLD-Vibe-Loader-Manager-0.2.2-x86_64.AppImage` (+ `.sha256`) and `SHA256SUMS.txt`.
 
 ## Features
 - **Pure GDScript mods**: a folder with `mod.json` + `main.gd`, no PCK.
 - **PCK mods**: override game files (scripts, data, resources) with `ProjectSettings.load_resource_pack`, mounted **before** the game loads its autoloads.
 - **Native Mods menu**: a **Mods** button in the main menu and the pause menu. Not a mod: it lists the mods that expose a settings page (e.g. Grip Menu), registered with `ModLoader.register_mod_page(...)` — see [Native Mods menu](#native-mods-menu).
-- **Bundled mods**: `grip_menu` (Grip Menu 1.1.0), `attach_everything` (1.3.4), `rocket_uzi` (Rocket Uzi 1.0.0) and three example mods — see [Bundled mods and examples](#bundled-mods-and-examples).
+- **Bundled mods**: `grip_menu` (Grip Menu 1.2.0), `attach_everything` (1.4.0), `rocket_uzi` (Rocket Uzi 1.1.0) and three example mods — see [Bundled mods and examples](#bundled-mods-and-examples).
 - **Logging**: `%APPDATA%\TLD\logs\mod_loader.log` and `godot.log`.
 - **TLD Vibe-Loader Manager**: native GUI (Rust) for Windows and Linux (AppImage) to enable/disable and reorder mods, read loader status and logs, install/uninstall the loader and example mods, launch the game; UI in French for now (English planned) — see [TLD Vibe-Loader Manager](#tld-vibe-loader-manager).
 
@@ -187,7 +187,7 @@ The loader instantiates the script as node `Mod_<id>` under the `ModLoader` auto
 ### ModLoader API
 | Member | Role |
 |---|---|
-| `ModLoader.LOADER_VERSION` | Loader version (`"0.2.1"`). |
+| `ModLoader.LOADER_VERSION` | Loader version (`"0.2.2"`). |
 | `ModLoader.MODS_MENU_ID`, `MODS_MENU_TITLE`, `MODS_MENU_ORDER` | Id (`"mods"`), title (`"Mods"`), order (`20`) of the native game-menu page. |
 | `ModLoader.log(message: String, level: String = "INFO")` | Writes `[HH:MM:SS] [LEVEL] message` to `user://logs/mod_loader.log` and prints `[TLD Vibe-Loader] ...`; levels `"INFO"`, `"WARN"`, `"ERROR"`. |
 | `ModLoader.get_mods() -> Array` | Copy of the loaded mods' info dictionaries, in load order. |
@@ -240,20 +240,22 @@ A file in a PCK **at the same `res://` path as a game file replaces it** (PCKs m
 ## Bundled mods and examples
 Three full mods ship with the repository; three small example mods are installed by `-WithExamples` (or the Manager's **« Installer les mods d'exemple »** button). **`-WithExamples` installs the three examples only**: `attach_everything`, `grip_menu` and `rocket_uzi` must be copied by hand into `%APPDATA%\TLD\mods\`.
 
-### `attach_everything` 1.3.4 — PCK mod
+> **Game update of 31/12/2026**: the bundled mods `attach_everything` 1.4.0, `grip_menu` 1.2.0 and `rocket_uzi` 1.1.0 are re-merged on the 31/12/2026 game scripts (PCK `2026/12/31`) and replace `vehicle.gd`, `vehicle_surfaces.gd`, `tld_firearm.gd`, `tld_start_items.gd`, `tld_attach.gd` and `tld_attachable.gd`. The previous versions (1.3.4 / 1.1.0 / 1.0.0) no longer load with that game build. See [docs/releases/v0.2.2.md](docs/releases/v0.2.2.md).
+
+### `attach_everything` 1.4.0 — PCK mod
 **Attach Everything** (`mods\attach_everything\`, `load_order: 20`) is a GDScript port of Kuri's Unity mod *Mount Anything Everywhere*: **any object** becomes attachable like the pallet (raklap), by overriding `tld_start_items.gd`, `tld_attach.gd` and `tld_attachable.gd` (`.gdc` + `.gd.remap`).
 
 - In game: **G** attaches the held object to the aimed target (vehicle, wall, ground, other object); empty-handed **G** detaches the nearest attached object; **RShift+R** cycles the snap point (**Closest point** → Origin → Flat); **R** toggles collision for the held object. Attachments are saved; attached objects no longer collide with their carrier vehicle or block its wheel raycasts.
 - Details, history and tests: `docs\attach-everything.md`, `docs\attach-everything-test.md`, `mods\attach_everything\README.md`.
 
-### `grip_menu` 1.1.0 — GDScript + PCK mod
+### `grip_menu` 1.2.0 — GDScript + PCK mod
 **Grip Menu** (`mods\grip_menu\`, `load_order: 15`) tunes vehicle grip and surfaces live. Its `mod.pck` overrides `res://addons/alapok_vehicle/vehicle_surfaces.gd` (the 12-surface table becomes the mutable `KINDS`) and `res://addons/alapok_vehicle/vehicle.gd` (13 constants become `static var`s).
 
 - **79 settings**: *Surfaces* (12 surfaces × 5 parameters: grip, side grip, spin grip, rolling resistance, spray), *Sable & dérive* (speed-dependent sand firmness, drift, burnout), *Véhicules & pneus* (per-vehicle multipliers, `dig_in_sand` / `power_oversteer` modes, tire wear). Applied immediately, saved in `%APPDATA%\TLD\settings.cfg` under `[grip]`.
 - **Opening**: **Mods** → **« Grip & surfaces »**, from the main menu or the pause menu (**Esc**); needs loader **0.2.0+**, with loader 0.1.0 it falls back to its old direct pause-menu page (`Menu.add_page("grip", …, 15, Menu.IN_GAME)`).
 - **Page strings are French**: tabs `Surfaces`, `Sable & dérive`, `Véhicules & pneus`; footer button **« Réinitialiser Grip »** (*Reset Grip* — click once, confirm within 3 s). Details: `mods\grip_menu\README.md`, `docs\grip-menu.md`; tests: `docs\grip-menu-test.md`.
 
-### `rocket_uzi` 1.0.0 - GDScript + PCK mod
+### `rocket_uzi` 1.1.0 - GDScript + PCK mod
 **Rocket Uzi** (`mods\rocket_uzi\`, `load_order: 30`) adds an automatic **Uzi that fires rockets**, spawned directly in the starting house: the gun (30-rocket magazine loaded) and 2 full spare magazines appear on the start-house table once per save (key `RocketUziStart` in `tld_things`, no override of `tld_start_items.gd`). Compact blue-steel procedural model (92 built-in meshes, red rocket tip and barrel band), reload with `geppityu_ammo` magazines (look at a magazine, press **R**). Rockets fly at 55 m/s (4 s lifetime) and explode on impact: **5 m radius**, 300 falloff damage to creatures, breakables, glass, prop/vehicle impulses, **no player damage**. Its `mod.pck` overrides only `res://addons/tld_items/tld_firearm.gd` (item kind `rocket_uzi` + network layer). **Multiplayer sync**: shooter-authoritative ghost rockets for other peers, host-authoritative blast effects and deduplicated explosion FX on every peer (RPCs `_rocket_fire_remote`, `_rocket_exploded_request`, `_rocket_blast_remote` on `Firearm`). Tested in real game: solo 79/79 headless + 85/85 windowed, two-process multiplayer 62/62 host + 14/14 client (two identical runs).
 - Details, tests and evidence: `docs\rocket-uzi.md`, `docs\evidence\rocket_uzi\`, `mods\rocket_uzi\README.md`.
 
@@ -265,13 +267,13 @@ Three full mods ship with the repository; three small example mods are installed
 | `demo_override` | PCK | Overrides the `Humans` autoload (`res://addons/alapok_human/humans.gd`) to add one log line; `load_order: 10`, no entry script; source: `examples\demo_override\`. |
 
 ## TLD Vibe-Loader Manager
-**TLD Vibe-Loader Manager** (version **0.2.1**) is a native companion app written in Rust (sources in `manager/`), available as `dist\TLD-Vibe-Loader-Manager.exe` on Windows and as `dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage` on Linux (built with `manager/build_appimage.sh`). The standalone executable embeds loader 0.2.1 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on the game's `user://` folder (`%APPDATA%\TLD`, or `--root <dir>`):
+**TLD Vibe-Loader Manager** (version **0.2.2**) is a native companion app written in Rust (sources in `manager/`), available as `dist\TLD-Vibe-Loader-Manager.exe` on Windows and as `dist/TLD-Vibe-Loader-Manager-0.2.2-x86_64.AppImage` on Linux (built with `manager/build_appimage.sh`). The standalone executable embeds loader 0.2.2 and the three example mods: no `install.ps1` or PowerShell needed. **The interface is currently in French; an English UI is planned.** It works on the game's `user://` folder (`%APPDATA%\TLD`, or `--root <dir>`):
 
 - **Mods**: enables/disables (`enabled`), reorders with `[−]` / `[+]` (`load_order`), shows effective order, dependency warnings and status (`Chargé #N`, `Désactivé`, `Ignoré : raison`).
-- **Loader**: badge `Actif v0.2.1` or orange « Loader inactif » banner, buttons **« Installer le loader »**, **« Réinstaller le loader »**, **« Désinstaller le loader »** (= `install.ps1 -Uninstall`) and **« Installer les mods d'exemple »** (when no mod is installed); reports in « Sortie de la dernière installation ».
+- **Loader**: badge `Actif v0.2.2` or orange « Loader inactif » banner, buttons **« Installer le loader »**, **« Réinstaller le loader »**, **« Désinstaller le loader »** (= `install.ps1 -Uninstall`) and **« Installer les mods d'exemple »** (when no mod is installed); reports in « Sortie de la dernière installation ».
 - **Logs, folders, launch**: tail of `logs\mod_loader.log`, open `mods\` / `logs\`, **« Lancer The Long Drive »** and **« Via Steam »** (`steam://rungameid/1017180`).
 
-CLI options: `--root <dir>`, `--install-loader [--with-examples]`, `--uninstall-loader [--purge]`, `--selftest` (draft copies only: rewrites one `mod.json`), `--launch-game`, `--version` (`tld-vibe-loader-manager 0.2.1`), `--out <file>`. `--selftest`, `--launch-game`, `--install-loader` and `--uninstall-loader` are mutually exclusive; `--with-examples` requires `--install-loader`, `--purge` requires `--uninstall-loader` (invalid combination → exit code 2).
+CLI options: `--root <dir>`, `--install-loader [--with-examples]`, `--uninstall-loader [--purge]`, `--selftest` (draft copies only: rewrites one `mod.json`), `--launch-game`, `--version` (`tld-vibe-loader-manager 0.2.2`), `--out <file>`. `--selftest`, `--launch-game`, `--install-loader` and `--uninstall-loader` are mutually exclusive; `--with-examples` requires `--install-loader`, `--purge` requires `--uninstall-loader` (invalid combination → exit code 2).
 
 Build (Rust stable, `Cargo.lock` provided; `eframe 0.38`, `serde`, `serde_json`):
 
@@ -287,7 +289,7 @@ Linux build / AppImage (Rust stable, `Cargo.lock` provided; `cargo`, `rsvg-conve
 ```bash
 cd manager
 cargo test --locked
-./build_appimage.sh    # -> ../dist/TLD-Vibe-Loader-Manager-0.2.1-x86_64.AppImage (+ .sha256)
+./build_appimage.sh    # -> ../dist/TLD-Vibe-Loader-Manager-0.2.2-x86_64.AppImage (+ .sha256)
 ```
 
 On Linux the manager auto-detects the game in the Steam libraries (`libraryfolders.vdf`, `~/.steam/steam`, Flatpak) and the `user://` folder (`compatdata/1017180/pfx/drive_c/users/steamuser/AppData/Roaming/TLD` for the Windows build under Proton, `${XDG_DATA_HOME:-~/.local/share}/TLD` for a native build). A Windows build of the game is launched via Steam (Proton), a native Linux build directly; folders open with `xdg-open`. The AppImage relies on the system windowing/graphics libraries (X11, Wayland, OpenGL/Vulkan), as usual on desktop Linux.
@@ -359,7 +361,7 @@ ModLoader="*user://mod_loader/mod_loader.gd"
 - **No conflict detection**: two mods overriding the same game script or file → the last one in load order wins.
 - **Trust-based**: no PCK encryption/signing, no merge with the game's PCK, no duplicate-path check; `dependencies` are local folder ids (no download or version manager).
 - **PCK tooling handles scripts only**: scenes, textures, shaders and `.import` files are packed as-is (exported scenes need an adapted `.tscn.remap`, see `docs\pack-tool.md`).
-- **Game-specific**: bundled mod overrides are tied to the game build they were compiled against; Grip Menu settings are local, `dig_in_sand` is visual/sound only. **Windows and Linux**: the Manager is shipped as a Windows `.exe` and can be built as a Linux AppImage with `manager/build_appimage.sh` (Linux launch of the Windows build goes through Steam/Proton, without PID tracking); the loader, mods and PCK overrides are cross-platform.
+- **Game-specific**: bundled mod overrides are tied to the game build they were compiled against (currently the game update of 31/12/2026: `vehicle.gd`, `vehicle_surfaces.gd`, `tld_firearm.gd`, `tld_start_items.gd`, `tld_attach.gd`, `tld_attachable.gd` re-merged on the 31/12/2026 game sources); Grip Menu settings are local, `dig_in_sand` is visual/sound only. **Windows and Linux**: the Manager is shipped as a Windows `.exe` and can be built as a Linux AppImage with `manager/build_appimage.sh` (Linux launch of the Windows build goes through Steam/Proton, without PID tracking); the loader, mods and PCK overrides are cross-platform.
 
 ## Documentation
 Detailed documentation is in **French** (`docs\`):
@@ -377,7 +379,7 @@ Detailed documentation is in **French** (`docs\`):
 - [docs/game-architecture.md](docs/game-architecture.md) — game architecture, autoloads, embedded PCK, `override.cfg`.
 - [docs/reverse-engineering.md](docs/reverse-engineering.md) — binary and script reverse engineering.
 - [docs/test-report.md](docs/test-report.md) — overall integration test report.
-- [docs/releases/v0.2.1.md](docs/releases/v0.2.1.md) — release notes (previous: [v0.2.0](docs/releases/v0.2.0.md), [v0.1.0](docs/releases/v0.1.0.md)).
+- [docs/releases/v0.2.2.md](docs/releases/v0.2.2.md) — release notes (bundled mods for the game update of 31/12/2026; previous: [v0.2.1](docs/releases/v0.2.1.md), [v0.2.0](docs/releases/v0.2.0.md), [v0.1.0](docs/releases/v0.1.0.md)).
 - [docs/evidence/](docs/evidence/) — test evidence (integration logs/captures, `manager-*.png`, `attach_ev/`, `grip_ev/`, `grip_order_ev/` (0.2.1 in-game PCK order test), `mods_ev/`, `rocket_uzi/`).
 
 ## Credits and license
