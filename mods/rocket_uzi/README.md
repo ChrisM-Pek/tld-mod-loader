@@ -2,6 +2,10 @@
 
 Mod pour **The Long Drive** (Godot 4.8) via **TLD Vibe-Loader** : un Uzi automatique qui tire des roquettes explosives.
 
+Version actuelle : **1.1.0** — compatible avec la mise à jour du jeu du **31/12/2026** : la
+surcharge `tld_firearm.gd` est resynchronisée sur les nouvelles sources du jeu (catalogue `Data.GUNS`
+de `tld_gun_values.gd`, nouveaux champs `show_gun`/`_sounds`/`_w` du jeu conservés).
+
 ## Présentation
 
 - Arme automatique tiree au clic gauche (une roquette par appui, cadence minimale 0,25 s), 30 roquettes par chargeur.
@@ -61,3 +65,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "<loader>\tools\pack_mod.ps1
 - *The Long Drive* (Ryabinin Andrey / Genesz) pour le jeu et ses scripts.
 - TLD Vibe-Loader pour le chargeur de mods.
 - Idée et portage : Chris.
+
+## Historique
+
+- **1.1.0 (01/01/2027)** — compatible avec la mise à jour du jeu du 31/12/2026 : `tld_firearm.gd`
+  refusionné à 3 voies sur les sources du nouveau jeu (`tld_gun_values.gd` / `Data.GUNS` à la place
+  de `tld_firearms_data.gd`, `RocketData.WEAPON` et `RocketData.SOUNDS` conservés), PCK recompilé,
+  validé en test isolé (0 erreur, mod chargé, chargement terminé).
+- **1.0.0 (28/12/2026)** — version initiale.

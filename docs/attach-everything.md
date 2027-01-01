@@ -1,3 +1,9 @@
+> **Mise à jour 01/01/2027** : version **1.4.0** = compatibilité avec la mise à jour du jeu du
+> 31/12/2026 (`tld_start_items.gd`, `tld_attach.gd`, `tld_attachable.gd` refusionnés à 3 voies sur
+> les sources du jeu du 31/12 ; aucune nouvelle fonctionnalité par rapport à la 1.3.4). Le numéro
+> 1.4.0 est réutilisé : la « v1.4.0 » rejetée mentionnée ci-dessous (aim assist + E Detach) n'a
+> jamais été publiée.
+
 > **Note (mise à jour, 28/12/2026)** : la v1.4.0 (aim assist sur les objets attachés + action `E Detach`) a été rejetée par l'utilisateur. La v1.3.3 a été sauvegardée dans `work\attach_ev\backup_mod_v133\` avant toute modification. La **v1.3.4** (= v1.3.3 + « mains vides, G détache l'objet attaché le plus proche du centre de l'écran ») est la version en service dans le dossier de travail `tld-mod-loader/mods/attach_everything/` (cette passe ne modifie pas `%APPDATA%\TLD`). Les fichiers v1.4.0 sont archivés dans `work\attach_ev\v140\rejected\` ; la section v1.4.0 ci-dessous est conservée pour mémoire seulement.
 
 # Attach Everything — documentation technique

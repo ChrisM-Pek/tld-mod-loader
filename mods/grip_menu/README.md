@@ -4,7 +4,7 @@ Mod pour **TLD Vibe-Loader** (*The Long Drive*, Godot 4.8) qui ajoute une page
 **« Grip & surfaces »** au menu **Mods** natif du loader (bouton **« Mods »** du menu principal et du
 menu pause) pour régler à chaud le grip des surfaces, la fermeté du sable, la dérive au gaz, les
 multiplicateurs par véhicule et l'usure des pneus.
-Version actuelle : **1.1.0** (`id` `grip_menu`, `load_order: 15`). Mod **GDScript + PCK** : `main.gd`
+Version actuelle : **1.2.0** (`id` `grip_menu`, `load_order: 15`). Mod **GDScript + PCK** : `main.gd`
 et `mod.pck` (surcharge de `vehicle_surfaces.gd` et `vehicle.gd`).
 
 ## Ce que fait le mod
@@ -193,9 +193,11 @@ sont ignorées). Retirer seulement `mod.pck` désactive proprement le mod (messa
   `addons/alapok_vehicle/vehicle_surfaces.gd`. Tout autre mod qui surcharge l'un de ces deux scripts
   entre en conflit : selon l'ordre de chargement, une seule version du script s'applique. Compatible
   avec `attach_everything` (`load_order: 20`, scripts `tld_items/*` différents).
-- **Version de jeu** : la surcharge est calée sur la version `2026/12/25` du jeu ; une mise à jour
-  peut la rendre obsolète (le mod se désactive alors proprement si une version non surchargée
-  l'emporte).
+- **Version de jeu** : la surcharge est calée sur la mise à jour du jeu du **31/12/2026** (branche
+  beta `new-test`). Les deux scripts surchargés (`vehicle.gd`, `vehicle_surfaces.gd`) ont été
+  refusionnés à 3 voies sur les nouvelles sources du jeu, sans conflit : les correctifs grip,
+  sable et usure du mod restent identiques. Une mise à jour ultérieure peut la rendre obsolète
+  (le mod se désactive alors proprement si une version non surchargée l'emporte).
 - **Réglages locaux** : pas synchronisés en multijoueur.
 - **Creusage dans le sable** (`dig_in_sand`) : visuel et son seulement (rotation des roues,
   poussière), aucune force modifiée.
@@ -227,3 +229,11 @@ Documentation technique complète (mécanique de la physique, les 79 clés avec 
 garde-fou, relais de l'usure des pneus) : `tld-mod-loader/docs/grip-menu.md`. Rapport de test en
 jeu : `tld-mod-loader/docs/grip-menu-test.md` (28/12/2026 : 72/72 headless, 16/16 persistance,
 75/75 fenêtré) ; preuves : `tld-mod-loader/docs/evidence/grip_ev/` (27 fichiers).
+
+## Historique
+
+- **1.2.0 (01/01/2027)** — compatible avec la mise à jour du jeu du 31/12/2026 : `vehicle.gd` et
+  `vehicle_surfaces.gd` refusionnés sur les sources du nouveau jeu, PCK recompilé, validé en test
+  isolé (0 erreur, page « Grip & surfaces » enregistrée, chargement terminé).
+- **1.1.0** — page « Grip & surfaces » enregistrée dans le menu Mods natif du loader (0.2.0+) ;
+  version précédente, calée sur le jeu du 25/12/2026.

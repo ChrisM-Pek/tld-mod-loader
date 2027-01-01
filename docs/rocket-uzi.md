@@ -1,5 +1,10 @@
 # Rocket Uzi 1.0.0 — Uzi à roquettes dans la maison de départ (solo + multijoueur)
 
+> **Mise à jour 01/01/2027** : version **1.1.0**, compatible avec la mise à jour du jeu du
+> 31/12/2026 : seule la surcharge `tld_firearm.gd` change (refusionnée sur les nouvelles sources :
+> `tld_gun_values.gd` / `Data.GUNS`, `RocketData.WEAPON` / `RocketData.SOUNDS` conservés). Les
+> fonctionnalités, réglages et tests ci-dessous (version 1.0.0, jeu du 25/12/2026) restent valables.
+
 > Mod TLD Vibe-Loader pour *The Long Drive* (Godot 4.8, loader 0.2.1). Dossier : `mods\rocket_uzi\` (`load_order: 30`). Preuves : `docs\evidence\rocket_uzi\`. Demande utilisateur : « rajoute une arme qui spawn direct dans la maison de départ, je veux un uzi qui tire des rockets » puis « faut la synchro multijoueur absolument ».
 
 ## Ce que fait le mod

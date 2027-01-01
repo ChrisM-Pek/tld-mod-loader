@@ -14,6 +14,8 @@ extends Node
 
 
 
+
+
 const OFFSET_BACK: = 0.005
 const ANGULAR_DRAG: = 2.0
 const GRAVITY: = 9.81
@@ -34,6 +36,9 @@ var sits: = false
 
 
 var flat: = true
+
+
+var on_mirror: = true
 const SNAP_FLAT: = 0
 const SNAP_CLOSEST: = 1
 const SNAP_ORIGIN: = 2
@@ -44,17 +49,33 @@ var hang_at: = Vector3.ZERO
 
 
 
+
 var _far: PhysicsBody3D = null
 var _copies: Array[CollisionShape3D] = []
 var _stepped: = -1
 var _drew: = -1
+const GLIDE: = preload("res://addons/alapok_vehicle/vehicle_glide.gd")
 const LIGHT: = 100.0
 
 var _target: Node3D = null
+
+var _back_was: Variant = null
+var _copies_turn: = Transform3D.IDENTITY
+
+
+
+var _part: VehicleMount = null
+
+
+var _on_tap: Node3D = null
+var _tap_at: = Vector3.ZERO
+var _tap_was: = Transform3D.IDENTITY
+var _tap_look: = 0.0
 var _com: = Vector3(0, -0.1, 0)
 var _w: = Vector3.ZERO
 var _pivot_v: = Vector3.ZERO
 var _pivot_was: = Vector3.INF
+var _pivot_known: = false
 var _layers: = 0
 var _mask: = 0
 var _local_basis: = Basis()
@@ -105,11 +126,13 @@ func attach_to(on: Node3D, at: Vector3, normal: Vector3, snap: = -1, hit: = {}) 
 		hang_at = _underside()
 		var o: = at if snap == SNAP_ORIGIN else body.global_position + _to_touch(at, hit)
 		p = o + body.global_basis.orthonormalized() * hang_at
+	elif rigid and not sits and normal.length() > 0.001:
+		p = at - _foremost( - normal.normalized())
 	var path: = ""
 	var local: = FloatingOrigin.to_world_of(body, p)
-	if (on is RigidBody3D or on is AnimatableBody3D or on is VehicleOpening) and is_instance_valid(on):
+	if (on is RigidBody3D or on is AnimatableBody3D or on is VehicleMount) and is_instance_valid(on):
 		path = str(get_tree().current_scene.get_path_to(on))
-		local = on.to_local(p)
+		local = _frame_of(on).affine_inverse() * p
 	var b: = body.global_basis.orthonormalized()
 	if sits and snap == SNAP_FLAT and normal.length() > 0.001:
 
@@ -121,13 +144,124 @@ func attach_to(on: Node3D, at: Vector3, normal: Vector3, snap: = -1, hit: = {}) 
 		b = Basis(up.cross(fwd).normalized(), up, fwd).orthonormalized()
 		hang_at = _underside()
 	_attach(path, local, b)
+	_say_stuck()
 	if _online():
-		_attach_remote.rpc(path, local, b)
+		_attach_remote.rpc(path, local, b, _local_basis)
+
+
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _attach_remote(path: String, local: Vector3, b: Basis) -> void :
+func _attach_remote(path: String, local: Vector3, b: Basis, turned: Basis) -> void :
 	_attach(path, local, b)
+	if attached and rigid:
+		_local_basis = turned
+		_link()
+
+
+
+func _say_stuck() -> void :
+	if sits:
+		print("[stuck] %s on %s: %d shape(s) there" % [body.name, target_path if target_path != "" else "the world", _copies.size()])
+
+
+
+
+
+func part_moved(from: Node3D, to: Node3D, shift: Transform3D) -> void :
+	if not attached or not is_instance_valid(to) or (_part != from and _target != from):
+		return
+	var local: = shift.basis * _local_basis
+	if local.determinant() < 0.0:
+		local[_even_axis()] *= -1.0
+	var b: = (_frame_of(to).basis * local).orthonormalized() if rigid else _basis
+	var was: = body.global_transform
+	_attach(str(get_tree().current_scene.get_path_to(to)), shift * point, b)
+	GLIDE.fly(body, VehicleMount.shown_geometry(body), was)
+	if _online():
+		_attach_remote.rpc(target_path, point, b, _local_basis)
+
+
+
+func _even_axis() -> int:
+	var mid: = Vector3.ZERO
+	for cs: CollisionShape3D in _own_shapes():
+		mid += cs.position
+	return mid.abs().min_axis_index()
+
+
+
+
+static func _frame_of(on: Node3D) -> Transform3D:
+	var m: = on as VehicleMount
+	return on.global_transform if m == null or m.vehicle == null else m.vehicle.global_transform * _part_xf(m)
+
+
+static func _part_xf(m: VehicleMount) -> Transform3D:
+	return Transform3D(m.transform.basis.orthonormalized(), m.transform.origin)
+
+
+
+func _in_frame(at: Transform3D, drawn: = false) -> Transform3D:
+	return at * _part_xf(_part) if is_instance_valid(_part) else at * _swung(drawn)
+
+
+
+func _swung(drawn: = false) -> Transform3D:
+	var v: = _target as Vehicle if is_instance_valid(_target) else null
+	if v == null or is_instance_valid(_part):
+		return Transform3D.IDENTITY
+	if _back_was == null:
+		if v.part_of(point) != 1:
+			return Transform3D.IDENTITY
+		_back_was = v.part_xf(1)
+	return v.part_xf(1, drawn) * (_back_was as Transform3D).affine_inverse()
+
+
+
+func _swing_copies() -> void :
+	if _copies.is_empty() or not _bottom() is Vehicle:
+		return
+	var a: Node = self
+	for i in 200:
+		var u: Node = a.call("_under")
+		if u == null:
+			break
+		a = u
+	var now: Transform3D = a.call("_swung")
+	if now.basis.x.distance_to(_copies_turn.basis.x) < 0.017 and not (now == Transform3D.IDENTITY and now != _copies_turn):
+		return
+	var by: = now * _copies_turn.affine_inverse()
+	_copies_turn = now
+	for c in _copies:
+		if is_instance_valid(c):
+			c.transform = by * c.transform
+
+
+
+
+func _find(path: String) -> Node3D:
+	_part = null
+	if path == "":
+		return null
+	var n: = get_tree().current_scene.get_node_or_null(path) as Node3D
+	if not _on_part.is_empty() and ( not n is VehiclePart or str(n.get("part_type")) != str(_on_part[0])):
+		n = null
+		var near: = 0.5
+		for o in get_tree().get_nodes_in_group(&"vehicle_part"):
+			if o is VehiclePart and not o.is_queued_for_deletion() and str(o.get("part_type")) == str(_on_part[0]):
+				var d: = FloatingOrigin.to_world_of(o, (o as Node3D).global_position).distance_to(_on_part[1])
+				if d < near:
+					near = d
+					n = o
+		if n:
+			target_path = str(get_tree().current_scene.get_path_to(n))
+	if n:
+		_on_part = []
+	if n is VehicleMount:
+		_part = n
+		return (n as VehicleMount).vehicle
+	return n
 
 
 func _attach(path: String, local: Vector3, b: Basis) -> void :
@@ -139,9 +273,13 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 		if attached:
 			_detach()
 		return
+	var was_on: = _target if attached and is_instance_valid(_target) else null
 	target_path = path
 	point = local
-	_target = get_tree().current_scene.get_node_or_null(path) as Node3D if path != "" else null
+	_back_was = null
+	_target = _find(path)
+	if sits and was_on != _target and was_on is PhysicsBody3D:
+		_touch_again(was_on as PhysicsBody3D)
 	if _target and str(_target.name).begins_with("SDAnchor_"):
 		if not has_meta(&"home"):
 			set_meta(&"home", path)
@@ -160,10 +298,10 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 			_mask = int(body.get_meta(&"cargo_mask"))
 			body.remove_meta(&"cargo_mask")
 	attached = true
-	if rigid:
-		body.set_meta(&"stuck_here", true)
+	body.set_meta(&"stuck_here", true)
 	_w = Vector3.ZERO
 	_pivot_was = Vector3.INF
+	_pivot_known = false
 	body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	body.freeze = true
 	body.linear_velocity = Vector3.ZERO
@@ -185,12 +323,13 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 	body.collision_mask = 0
 	_basis = b
 	_basis_was = b
+	_find_tap()
 	_anchor_loc_ok = false
 	set_process(path != "")
 	body.global_transform = _placed(b, _pivot())
 	body.reset_physics_interpolation()
 	if rigid:
-		_local_basis = _target.global_basis.orthonormalized().inverse() * b if _target and is_instance_valid(_target) else b
+		_local_basis = _in_frame(_target.global_transform).basis.orthonormalized().inverse() * b if _target and is_instance_valid(_target) else b
 	if has_meta(&"home") and str(get_meta(&"home")) == path and not has_meta(&"home_point"):
 		set_meta(&"home_point", local)
 		set_meta(&"home_basis", _local_basis)
@@ -199,6 +338,71 @@ func _attach(path: String, local: Vector3, b: Basis) -> void :
 	body.set_meta(&"no_cargo", true)
 	body.set_meta(&"never_parked", true)
 	_link()
+	if sits:
+		_with_it()
+	_tell_body()
+
+
+
+func _find_tap() -> void :
+	_on_tap = null
+	_tap_look = 1.0
+	if sits or (target_path != "" and not is_instance_valid(_target)):
+		return
+	var at: = _pivot()
+	for t in get_tree().get_nodes_in_group(&"tld_tap"):
+		var n: = t.call("mover_at", at) as Node3D
+		if n:
+			_on_tap = n
+			_tap_at = n.global_transform.affine_inverse() * at
+			_tap_was = n.transform
+			return
+
+
+
+func _go_with_tap(dt: float) -> void :
+	if not is_instance_valid(_on_tap) or not _on_tap.is_inside_tree():
+		_tap_look -= dt
+		if _tap_look <= 0.0:
+			_find_tap()
+		return
+	var now: = _on_tap.transform
+	if now == _tap_was:
+		return
+	var up: = (_on_tap.get_parent() as Node3D).global_basis.orthonormalized()
+	var by: = (up * (now.basis * _tap_was.basis.inverse()) * up.inverse()).orthonormalized()
+	_tap_was = now
+	var at: = _on_tap.global_transform * _tap_at
+	if target_path != "" and is_instance_valid(_target):
+		var fr: = _in_frame(_target.global_transform)
+		point = fr.affine_inverse() * at
+		var fb: = fr.basis.orthonormalized()
+		by = fb.inverse() * by * fb if rigid else by
+	else:
+		point = FloatingOrigin.to_world_of(body, at)
+	if rigid:
+		_local_basis = (by * _local_basis).orthonormalized()
+	elif _on_tap.name == &"Cso":
+		_basis = (by * _basis).orthonormalized()
+
+
+const SUNK: = 0.004
+
+
+
+func _foremost(way: Vector3) -> Vector3:
+	var out: = Vector3.ZERO
+	var most: = - INF
+	for g in VehicleMount.shown_geometry(body):
+		var mi: = g as MeshInstance3D
+		if mi == null or mi.mesh == null:
+			continue
+		for v in mi.mesh.get_faces():
+			var p: = mi.global_transform * v - body.global_position
+			if p.dot(way) > most:
+				most = p.dot(way)
+				out = p
+	return out - way * SUNK if most > - INF else out
 
 
 
@@ -284,10 +488,28 @@ func _bottom() -> Node3D:
 	return a.get("_target") as Node3D if is_instance_valid(a.get("_target")) else null
 
 
+
+func _bottom_part() -> VehicleMount:
+	var a: Node = self
+	for i in 200:
+		var u: Node = a.call("_under")
+		if u == null:
+			break
+		a = u
+	var m: Variant = a.get("_part")
+	return m as VehicleMount if is_instance_valid(m) else null
+
+
 func _to_bottom() -> Transform3D:
 	var own: = Transform3D(_local_basis, point - _local_basis * hang_at)
 	var u: = _under()
 	return (u.call("_to_bottom") as Transform3D) * own if u and str(u.get("target_path")) != "" else own
+
+
+
+func _link_as(turned: Basis) -> void :
+	_local_basis = turned
+	_link()
 
 
 
@@ -301,8 +523,11 @@ func _link(deep: = 0) -> void :
 			_far = b as PhysicsBody3D
 			_keep_off(_far)
 		var a: = b.get_node_or_null(^"Attachable")
-		if b is RigidBody3D and not (b is Vehicle) and (b as RigidBody3D).mass < LIGHT and not (a and bool(a.get("attached"))):
+		if b is RigidBody3D and (b is Vehicle or (b as RigidBody3D).mass < LIGHT) and not (a and bool(a.get("attached"))):
 			var rel: = _to_bottom()
+			var part: = _bottom_part()
+			_copies_turn = Transform3D.IDENTITY
+			b.set_meta(&"stuck_shapes", true)
 			for cs in _own_shapes():
 				var c: = CollisionShape3D.new()
 				c.name = "Stuck_" + str(body.name) + "_" + str(cs.name)
@@ -315,6 +540,10 @@ func _link(deep: = 0) -> void :
 					var bs: = BoxShape3D.new()
 					bs.size = ((cs.shape as BoxShape3D).size - Vector3.ONE * 0.004).max(Vector3.ONE * 0.004)
 					c.shape = bs
+				if part:
+					part.stuck_shapes.append([c, c.transform])
+					c.transform = _part_xf(part) * c.transform
+					c.disabled = not part.mounted
 				b.add_child(c)
 				_copies.append(c)
 	for n in get_tree().get_nodes_in_group(&"tld_attachable"):
@@ -322,12 +551,27 @@ func _link(deep: = 0) -> void :
 			n.call("_link", deep + 1)
 
 
-func _unlink() -> void :
+
+
+func _drop_copies() -> void :
 	for c in _copies:
 		if is_instance_valid(c):
 			c.queue_free()
 			c.disabled = true
 	_copies.clear()
+
+
+func _exit_tree() -> void :
+	_drop_copies()
+
+
+func _enter_tree() -> void :
+	if attached:
+		_link.call_deferred()
+
+
+func _unlink() -> void :
+	_drop_copies()
 	if _far != null and is_instance_valid(_far):
 		var was: = _far
 		_far = null
@@ -354,7 +598,8 @@ func _with_it() -> void :
 	var seen: = b.visible
 	if body.visible != seen:
 		body.visible = seen
-	var want: = 0 if not seen else (Layers.INTERACT if in_hand else (_layers if _layers != 0 else Layers.PROPS | Layers.INTERACT))
+
+	var want: = 0 if not seen else (Layers.INTERACT if in_hand or b is VehiclePart else (_layers if _layers != 0 else Layers.PROPS | Layers.INTERACT))
 	if body.collision_layer != want:
 		body.collision_layer = want
 
@@ -392,6 +637,9 @@ func _detach() -> void :
 
 			get_tree().create_timer(APART_TIME, true, true).timeout.connect(_touch_again_later.bind(weakref(_target)))
 	_target = null
+	_on_tap = null
+	_part = null
+	_on_part = []
 	if body:
 		body.remove_meta(&"carry_frozen")
 		body.remove_meta(&"attached_to")
@@ -413,6 +661,25 @@ func _detach() -> void :
 			body.freeze = false
 			body.sleeping = false
 	_link()
+	_tell_body()
+
+
+
+func _tell_body() -> void :
+	if body:
+		for c in body.get_children():
+			if c.has_method("hung_changed"):
+				c.call("hung_changed")
+
+
+
+func turn_over() -> void :
+	if not attached or (target_path != "" and not _simulated_here()):
+		return
+	_basis = (_basis * Basis(Vector3.RIGHT, PI)).orthonormalized()
+	_basis_was = _basis
+	body.global_transform = _placed(_basis, _pivot())
+	body.reset_physics_interpolation()
 
 
 const APART_TIME: = 1.5
@@ -429,7 +696,7 @@ static func _carrier_vehicle(on: Node) -> Node:
 
 
 func _keep_off(on: PhysicsBody3D) -> void :
-	body.add_collision_exception_with(on)
+	PhysicsUtil.let_past(body, on)
 	# Attach Everything (v1.2.0) : le véhicule porteur ignore l'objet attaché dans ses
 	# raycasts de roues/pose (_ray_exclude), et l'objet n'entre pas en collision avec
 	# le véhicule même si la cible est l'une de ses pièces.
@@ -521,7 +788,7 @@ func _pivot() -> Vector3:
 	if target_path == "":
 		return FloatingOrigin.to_local_of(body, point)
 	if _target and is_instance_valid(_target):
-		return _target.to_global(point)
+		return _in_frame(_target.global_transform) * point
 	return body.global_position
 
 
@@ -544,11 +811,10 @@ func _process(_dt: float) -> void :
 	var under: = _under()
 	if under:
 		under.call("_process", _dt)
-	if not rigid and not _simulated_here():
-		return
 	_draw_by_hand(true)
 
 	var on: Transform3D = _render_target_xf()
+	on = _in_frame(on, true)
 	var b: = on.basis.orthonormalized() * _local_basis if rigid\
 	else _basis_was.slerp(_basis, Engine.get_physics_interpolation_fraction())
 	body.global_transform = _placed(b, on * point)
@@ -575,6 +841,10 @@ func _physics_process(dt: float) -> void :
 	if not attached or body == null or _stepped == Engine.get_physics_frames():
 		return
 	_stepped = Engine.get_physics_frames()
+	if _air_look > 0.0:
+		_air_look -= dt
+		if _down_in_car():
+			return
 	var under: = _under()
 	if under:
 		under.call("_physics_process", dt)
@@ -582,7 +852,7 @@ func _physics_process(dt: float) -> void :
 		detach()
 		return
 	if target_path != "" and (_target == null or not is_instance_valid(_target) or not _target.is_inside_tree()):
-		_target = get_tree().current_scene.get_node_or_null(target_path) as Node3D
+		_target = _find(target_path)
 		if _target == null:
 
 
@@ -611,26 +881,39 @@ func _physics_process(dt: float) -> void :
 				return
 			detach()
 			return
+	if _part != null and ( not is_instance_valid(_part) or not _part.mounted) and ( not _online() or Net.is_hosting()):
+		if _load_grace > 0.0:
+			_load_grace -= dt
+		else:
+			detach()
+			return
+	_go_with_tap(dt)
 
 
 	var tx: Variant = (_target as Node).call("predicted_xf", dt) if target_path != "" and _target and is_instance_valid(_target) and _target.has_method("predicted_xf") else null
 	if rigid:
 		_keep_off_tick()
-		var at: = (tx as Transform3D) * point if tx is Transform3D else _pivot()
-		var tb: = ((tx as Transform3D).basis.orthonormalized() if tx is Transform3D else _target.global_basis.orthonormalized()) * _local_basis if _target and is_instance_valid(_target) else _local_basis
+		var fr: = _in_frame(tx if tx is Transform3D else _target.global_transform) if _target and is_instance_valid(_target) else Transform3D()
+		var at: = fr * point if _target and is_instance_valid(_target) else _pivot()
+		var tb: = fr.basis.orthonormalized() * _local_basis
 		body.global_transform = _placed(tb, at)
 		if sits:
 			_with_it()
+			_swing_copies()
 		_keep_rel(tx)
 		_anchor_track()
 		return
-	if not _simulated_here():
-		return
-	var pivot: = (tx as Transform3D) * point if tx is Transform3D else _pivot()
+	var pivot: = _in_frame(tx) * point if tx is Transform3D else _pivot()
 
 	var acc: = Vector3.ZERO
-	if target_path != "" and _pivot_was != Vector3.INF and dt > 0.0:
+	var on_tap: = is_instance_valid(_on_tap)
+	if (target_path != "" or on_tap) and _pivot_was != Vector3.INF and dt > 0.0:
 		var v: = (pivot - _pivot_was) / dt
+		if on_tap or _someone_elses(_target):
+			v = _pivot_v.lerp(v, 1.0 - exp( - dt / COPY_SMOOTH)) if _pivot_known else v
+		if not _pivot_known:
+			_pivot_v = v
+		_pivot_known = true
 		acc = (v - _pivot_v) / dt
 		_pivot_v = v
 	_pivot_was = pivot
@@ -726,6 +1009,13 @@ func _placed(b: Basis, pivot: Vector3) -> Transform3D:
 	return Transform3D(b, pivot - b * hang_at)
 
 
+const COPY_SMOOTH: = 0.12
+
+static func _someone_elses(on: Node) -> bool:
+	var ent: = on.get_node_or_null(^"NetEntity") if is_instance_valid(on) else null
+	return ent != null and ent.has_method("is_local_owner") and not bool(ent.call("is_local_owner")) and bool(on.get_node(^"/root/Net").call("is_online"))
+
+
 func _simulated_here() -> bool:
 	var ent: = body.get_node_or_null(^"NetEntity")
 	if ent == null or not _online():
@@ -755,7 +1045,8 @@ func _on_joined(peer: int) -> void :
 		var ready: Variant = net.get("_ready_peers")
 		if ready is Dictionary and (ready as Dictionary).has(peer):
 			break
-	_attach_remote.rpc_id(peer, target_path, point, body.global_basis.orthonormalized())
+	var by: = _swung()
+	_attach_remote.rpc_id(peer, target_path, by * point, body.global_basis.orthonormalized(), by.basis * _local_basis)
 
 
 func _online() -> bool:
@@ -768,13 +1059,35 @@ func _online() -> bool:
 func save_data() -> Dictionary:
 	if not attached:
 		return {}
-	var d: = {target = target_path, point = point, basis = _basis}
+	var by: = _swung()
+	var d: = {target = target_path, point = by * point, basis = _basis}
 	if rigid:
-		d["local_basis"] = _local_basis
+		d["local_basis"] = by.basis * _local_basis
+	if is_instance_valid(_target) and _target is VehiclePart:
+		d["on_part"] = [str(_target.get("part_type")), FloatingOrigin.to_world_of(_target, _target.global_position)]
 	return d
 
 
+var _on_part: Array = []
 var _load_grace: = 0.0
+
+var _air_look: = 0.0
+
+
+
+
+func _down_in_car() -> bool:
+	if target_path != "" or sits or rigid or not _simulated_here():
+		return false
+	var v: = VehicleCargo.vehicle_at(get_tree(), body.global_position)
+	if v == null or not v.holds(body.global_position, -0.05) or not v.inside_made():
+		return false
+	detach()
+	body.global_position += Vector3.UP * maxf(0.0, -2.0 * (body.global_basis * _com).y)
+	body.reset_physics_interpolation()
+	v.call("_find_cargo")
+	return true
+
 
 func load_data(data: Dictionary) -> void :
 	if not data.has("point"):
@@ -782,9 +1095,9 @@ func load_data(data: Dictionary) -> void :
 			_detach()
 		return
 	_load_grace = 15.0
+	_air_look = 15.0 if str(data.get("target", "")) == "" else 0.0
+	_on_part = data.get("on_part", [])
 	_attach.call_deferred(str(data.get("target", "")), data.point as Vector3, 
 		data.get("basis", Basis()) as Basis)
 	if rigid and data.has("local_basis"):
-		( func() -> void :
-			_local_basis = data.local_basis as Basis
-			_link()).call_deferred()
+		_link_as.call_deferred(data.local_basis as Basis)

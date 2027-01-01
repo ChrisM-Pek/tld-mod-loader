@@ -17,26 +17,29 @@ const SCENE: = "res://addons/tld_items/start_items_clean.tscn"
 const ATTACHABLE: = "res://addons/tld_items/tld_attachable.gd"
 const STACK: = "res://addons/tld_items/tld_stack.gd"
 const SAVE_TRANSFORM: = "res://addons/alapok_save/save_transform.gd"
+const FIT: = preload("res://addons/tld_items/tld_thing_shapes.gd")
 const GROUPS: = ["outside", "OnWell"]
 const TOYS: = ["Toy1", "Toy2"]
 
 
 const YARD: = Rect2(-12.5, -13.0, 22.0, 20.0)
 
+const V: = preload("res://addons/tld_items/tld_values.gd")
 
-const MASS: = {
+static var MASS: Dictionary = V.of("items", "kg", {
 	"exhaustbow": 3.5, "screwdriver": 0.15, 
 	"beer": 0.5, "beer2": 0.5, "cigi": 0.05, "szelveny": 3.0, "kiflike": 0.1, "zsemle": 0.1, 
 	"kolbasz": 0.4, "szalonna": 0.5, "csoki": 0.1, "linzer": 0.05, "szifon": 1.0, "vodor": 1.5, "barrel": 20.0, "bed": 120.0, 
-	"szanko": 8.0, "raklap": 15.0, "box": 4.0, "benzineskanna": 3.0, "oilcan": 2.0, 
+	"szanko": 8.0, "raklap": 15.0, "box": 8.0, "benzineskanna": 3.0, "oilcan": 2.0, 
 	"trophy": 3.0, "trophy_stark": 3.0, "magnum": 1.2, "légpuska": 3.0, "katana": 1.2, 
 	"sulyzo": 5.0, "gold": 12.0, "tirefelni": 12.0, "bus01tirefelni": 30.0, 
 	"bustiregumi": 25.0, "car07tiregumi": 8.0, "car07tiredisztarcsa": 1.0, "bike01tire": 4.0, 
-	"ujtv": 10.0, "c64": 2.0, "palack": 6.0, "deszka": 4.0, "hand": 0.5, "polip": 1.0, 
+	"bicyclewheel": 2.5, "bicyclewheelrear": 3.0, 
+	"ujtv": 10.0, "c64": 2.0, "palack": 6.0, "deszka": 4.0, "station_door": 18.0, "hand": 0.5, "polip": 1.0, 
 	"broom": 1.0, "leszivocso": 0.5, "musicbox": 1.0, "clock": 0.5, "radio": 2.0, 
 	"magazin": 0.2, "legycsapo": 0.1, "távcso": 0.8, "tapemeasurecenti": 0.3, 
 	"regizseblampa": 0.5, "kezdolevel": 0.02, 
-}
+}, "+")
 
 @export var toy_seed: = 0
 
@@ -80,6 +83,8 @@ func all() -> Array:
 	root.free()
 	_szopol()
 	_csinger_fill()
+	_chairs()
+	_basket()
 	return _give
 
 
@@ -185,6 +190,23 @@ func _csinger_put(scene: String, save_name: String, at: Vector3, turn: float, sh
 
 
 
+const Chair: = preload("res://addons/tld_items/tld_chair.gd")
+const CHAIR_XF: = Transform3D(Basis(Vector3.UP, -1.361), Vector3(-0.207, 0.03, -2.2))
+
+func _chairs() -> void :
+	_record(Chair.SCENE, "szek1_1", global_transform * CHAIR_XF)
+
+
+
+const BASKET: = "res://assets/items/pickupable/parts/bike01/bike01_kosar/bike01_kosar.tscn"
+const BASKET_XF: = Transform3D(Basis(Vector3.UP, 0.5), Vector3(1.0, 2.76, -0.6))
+
+func _basket() -> void :
+	_record(BASKET, "Basket_attic", global_transform * BASKET_XF)
+
+
+
+
 
 static func into_post(b: RigidBody3D, at: Vector3) -> bool:
 	for h in b.get_tree().get_nodes_in_group(&"tld_house"):
@@ -221,7 +243,16 @@ static func _in_cap(s: Node, item: Node) -> bool:
 	return false
 
 
-static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidBody3D:
+
+static func magazine_cover(name_: String, n: int) -> int:
+	var sd: int = (load("res://addons/tld_items/tld_seed.gd") as GDScript).get("active_seed")
+	return absi(hash("%s|%d" % [name_, sd])) % n
+
+const TIN_LOUD: = {"barrel": 1.0, "vodor": 0.5}
+const DROP_GUNS: = ["revolver", "shotgun1", "shotgun2", "shotgun3", "geppityu", "bbgun"]
+
+
+static func make_prop(parent: Node3D, item: Node3D, save_name: String, grown: = 1.0) -> RigidBody3D:
 	var xf: = item.global_transform
 	var body: = RigidBody3D.new()
 	body.name = save_name
@@ -232,6 +263,12 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 	parent.add_child(body)
 	body.global_transform = Transform3D(xf.basis.orthonormalized(), xf.origin)
 	var inv: = body.global_transform.affine_inverse()
+	var grown_low: = 0.0
+	if grown != 1.0:
+		var low: = _low_of(item, inv)
+		grown_low = low
+		xf = body.global_transform * Transform3D(Basis.from_scale(Vector3.ONE * grown), Vector3(0.0, low * (1.0 - grown), 0.0)) * inv * xf
+		item.global_transform = xf
 
 	var shapes: Array[Array] = []
 	for cs in item.find_children("*", "CollisionShape3D", true, false):
@@ -247,6 +284,13 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 			nn = nn.get_parent()
 		shapes.append(baked)
 
+	var fit: Array = FIT.of(item.scene_file_path)
+	if not fit.is_empty():
+		if not FIT.adds(item.scene_file_path):
+			shapes.clear()
+		for f: Array in fit:
+			shapes.append(f if grown == 1.0 else _bake(f[0], Transform3D(Basis.from_scale(Vector3.ONE * grown), Vector3(0.0, grown_low * (1.0 - grown), 0.0))))
+
 	for o in item.find_children("*", "CollisionObject3D", true, false):
 		if is_instance_valid(o):
 			o.get_parent().remove_child(o)
@@ -261,7 +305,8 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 	var box: = _visual_box(body)
 
 
-	if item.scene_file_path.contains("/melee/") and box.size != Vector3.ZERO:
+
+	if item.scene_file_path.ends_with("melee/katana/katana.tscn") and box.size != Vector3.ZERO:
 		shapes.clear()
 	if shapes.is_empty():
 		if box.size == Vector3.ZERO:
@@ -278,12 +323,16 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 		if shapes[i].size() > 2:
 			cs.set_meta(&"lid", shapes[i][2])
 		body.add_child(cs)
-	body.mass = _mass_of(save_name, box)
+	body.mass = _mass_of(save_name, _visual_box(body, true))
 
 	for f: String in FOOD_BITES:
 		if save_name.to_lower().contains(f):
 			Food.set_stage(body, 0)
 			break
+	if item.scene_file_path.ends_with("food/kolbasz/kolbasz.tscn"):
+		if not body.has_meta(&"staged"):
+			Food.set_stage(body, 0)
+		body.add_child((load("res://addons/tld_items/tld_sausage.gd") as GDScript).new())
 	if ResourceLoader.exists(SAVE_TRANSFORM):
 		var st: Node = (load(SAVE_TRANSFORM) as GDScript).new()
 		st.set("free_if_not_saved", true)
@@ -302,10 +351,17 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 	if item.scene_file_path.ends_with("pickupable/box/box.tscn"):
 		body.add_to_group(&"tld_breakable")
 
+	if item.scene_file_path.ends_with("pickupable/wc/wc.tscn"):
+		body.add_to_group(&"tld_breakable")
+		body.set_meta(&"tld_wc", true)
+
 
 
 	if item.scene_file_path.ends_with("pickupable/deszka_hosszu/deszka_hosszu.tscn"):
 		body.set_meta(&"never_parked", true)
+
+	if item.scene_file_path.ends_with("bigger/fridge/fridge.tscn"):
+		body.add_child((load("res://addons/tld_items/tld_fridge_hold.gd") as GDScript).new())
 
 
 	if item.scene_file_path.ends_with("pickupable/raklap/raklap.tscn") and ResourceLoader.exists(ATTACHABLE):
@@ -325,7 +381,15 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 		ba.set("flat", false)
 		body.add_child(ba)
 
-	if item.scene_file_path.get_file().begins_with("attachable0") and ResourceLoader.exists(ATTACHABLE):
+	if _is_glued(item.scene_file_path) and ResourceLoader.exists(ATTACHABLE):
+		var ga: Node = (load(ATTACHABLE) as GDScript).new()
+		ga.set("rigid", true)
+		ga.set("sits", true)
+		ga.set("flat", false)
+		ga.set("on_mirror", false)
+		body.add_child(ga)
+
+	if (item.scene_file_path.get_file().begins_with("attachable0") or item.scene_file_path.get_file() in ["camodo.tscn", "spycakes.tscn", "tomato.tscn", "polip.tscn"]) and ResourceLoader.exists(ATTACHABLE):
 		body.add_child((load(ATTACHABLE) as GDScript).new())
 
 
@@ -333,9 +397,8 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 	if item.scene_file_path.ends_with("pickupable/magazin/magazin.tscn"):
 		var covers: = ["magazin01_1979", "magazin02_1978", "magazin03_1977", "magazin04_1977", "magazin05_1977", 
 			"magazin06_1976", "magazin07_1979", "magazin08_1974"]
-		var sd: int = (load("res://addons/tld_items/tld_seed.gd") as GDScript).get("active_seed")
 		var paths: Array = covers.map( func(c: String) -> String: return "res://assets/items/pickupable/magazin/%s.tres" % c)
-		var cover: = _cover(paths, absi(hash("%s|%d" % [save_name, sd])) % covers.size())
+		var cover: = _cover(paths, magazine_cover(save_name, covers.size()))
 		var cube: = body.find_child("Cube", true, false) as MeshInstance3D
 		if cube and cover:
 			cube.set_surface_override_material(0, cover)
@@ -357,6 +420,10 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 				var tk: = preload("res://addons/tld_items/tld_radiator.gd")
 				ap["engine_load"] = {level = tk.found_level(save_name), fuel = 0.0}
 				tk.dress_found(body, int(ap.engine_load.level))
+			var pk: String = preload("res://addons/tld_items/tld_car_types.gd").part_key(str(ap.get("type", "")))
+			if pk != "":
+				ap["vary"] = preload("res://addons/tld_items/tld_car_types.gd").look_code(pk, {}, absi(hash(save_name)))
+				preload("res://addons/tld_items/tld_car_types.gd").dress(item, pk, ap.vary)
 			body.set_meta(&"as_part", ap)
 	if item.scene_file_path.contains("/mirrors/bike01_"):
 		preload("res://addons/tld_items/tld_car_mirrors.gd").dress_loose(item)
@@ -367,6 +434,10 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 		ck.set_script(load("res://addons/tld_items/tld_clock.gd"))
 		body.add_child(ck)
 		ck.call("setup", body)
+
+
+	if item.scene_file_path.contains("pickupable/cans/"):
+		body.set_meta(&"carry_level", true)
 
 	if item.scene_file_path.ends_with("cans/vodor/vodor.tscn") and ResourceLoader.exists(BUCKET):
 		var bk: = Node3D.new()
@@ -391,6 +462,7 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 			body.add_child((load(STACK) as GDScript).new())
 	if item.scene_file_path.ends_with("pickupable/turd/turd.tscn"):
 		preload("res://addons/tld_items/tld_turd.gd").dress(body, hash(save_name))
+		body.add_child((load("res://addons/tld_items/tld_turd_string.gd") as GDScript).new())
 
 	if item.scene_file_path.ends_with("pickupable/cigi/cigi.tscn"):
 		preload("res://addons/tld_items/tld_smoking.gd").dress_pack(body)
@@ -410,6 +482,9 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 
 	if item.scene_file_path.ends_with("cleaning/paint_spray/paint_spray.tscn"):
 		preload("res://addons/tld_items/tld_spray_paint.gd").dress(body, parent)
+
+	if item.scene_file_path.ends_with("pickupable/szifon/szifon.tscn"):
+		preload("res://addons/tld_items/tld_soda.gd").dress(body, parent)
 
 	if item.scene_file_path.ends_with("lights/regizseblampa/regizseblampa.tscn"):
 		var fl: = Node.new()
@@ -435,6 +510,17 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 
 	if item.scene_file_path.ends_with("melee/katana/katana.tscn") or item.scene_file_path.ends_with("melee/crowbar/crowbar.tscn"):
 		body.set_meta(&"impact_sounds", ["res://Audio/swordrop1.ogg"])
+
+
+	if DROP_GUNS.has(item.scene_file_path.get_file().get_basename()) and item.scene_file_path.contains("pickupable/firearm/"):
+		body.set_meta(&"impact_sounds", ["res://Audio/weapondrop1.ogg", "res://Audio/weapondrop2.ogg"])
+		body.set_meta(&"impact_let_go", true)
+
+	var tin: = item.scene_file_path.get_file().get_basename()
+	if item.scene_file_path.contains("pickupable/cans/") and TIN_LOUD.has(tin):
+		body.set_meta(&"impact_sounds", preload("res://addons/tld_items/tld_impacts.gd").PARTS)
+		body.set_meta(&"impact_let_go", true)
+		body.set_meta(&"impact_volume", TIN_LOUD[tin])
 
 	if item.scene_file_path.ends_with("pickupable/ballfocilabda/ballfocilabda.tscn"):
 		var pm: = PhysicsMaterial.new()
@@ -466,13 +552,19 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 		body.add_child(ss)
 		ss.call("setup_stool", body)
 
+	if (item.scene_file_path.get_file() in ["wc.tscn", "faszek.tscn"] or item.scene_file_path.ends_with("_rear_seat.tscn"))\
+	and ResourceLoader.exists(BED_SEATS):
+		var ts: = Node3D.new()
+		ts.name = "BedSeats"
+		ts.set_script(load(BED_SEATS))
+		body.add_child(ts)
+		ts.call("setup_seats", body, float((ts.get("SEAT_UP") as Dictionary).get(item.scene_file_path.get_file(), 0.0)))
 
-	if ATTACH_AT_START.has(save_name) and ResourceLoader.exists(ATTACHABLE) and body.is_inside_tree():
-		var at: Node = body.get_node_or_null(^"Attachable")
-		if at == null:
-			at = (load(ATTACHABLE) as GDScript).new()
-			body.add_child(at)
-		at.call("_attach", "", FloatingOrigin.to_world_of(body, body.global_position), body.global_basis)
+	if item.scene_file_path.ends_with("pickupable/szek1/szek1.tscn"):
+		preload("res://addons/tld_items/tld_chair.gd").dress(body)
+
+	if ATTACH_AT_START.has(save_name) and ResourceLoader.exists(ATTACHABLE) and not body.has_node(^"Attachable"):
+		body.add_child((load(ATTACHABLE) as GDScript).new())
 	# --- Attach Everything (mod TLD Vibe-Loader) ---
 	# Tout objet sans Attachable en reçoit un, réglé comme celui du raklap
 	# (rigid + sits + flat=false) : on peut alors l'attacher n'importe où avec G,
@@ -495,6 +587,26 @@ static func make_prop(parent: Node3D, item: Node3D, save_name: String) -> RigidB
 			ae.set("flat", false)
 			body.add_child(ae)
 	return body
+
+
+
+
+
+
+static func hang_up(body: RigidBody3D) -> void :
+	var at: = body.get_node_or_null(^"Attachable")
+	if ATTACH_AT_START.has(str(body.name)) and at and body.is_inside_tree():
+		at.call("_attach", "", FloatingOrigin.to_world_of(body, body.global_position), body.global_basis)
+
+
+
+
+const GLUED: = ["rail/rail.tscn", "waterlevel_vizmertek/waterlevel_vizmertek.tscn", "hand/hand.tscn", 
+	"melee/leg/leg.tscn", "lights/pump_kin/pump_kin.tscn"]
+
+static func _is_glued(scene: String) -> bool:
+	return scene.trim_prefix("res://assets/items/pickupable/") in GLUED\
+	or preload("res://addons/tld_items/tld_found_parts.gd").stays(scene)
 
 
 
@@ -563,12 +675,25 @@ static func _bake(shape: Shape3D, t: Transform3D) -> Array:
 
 
 
-static func _visual_box(body: Node3D) -> AABB:
+static func _low_of(item: Node3D, inv: Transform3D) -> float:
+	var low: = INF
+	for cs in item.find_children("*", "CollisionShape3D", true, false):
+		var s: = cs as CollisionShape3D
+		if s.shape and not s.disabled and not _under_area(s, item) and not _in_cap(s, item):
+			low = minf(low, ((inv * s.global_transform) * s.shape.get_debug_mesh().get_aabb()).position.y)
+	return low if low < INF else 0.0
+
+
+
+
+static func _visual_box(body: Node3D, all: = false) -> AABB:
 	var inv: = body.global_transform.affine_inverse()
 	var box: = AABB()
 	var first: = true
 	for v in body.find_children("*", "VisualInstance3D", true, false):
 		var vi: = v as VisualInstance3D
+		if vi.layers == 0 and not all:
+			continue
 		var a: = (inv * vi.global_transform) * vi.get_aabb()
 		if first:
 			box = a

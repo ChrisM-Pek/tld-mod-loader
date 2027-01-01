@@ -18,8 +18,9 @@ extends Node
 
 
 
+const KILLS: = preload("res://addons/tld_items/tld_kills.gd")
 const Controls: = preload("res://addons/tld_items/tld_controls.gd")
-const Data: = preload("tld_firearms_data.gd")
+const Data: = preload("tld_gun_values.gd")
 # --- Rocket Uzi (mod) ---
 const RocketData: = preload("res://addons/rocket_uzi/rocket_uzi_data.gd")
 const RocketBlast: GDScript = preload("res://addons/rocket_uzi/rocket_uzi_blast.gd")
@@ -87,6 +88,9 @@ func _ready() -> void :
 	_move_snd.bus = _snd.bus
 	add_child(_move_snd)
 	Controls.define()
+	var grip: Node = load("res://addons/tld_items/tld_shotgun_grip.gd").new()
+	grip.name = "ShotgunGrip"
+	add_child(grip)
 
 
 
@@ -123,7 +127,8 @@ static func kind_of(b: Node) -> String:
 		var f: = str(c.scene_file_path)
 		if f.begins_with(ROOT):
 			var k: = f.get_file().get_basename()
-			if Data.WEAPONS.has(k) or k == RocketData.KIND:  # --- Rocket Uzi (mod) ---
+			if Data.GUNS.has(k) or k == RocketData.KIND:  # --- Rocket Uzi (mod) ---
+
 				return k
 	return ""
 
@@ -142,7 +147,7 @@ static func ammo_kind(b: Node) -> String:
 		var f: = str(c.scene_file_path)
 		if f.begins_with(AMMO_ROOT):
 			var k: = f.get_file().get_basename()
-			if Data.AMMO.has(k):
+			if Data.BOXES.has(k):
 				return k
 	return ""
 
@@ -151,7 +156,7 @@ func _w(b: Node) -> Dictionary:
 	var k: = kind_of(b)
 	if k == RocketData.KIND:  # --- Rocket Uzi (mod) ---
 		return RocketData.WEAPON
-	return Data.WEAPONS.get(k, {})
+	return Data.GUNS.get(k, {})
 
 
 func _sounds(b: Node) -> Dictionary:
@@ -196,7 +201,7 @@ func _has_mag(b: Node) -> bool:
 
 static func box_rounds(box: Node) -> int:
 	if not box.has_meta(&"fa_rounds"):
-		var a: Dictionary = Data.AMMO.get(ammo_kind(box), {})
+		var a: Dictionary = Data.BOXES.get(ammo_kind(box), {})
 		if a.is_empty():
 			return 0
 		var h: = absi(hash(str(box.name)))
@@ -244,7 +249,7 @@ func _input(event: InputEvent) -> void :
 		if _r_time < HOLD_TIME and _r_moved < 12.0:
 			_reload(b)
 		get_viewport().set_input_as_handled()
-	elif _r_down and event is InputEventMouseMotion and bool(w.breaks):
+	elif _r_down and event is InputEventMouseMotion and bool(w.breaks) and not _vr():
 		var m: = (event as InputEventMouseMotion).relative
 		_r_moved += m.length()
 		var look: = Core.mouse_look((event as InputEventMouseMotion).screen_relative)
@@ -263,7 +268,7 @@ func _input(event: InputEvent) -> void :
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed(&"interact", false) and _can_load(b) and not _mag_kind(w):  # --- Rocket Uzi (mod) ---
 		var box: = _box_in_view(b)
-		if box and box_rounds(box) < int((Data.AMMO.get(ammo_kind(box), {}) as Dictionary).get("max", 0)) and _ammo(b) > 0:
+		if box and box_rounds(box) < int((Data.BOXES.get(ammo_kind(box), {}) as Dictionary).get("max", 0)) and _ammo(b) > 0:
 			_unload(b, box)
 			get_viewport().set_input_as_handled()
 
@@ -291,7 +296,7 @@ func _process(dt: float) -> void :
 		return
 	if _r_down:
 		_r_time += dt
-		if is_instance_valid(player):
+		if is_instance_valid(player) and not _vr():
 			player.set("look_locked", true)
 	_trigger(b)
 	_animate(b, dt)
@@ -341,11 +346,12 @@ func _fr_sounds(b: Node3D, was: float, v: float) -> void :
 
 
 
-func _reload(b: RigidBody3D) -> void :
+
+func _reload(b: RigidBody3D, from: Node3D = null) -> void :
 	var w: = _w(b)
 	if not _can_load(b):
 		return
-	var box: = _box_in_view(b)
+	var box: = from if from else _box_in_view(b)
 	if box == null:
 		box = _box_in_slots(b)
 	if box == null:
@@ -418,17 +424,32 @@ func _remove_remote(path: NodePath) -> void :
 		net.call("despawn", int(ent.get("net_id")))
 
 
-func _drop_mag(b: RigidBody3D, rounds: int) -> void :
+
+func take_mag(b: RigidBody3D) -> RigidBody3D:
+	if not _has_mag(b):
+		return null
+	var m: = _drop_mag(b, _ammo(b))
+	if m:
+		b.set_meta(&"fa_ammo", 0)
+		b.set_meta(&"fa_mag", false)
+		show_gun(b)
+		_play(_sounds(b).get("reload", ""), b.global_position, -4.0)
+		_send_state(b, true)
+	return m
+
+
+func _drop_mag(b: RigidBody3D, rounds: int) -> RigidBody3D:
 	var g: = _root(b)
 	var at: = g.get_node_or_null(NodePath(str(_w(b).get("mag_pos", "")))) as Node3D if g else null
 	var xf: = at.global_transform if at else b.global_transform
 	var path: = AMMO_ROOT + "geppityu_ammo/geppityu_ammo.tscn"
 	if not ResourceLoader.exists(path):
-		return
+		return null
 	var scene: = get_tree().current_scene
 	var body: RigidBody3D = scene.call("new_item", path, "geppityu_ammo", xf) if scene.has_method("new_item") else null
 	if body:
 		body.set_meta(&"fa_rounds", rounds)
+	return body
 
 
 func _box_in_view(b: RigidBody3D) -> Node3D:
@@ -451,8 +472,9 @@ func _seen(b: RigidBody3D) -> Node:
 	var cam: = get_viewport().get_camera_3d()
 	if cam == null or not is_instance_valid(player):
 		return null
-	var from: = cam.global_position
-	var q: = PhysicsRayQueryParameters3D.create(from, from - cam.global_basis.z * REACH, Layers.PROPS | Layers.WORLD | Layers.INTERACT)
+	var ray: = CharacterController.view_ray(player, cam)
+	var from: Vector3 = ray[0]
+	var q: = PhysicsRayQueryParameters3D.create(from, from + (ray[1] as Vector3) * REACH, Layers.PROPS | Layers.WORLD | Layers.INTERACT)
 	var ex: Array[RID] = [b.get_rid()]
 	if player is CollisionObject3D:
 		ex.append((player as CollisionObject3D).get_rid())
@@ -473,7 +495,7 @@ func _box_in_slots(b: RigidBody3D) -> Node3D:
 
 
 func _fits(b: Node, box: Node) -> bool:
-	var a: Dictionary = Data.AMMO.get(ammo_kind(box), {})
+	var a: Dictionary = Data.BOXES.get(ammo_kind(box), {})
 	return not a.is_empty() and int(a.type) == int(_w(b).ammo_type)
 
 
@@ -531,6 +553,9 @@ func _shoot(b: RigidBody3D) -> void :
 	var w: = _w(b)
 	if not _can_shoot(b):
 		return
+	var vr: = _vr()
+	if vr:
+		b.global_transform = vr.call("aimed", b.global_transform)
 	var now: = Time.get_ticks_msec() / 1000.0
 	b.set_meta(&"fa_shot_t", now)
 	b.set_meta(&"fa_anim_t", now)
@@ -576,26 +601,36 @@ func _shoot(b: RigidBody3D) -> void :
 	if cam == null:
 		return
 	var tipus: = int(w.ammo_type)
-	var energy: = 0.5 * float(Data.AMMO_MASS[tipus]) * pow(float(Data.AMMO_SPEED[tipus]), 2.0)
-	_knock = SHOTGUN_KNOCK if int(w.shot_count) > 1 else 1.0
+	var energy: = Data.energy(tipus)
+	_knock = SHOTGUN_KNOCK_ALIVE if int(w.shot_count) > 1 else 1.0
 	_fling = SHOTGUN_FLING
-	_prop_knock = _knock
+	_prop_knock = SHOTGUN_KNOCK if int(w.shot_count) > 1 else 1.0
+	_struck.clear()
 	if w.get("kind") == "revolver":
 
-		var sg: Dictionary = Data.WEAPONS.shotgun1
+		var sg: Dictionary = Data.GUNS.shotgun1
 		var sg_t: = int(sg.ammo_type)
-		var sg_e: = 0.5 * float(Data.AMMO_MASS[sg_t]) * pow(float(Data.AMMO_SPEED[sg_t]), 2.0)
+		var sg_e: = Data.energy(sg_t)
 
 
-		_knock = REVOLVER_KNOCK * SHOTGUN_KNOCK
+		_knock = REVOLVER_KNOCK * SHOTGUN_KNOCK_ALIVE
 		_fling = SHOTGUN_FLING * REVOLVER_KNOCK
 		_prop_knock = REVOLVER_KNOCK * SHOTGUN_KNOCK * float(sg.shot_count) * sqrt(sg_e) / sqrt(maxf(energy, 1.0))
+	_rock_by = ROCK_SHOTGUN / float(w.shot_count) if int(w.shot_count) > 1 else (ROCK_MG if str(w.kind) == "geppityu" else ROCK)
 	_thrown.clear()
+	var from: = cam.global_position
+	var ahead: = - cam.global_basis.z
+	if _vr():
+		ahead = - b.global_basis.z.normalized()
+		from = b.global_transform * Vector3(b.to_local(at).x, b.to_local(at).y, _grip(b, "RHPos", Vector3.ZERO).z)
 	for s in int(w.shot_count):
-		var dir: = - cam.global_basis.z
+		var dir: = ahead
 		if int(w.shot_count) > 1:
 			dir = (dir * 10.0 + _in_sphere() * float(w.spread)).normalized()
-		_ray(b, cam.global_position, dir, energy, s == 0)
+		_ray(b, from, dir, energy, s == 0)
+	if not _struck.is_empty():
+		_throw_struck(ahead, 1.0 / float(w.shot_count) if int(w.shot_count) > 1 else (MG_THROW if str(w.kind) == "geppityu" else REVOLVER_KNOCK))
+
 
 
 
@@ -859,6 +894,7 @@ func _prune_rocket_maps() -> void :
 
 
 const SHOTGUN_KNOCK: = 4.0
+const SHOTGUN_KNOCK_ALIVE: = 3.0
 const SHOTGUN_FLING: = 9.0
 const REVOLVER_KNOCK: = 0.9
 var _knock: = 1.0
@@ -883,6 +919,7 @@ func _ray(b: RigidBody3D, from: Vector3, dir: Vector3, energy: float, first: boo
 	var ex: Array[RID] = [b.get_rid()]
 	if player is CollisionObject3D:
 		ex.append((player as CollisionObject3D).get_rid())
+	ex.append_array(SEATED.own_open(player))
 	var start: = from
 	var end: = from + dir * RANGE
 	var sat: Dictionary = SEATED.along(player, from, from + dir * RANGE, true)
@@ -924,7 +961,7 @@ func _ray(b: RigidBody3D, from: Vector3, dir: Vector3, energy: float, first: boo
 		end = from + dir * RANGE
 	var glass: = get_tree().current_scene.get_node_or_null(^"Glass")
 	if glass:
-		glass.call("strike", from, end, 1.0)
+		glass.call("strike", from, end, 1.0, 0.25, 1)
 
 
 func _is_flesh(o: Node) -> bool:
@@ -943,7 +980,7 @@ func _hit(o: Node, at: Vector3, normal: Vector3, dir: Vector3, energy: float) ->
 	if ent != null and int(ent.get("player_peer")) != 0 and o != player:
 		var needs: = get_parent().get_node_or_null(^"Needs")
 		if needs:
-			needs.call("hit_player", int(ent.get("player_peer")), energy * Data.JOULE_TO_HP, "a gun")
+			needs.call("hit_player", int(ent.get("player_peer")), energy * Data.HP_A_JOULE, "a gun")
 			var peer: = int(ent.get("player_peer"))
 
 			var st: Variant = o.get("seat")
@@ -983,15 +1020,15 @@ func _hit(o: Node, at: Vector3, normal: Vector3, dir: Vector3, energy: float) ->
 
 		if (e == null or bool(e.call("is_local_owner"))) and _is_shotgun(_held()) and who.has_method("blow_head")\
 		and who.has_method("is_head_hit") and bool(who.call("is_head_hit", at, dir)):
-			var was0: = float(who.get("health")) if who.get("health") != null else 0.0
+			KILLS.by = KILLS.ME
 			who.call("blow_head", dir)
-			_count_kill(who, was0)
+			KILLS.by = 0
 			_hit_fx(HIT_FLESH, at, dir, 2.0)
 			return
 		if e == null or bool(e.call("is_local_owner")):
-			var was: = float(who.get("health")) if who.get("health") != null else 0.0
+			KILLS.by = KILLS.ME
 			who.call("hurt", amount, dir * 3.0 * _knock, 0.0)
-			_count_kill(who, was)
+			KILLS.by = 0
 		else:
 			_hurt_remote.rpc_id(1, get_path_to(who), amount, dir * 3.0 * _knock)
 		_hit_fx(HIT_FLESH, at, dir, 1.0)
@@ -999,28 +1036,154 @@ func _hit(o: Node, at: Vector3, normal: Vector3, dir: Vector3, energy: float) ->
 
 
 	if o is RigidBody3D and _is_carcass(o):
-		var grab0: = get_parent().get_node_or_null(^"Grab")
-		if grab0 and grab0.has_method("_force"):
-			var rb0: = o as RigidBody3D
-			grab0.call("_force", rb0, (dir * sqrt(energy) * 5.0 * CARCASS_PUSH * _prop_knock).limit_length(rb0.mass * 40.0), at - rb0.global_position)
+		_struck.append(o)
 		_hit_fx(BULLET_HOLES.sound_for(o), at, dir, 1.0)
+		return
+	if preload("res://addons/tld_items/tld_explosive.gd").hit(o):
 		return
 
 	if o.is_in_group(&"tld_breakable"):
 		var br: = get_tree().current_scene.get_node_or_null(^"Breakables")
 		if br:
 			br.call("smash", o, dir * 2.0)
+	var kind: = BULLET_HOLES.kind_at(o, at, dir)
 
-	if o is RigidBody3D:
+	if o is Vehicle and not o.has_method("_dynamo"):
+		_rock(o as Vehicle, dir)
+
+	elif o is RigidBody3D:
 		var grab: = get_parent().get_node_or_null(^"Grab")
 		if grab and grab.has_method("_force"):
 			var rb: = o as RigidBody3D
 			grab.call("_force", rb, (dir * sqrt(energy) * 5.0 * _prop_knock).limit_length(rb.mass * 40.0), at - rb.global_position)
 	var snd: = HIT_GLASS if o.is_in_group(&"Glass") else (HIT_SAND if o.is_in_group(&"alapok_terrain") or o.get_parent() and o.get_parent().is_in_group(&"alapok_terrain") else HIT_HARD)
+	if kind == "metal":
+		snd = BULLET_HOLES.metal_sound()
+	elif kind == "glass":
+		snd = HIT_GLASS
 	_hit_fx(snd, at, dir, 0.0)
 
 
-const CARCASS_PUSH: = 1.5
+
+
+
+
+const CARCASS_THROW: = 6.5
+const CARCASS_UP: = 0.35
+const CARCASS_ROLL: = 2.0
+const CARCASS_KG: = 80.0
+const MG_THROW: = 0.2
+var _struck: Array[RigidBody3D] = []
+
+func _throw_struck(ahead: Vector3, a_round: float) -> void :
+	var grab: = get_parent().get_node_or_null(^"Grab")
+	var flat: = Vector3(ahead.x, 0.0, ahead.z)
+	if grab == null or flat.length() < 0.01:
+		_struck.clear()
+		return
+	var hard: = maxf(flat.length(), 0.3)
+	flat = flat.normalized()
+	var bodies: = []
+	for b in _struck:
+		if not is_instance_valid(b):
+			continue
+		var known: = false
+		for g: Array in bodies:
+			if (g[0] as Array).has(b):
+				g[1] += 1
+				known = true
+				break
+		if not known:
+			bodies.append([_whole_body(grab, b), 1])
+	_struck.clear()
+	for g: Array in bodies:
+		var parts: Array = g[0]
+		var kg: = 0.0
+		var mid: = Vector3.ZERO
+		var v: = Vector3.ZERO
+		for b: RigidBody3D in parts:
+			kg += b.mass
+			mid += b.global_position * b.mass
+			v += b.linear_velocity * b.mass
+		mid /= kg
+		v /= kg
+		var share: = minf(float(g[1]) * a_round, 1.0)
+		var way: = (flat + Vector3.UP * CARCASS_UP).normalized()
+		var most: = CARCASS_THROW * clampf(sqrt(CARCASS_KG / kg), 0.4, 1.0)
+
+		var by: = minf(most * share * hard, maxf(most - v.dot(way), 0.0))
+		if by < 0.01:
+			continue
+		var roll: = Vector3.UP.cross(flat) * CARCASS_ROLL * by / most
+		for b: RigidBody3D in parts:
+			var dv: = way * by + roll.cross(b.global_position - mid)
+			grab.call("_force", b, (dv * b.mass).limit_length(190.0), Vector3.ZERO)
+
+
+
+static func _whole_body(grab: Node, b: RigidBody3D) -> Array:
+	var out: Array = [b]
+	out.append_array(grab.call("_hanging_on", b))
+	if out.size() > 1 or b.get_parent() == null:
+		return out
+	var joints: Array[Joint3D] = []
+	for c in b.get_parent().get_children():
+		if c is Joint3D:
+			joints.append(c)
+	var i: = 0
+	while i < out.size():
+		for j in joints:
+			var one: = j.get_node_or_null(j.node_a) as RigidBody3D
+			var two: = j.get_node_or_null(j.node_b) as RigidBody3D
+			var other: RigidBody3D = two if one == out[i] else (one if two == out[i] else null)
+			if other != null and not out.has(other):
+				out.append(other)
+		i += 1
+	return out
+
+
+
+
+const ROCK: = 55.0
+const ROCK_SHOTGUN: = 75.0
+const ROCK_MG: = 14.0
+const ROCK_WAKE: = 0.08
+const ROCK_MOST: = 0.12
+
+var _rock_by: = ROCK
+
+func _rock(car: Vehicle, dir: Vector3) -> void :
+	var over: = Vector3.UP.cross(Vector3(dir.x, 0.0, dir.z)) * _rock_by
+	_rock_here(car, over)
+	var net: = get_node_or_null(^"/root/Net")
+	if net and bool(net.call("is_online")):
+		_rock_remote.rpc(get_path_to(car), over)
+
+
+@rpc("any_peer", "call_remote", "unreliable")
+func _rock_remote(path: NodePath, over: Vector3) -> void :
+	var car: = get_node_or_null(path) as Vehicle
+	if car and over.is_finite():
+		_rock_here(car, over.limit_length(ROCK_SHOTGUN))
+
+
+
+func _rock_here(car: Vehicle, over: Vector3) -> void :
+	if car.freeze or not car.is_simulated_here() or over.length() < 0.001:
+		return
+	var st: = PhysicsServer3D.body_get_direct_state(car.get_rid())
+	if st == null:
+		return
+	var turn: = st.inverse_inertia_tensor * over
+	var way: = over.normalized()
+	var room: = ROCK_MOST - car.angular_velocity.dot(way)
+	var by: = turn.dot(way)
+	if by <= 0.0 or room <= 0.0:
+		return
+	if car.sleeping and by > 0.01:
+		by = maxf(by, ROCK_WAKE)
+	car.sleeping = false
+	car.angular_velocity += way * minf(by, room)
 
 func _is_shotgun(gb: RigidBody3D) -> bool:
 	return gb != null and is_instance_valid(gb) and int(_w(gb).get("shot_count", 1)) > 1
@@ -1040,13 +1203,18 @@ func _is_carcass(o: Node) -> bool:
 func _hurt_remote(path: NodePath, amount: float, push: Vector3) -> void :
 	var n: = get_node_or_null(path)
 	if n and n.has_method("hurt"):
+		KILLS.by = multiplayer.get_remote_sender_id()
 		n.call("hurt", clampf(amount, 0.0, 50.0), push.limit_length(10.0), 0.0)
+		KILLS.by = 0
 
 
 func _hit_fx(sound: String, at: Vector3, dir: Vector3, blood: float) -> void :
 	if blood > 0.0:
 		_under_the_hit()
 		BULLET_HOLES.hurt_fx(get_tree().current_scene as Node3D, sound, at, dir, blood)
+	elif BULLET_HOLES.is_metal_sound(sound):
+		_under_the_hit()
+		BULLET_HOLES.hit_sound(get_tree().current_scene, sound, at)
 	else:
 		_play(sound, at, -2.0)
 	var net: = get_node_or_null(^"/root/Net")
@@ -1059,6 +1227,8 @@ func _hit_fx_remote(sound: String, at_world: Vector3, dir: Vector3, blood: float
 	var at: = FloatingOrigin.to_local_of(self, at_world)
 	if blood > 0.0:
 		BULLET_HOLES.hurt_fx(get_tree().current_scene as Node3D, sound, at, dir, blood)
+	elif BULLET_HOLES.is_metal_sound(sound):
+		BULLET_HOLES.hit_sound(get_tree().current_scene, sound, at)
 	else:
 		_play(sound, at, -2.0)
 
@@ -1122,6 +1292,9 @@ func _muzzle_fire(b: RigidBody3D, nth: = 0) -> int:
 
 
 func cam_fwd() -> Vector3:
+	var h: = _held()
+	if h and _vr():
+		return h.global_basis.z.normalized()
 	var cam: = get_viewport().get_camera_3d()
 	return cam.global_basis.z if cam else Vector3.BACK
 
@@ -1131,6 +1304,7 @@ func _muzzle_flash(at: Vector3) -> void :
 		_flash = OmniLight3D.new()
 		_flash.light_color = Color(1.0, 0.8, 0.5)
 		_flash.omni_range = 6.0
+		_flash.layers = Layers.R_NO_PROBE
 		get_tree().current_scene.add_child(_flash)
 	_flash.global_position = at
 	_flash.light_energy = 6.0
@@ -1176,7 +1350,8 @@ func _animate(b: RigidBody3D, _dt: float) -> void :
 static func show_gun(b: RigidBody3D, pulling: = false) -> void :
 	var g: = _root(b)
 	var k: = kind_of(b)
-	var w: Dictionary = RocketData.WEAPON if k == RocketData.KIND else Data.WEAPONS.get(k, {})  # --- Rocket Uzi (mod) ---
+	var w: Dictionary = RocketData.WEAPON if k == RocketData.KIND else Data.GUNS.get(k, {})  # --- Rocket Uzi (mod) ---
+
 	if g == null or w.is_empty():
 		return
 	var fr: = float(b.get_meta(&"fa_fr", 0.0))
@@ -1291,6 +1466,21 @@ static func _curve(keys: Array, t: float) -> float:
 
 
 
+func _vr() -> Node:
+	var v: = get_parent().get_node_or_null(^"VRHands")
+	return v if v and bool(v.call("holds_weapons")) else null
+
+
+
+
+func vr_lever(d: float) -> void :
+	var b: = _held()
+	if b and _r_down and bool(_w(b).breaks):
+		_r_moved += 100.0
+		_set_fr(b, clampf(_fr(b) + minf(d, 0.0), 0.0, 1.0))
+
+
+
 
 func _pose(b: RigidBody3D, dt: float) -> void :
 	var cam: = get_viewport().get_camera_3d()
@@ -1307,6 +1497,9 @@ func _pose(b: RigidBody3D, dt: float) -> void :
 	var turn: = Basis(Quaternion.IDENTITY.slerp(Quaternion(Basis.from_euler(TILT_R)), t))
 	var gun_basis: = _hold_view(cam).basis * turn * aim.inverse()
 	var xf: = Transform3D(gun_basis, _hold_view(cam) * pos - gun_basis * grip)
+	var vr: = _vr()
+	if vr:
+		xf = vr.call("gun_frame", b, grip, _grip(b, "LHPos", Vector3.INF) if w.kind != "revolver" else Vector3.INF, xf)
 	b.global_transform = xf
 	var eye: Transform3D = _eye_xf(cam.global_transform)
 	b.set_meta(&"carried_rel", eye.affine_inverse() * xf)
@@ -1331,10 +1524,6 @@ func _grip(b: Node3D, n: String, fallback: Vector3) -> Vector3:
 
 
 func _hands(b: RigidBody3D, grip: Vector3) -> void :
-	var si: = player.find_children("*", "CharacterStandIn", true, false)
-	var hands: Array = si[0].get("hands") if not si.is_empty() else []
-	var anchors: Array = player.get("hand_anchor")
-	var locals: Array = player.get("hand_local")
 	var loading: = _r_down or _fr(b) > 0.05
 	var left: = _grip(b, "LHPosR" if loading else "LHPos", grip + Vector3(0, 0, -0.2))
 	var gp: = get_parent().get_node_or_null(^"Grab/Grip")
@@ -1354,10 +1543,7 @@ func _hands(b: RigidBody3D, grip: Vector3) -> void :
 		if i == 0 and left_busy:
 			continue
 		var p: = grip if i == 1 else left
-		anchors[i] = b
-		locals[i] = p
-		if i < hands.size() and is_instance_valid(hands[i]):
-			(hands[i] as Node3D).global_position = b.to_global(p)
+		CharacterStandIn.put_hand(player, i, b, p, b.to_global(p))
 	if gp:
 		gp.set("hands", 2)
 		gp.set("poses", poses)
@@ -1507,6 +1693,18 @@ func prompt_text() -> String:
 	if box == null:
 		box = _box_in_slots(b)
 	var tips: Array[String] = []
+	if _vr() and w.kind != "geppityu":
+		if _can_load(b):
+			if _ammo(b) < int(w.ammo_max):
+				tips.append("%s trigger at the chambers  Load a round (%d in the box)" % [_vr().call("free_name"), box_rounds(box)] if box and box_rounds(box) > 0 else "No ammo on you")
+			if seen and _ammo(b) > 0:
+				tips.append(Controls.hint("{interact}  Unload one"))
+			tips.append("Flick right, or push it in  Close" if w.kind == "revolver" else "Swing up, or push it up  Close")
+		else:
+			tips.append(("%s trigger + pull  Open" if w.kind == "revolver" else "%s trigger + pull down  Open") % _vr().call("free_name"))
+			if _fr(b) <= 0.0:
+				tips.append(Controls.hint("{tld_hand}  Fire (%d loaded)") % _ammo(b))
+		return "   ".join(tips)
 
 	if seen and box_rounds(box) <= 0:
 		tips.append("Empty")
@@ -1518,7 +1716,8 @@ func prompt_text() -> String:
 		elif box:
 			tips.append(Controls.hint("{tld_reload}  Load magazine (%d rounds)") % box_rounds(box))
 		if _has_mag(b) or not seen:
-			tips.append(Controls.hint("{tld_hand}  Fire (%d)") % _ammo(b) if _has_mag(b) else Controls.hint("Look at a magazine and press {tld_reload} to load"))
+			tips.append(Controls.hint("{tld_hand}  Fire (%d)") % _ammo(b) if _has_mag(b) else Controls.hint("Look at a magazine and press {tld_reload} to load")\
+			if not _vr() else "Hold a magazine at its place and let go of it")
 		return "   ".join(tips)
 	if _can_load(b):
 		if seen and _ammo(b) < int(w.ammo_max):
@@ -1529,11 +1728,11 @@ func prompt_text() -> String:
 			tips.append(Controls.hint("Look at its ammo and press {tld_reload} to load"))
 		if box and _ammo(b) > 0:
 			tips.append(Controls.hint("{interact}  Unload one"))
-		tips.append(Controls.hint("Hold {tld_reload} + mouse  Close"))
+		tips.append(Controls.hint("Hold {tld_reload} + %s  Close" % ("hand up" if _vr() else "mouse")))
 	elif _fr(b) > 0.0:
-		tips.append(Controls.hint("Hold {tld_reload} + mouse  Open / close"))
+		tips.append(Controls.hint("Hold {tld_reload} + %s  Open / close" % ("hand down / up" if _vr() else "mouse")))
 	else:
-		tips.append(Controls.hint("Hold {tld_reload} + mouse  Open") + (Controls.hint(", then {tld_reload} to take a bullet") if seen and _ammo(b) < int(w.ammo_max) else ""))
+		tips.append(Controls.hint("Hold {tld_reload} + %s  Open" % ("hand down" if _vr() else "mouse")) + (Controls.hint(", then {tld_reload} to take a bullet") if seen and _ammo(b) < int(w.ammo_max) else ""))
 		tips.append(Controls.hint("{tld_hand}  Fire (%d loaded)") % _ammo(b))
 	if w.kind == "revolver":
 		tips.append(Controls.hint("Hold {tld_reload} + {scroll}  Turn cylinder"))
@@ -1573,14 +1772,6 @@ func _play(path: String, at: Vector3, db: float) -> AudioStreamPlayer3D:
 	p.finished.connect(p.queue_free)
 	p.play()
 	return p
-
-
-func _count_kill(who: Node, was: float) -> void :
-	var h: Variant = who.get("health")
-	if was > 0.001 and h != null and float(h) <= 0.001:
-		var needs: = get_parent().get_node_or_null(^"Needs")
-		if needs and needs.has_method("count"):
-			needs.call("count", "kills", 1.0)
 
 
 

@@ -1,8 +1,8 @@
 {
   "name": "Grip Menu",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": "Chris",
-  "description": "Réglage du grip et des surfaces depuis le menu pause : table des 12 surfaces (grip, latéral, patinage, roulement, projection), fermeté du sable à vitesse et dérive au gaz, multiplicateurs par véhicule et usure des pneus. Valeurs appliquées en direct et sauvegardées dans settings.cfg. Surcharge vehicle_surfaces.gd et vehicle.gd via mod.pck. La page s'ouvre depuis le bouton « Mods » du menu du jeu (menu principal ou pause).",
+  "description": "Réglage du grip et des surfaces depuis le menu pause : table des 12 surfaces (grip, latéral, patinage, roulement, projection), fermeté du sable à vitesse et dérive au gaz, multiplicateurs par véhicule et usure des pneus. Valeurs appliquées en direct et sauvegardées dans settings.cfg. Surcharge vehicle_surfaces.gd et vehicle.gd via mod.pck. La page s'ouvre depuis le bouton « Mods » du menu du jeu (menu principal ou pause). Compatible avec la mise à jour du jeu du 31/12/2026.",
   "enabled": true,
   "load_order": 15,
   "entry": "main.gd"

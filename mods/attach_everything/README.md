@@ -2,7 +2,7 @@
 
 Portage Godot pour **TLD Vibe-Loader** du mod Unity *Mount Anything Everywhere* de Kuri (v2.11).
 Le mod permet d'attacher **n'importe quel objet** du jeu à peu près n'importe où : véhicules, murs, sol, plafond, autres objets.
-Version actuelle : **1.3.4** (l'objet attaché garde par défaut l'orientation dans laquelle on le tient ; un objet attaché à une voiture n'entre plus en collision avec elle et n'est plus vu par les rayons des roues ; un objet attaché à un ouvrant — porte, coffre, capot, hayon, toit ouvrant, trappe — suit l'ouvrant quand il s'ouvre ou se ferme ; le point d'accroche choisi avec RShift+R ne vaut que pour l'attache en cours ; un objet attaché à un ouvrant suit la voiture de façon fluide à l'écran quand elle roule ; tant qu'un objet est attaché à un véhicule, la collision avec le véhicule, l'exclusion des rayons des roues et le gel sont réaffirmés à chaque tick et l'objet est protégé du système cargo ; depuis la v1.3.4, mains vides, **G** détache l'objet attaché le plus proche du centre de l'écran).
+Version actuelle : **1.4.0** (l'objet attaché garde par défaut l'orientation dans laquelle on le tient ; un objet attaché à une voiture n'entre plus en collision avec elle et n'est plus vu par les rayons des roues ; un objet attaché à un ouvrant — porte, coffre, capot, hayon, toit ouvrant, trappe — suit l'ouvrant quand il s'ouvre ou se ferme ; le point d'accroche choisi avec RShift+R ne vaut que pour l'attache en cours ; un objet attaché à un ouvrant suit la voiture de façon fluide à l'écran quand elle roule ; tant qu'un objet est attaché à un véhicule, la collision avec le véhicule, l'exclusion des rayons des roues et le gel sont réaffirmés à chaque tick et l'objet est protégé du système cargo ; depuis la v1.3.4, mains vides, **G** détache l'objet attaché le plus proche du centre de l'écran).
 
 ## Ce que fait le mod
 
@@ -49,6 +49,14 @@ Depuis la v1.3.4, **les mains vides**, appuyer sur **G** (*Grab / Attach*) **dé
 - **Rien ne se passe** s'il n'y a aucun objet attaché dans la portée et le cône.
 - Seul `tld_attach.gd` change par rapport à la v1.3.3 (`DETACH_REACH`, `DETACH_ANGLE`, `_detach_nearest`, `_detach_from_ray`, `_attached_box`, `_box_closest` et la branche « mains vides » de `_unhandled_input`) ; `tld_attachable.gd` et `tld_start_items.gd` sont inchangés.
 
+### Compatibilité v1.4.0 — mise à jour du jeu du 31/12/2026
+
+Le 31/12/2026, le jeu a reçu une mise à jour majeure (plus de 340 scripts modifiés). Les trois scripts
+surchargés ont été refusionnés à 3 voies sur les nouvelles sources du jeu : les nouveautés du jeu
+sont conservées (`tld_chair.dress`, `hit.part` / `part_seen`, `_in_frame(…, drawn)`,
+`PhysicsUtil.let_past`, cibles `VehicleMount` / `VehicleOpening`) en plus des correctifs du mod
+(v1.2.0 à v1.3.4). PCK recompilé, validé en test isolé (0 erreur, chargement terminé).
+
 ## Utilisation
 
 1. Ramassez un objet (n'importe lequel).
@@ -83,6 +91,8 @@ Le nœud `Attachable` s'enregistre dans le groupe `saveable` (voir `tld_attachab
 
 ## Compatibilité
 
+- **Version de jeu** : surcharge calée sur la mise à jour du jeu du **31/12/2026** (branche beta
+  `new-test`) ; une mise à jour ultérieure peut la rendre obsolète.
 - **Load order 20** : le mod surcharge `tld_start_items.gd`, `tld_attach.gd` et `tld_attachable.gd` via un PCK. Tout autre mod qui surcharge l'un de ces scripts entre en conflit : selon l'ordre de chargement, c'est l'une ou l'autre version qui s'applique. Évitez de cumuler deux mods qui patchent ces fichiers.
 - Le mod ne touche ni aux réglages, ni aux autres mods, ni aux sauvegardes.
 - Comportement physique (objets très lourds, gros objets, collisions) à valider en jeu : le mod réutilise le système d'attache natif, sans code de physique propre.
@@ -101,3 +111,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools\pack_mod.ps1 -Src 
 ```
 
 Le script compile chaque script `src\addons\tld_items\*.gd` (`tld_start_items.gd`, `tld_attach.gd` et `tld_attachable.gd`) en `.gdc` (bytecode 4.8.0), écrit les `.gd.remap` et empaquette le tout dans `mod.pck`.
+
+## Historique
+
+- **1.4.0 (01/01/2027)** — compatible avec la mise à jour du jeu du 31/12/2026 : `tld_start_items.gd`,
+  `tld_attach.gd` et `tld_attachable.gd` refusionnés sur les nouvelles sources du jeu, PCK
+  recompilé, validé en test isolé (0 erreur, chargement terminé).
+- **1.3.4 (28/12/2026)** — mains vides, G détache l'objet attaché le plus proche du centre de l'écran.
+- **1.3.3, 1.3.2, 1.3.1, 1.3.0, 1.2.0** — correctifs et nouveautés décrits ci-dessus.

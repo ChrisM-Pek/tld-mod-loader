@@ -1,5 +1,11 @@
 # Grip Menu — documentation technique
 
+> **Mise à jour 01/01/2027** : le mod passe en version **1.2.0** pour suivre la mise à jour du jeu du
+> 31/12/2026 (PCK de jeu `2026/12/31`) : `vehicle.gd` et `vehicle_surfaces.gd` ont été refusionnés
+> sur les nouvelles sources du jeu (aucun changement de fonctionnalité). La documentation ci-dessous
+> décrit la version 1.1.0 (jeu du 25/12/2026) ; les renvois `fichier:ligne` s'entendent sur les
+> sources décompilées de cette date (`E:\godot\work\game-src`). Voir `mods\grip_menu\README.md`.
+
 > Mod **Grip Menu** (`mods/grip_menu/`, id `grip_menu`, version 1.1.0, `load_order: 15`) pour
 > **TLD Vibe-Loader**, sur *The Long Drive* (Godot 4.8, PCK de jeu `2026/12/25`). Ce document décrit
 > ce que le mod surcharge, la page « Grip & surfaces » du menu Mods du loader, les mécanismes de physique
